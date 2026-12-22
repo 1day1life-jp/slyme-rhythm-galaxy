@@ -1,0 +1,1527 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<title>三匹ぷるん v3</title>
+<meta name="claude:search" content="A pixel-art rhythm game in Japanese. Three jelly slimes stand on a starry stage; two sing puh, puh and the player taps anywhere when a shrinking ring meets the dotted circle. Five stages add two-finger twin taps, long holds, purple trick slimes that must not be tapped, tempo changes and a five-tap giant slime finish. Has a stage select with stars and ranks, unlockable slime colours and nebula backgrounds, practice, an auto demo and timing offset calibration. Similar to call-and-response clapping games.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@600;700&family=M+PLUS+Rounded+1c:wght@500;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#070a1f;--ink:#e8f6ff;--sub:#b4c6ea;--cy:#5ff2ff;--pk:#ff58d8;--vi:#a184ff;--gd:#ffe27a;--line:rgba(95,242,255,.35)}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);overflow:hidden;
+  font:16px/1.45 "M PLUS Rounded 1c","Hiragino Maru Gothic ProN","Hiragino Sans",system-ui,sans-serif;
+  -webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent;touch-action:manipulation;overscroll-behavior:none}
+#cv{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none}
+.en{font-family:"Chakra Petch",ui-sans-serif,system-ui,sans-serif;font-weight:700;letter-spacing:.04em}
+.jp{font-size:.76em;color:var(--sub);font-weight:500}
+button{font:inherit;color:var(--ink);background:rgba(10,16,48,.82);border:1.5px solid var(--line);border-radius:12px;
+  min-height:44px;min-width:44px;padding:6px 14px;cursor:pointer;display:inline-flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.15;touch-action:manipulation}
+button:focus-visible{outline:2px solid var(--cy);outline-offset:2px}
+button:active{transform:scale(.97,.92)}
+button.off{opacity:.6;border-color:rgba(255,255,255,.2)}
+button.main{border-color:var(--cy);box-shadow:0 0 0 1px rgba(95,242,255,.35),0 0 22px rgba(95,242,255,.35);padding:10px 26px;font-size:1.1em}
+button.main .en{font-size:1.15em}
+#hud{position:fixed;left:0;right:0;top:0;padding:calc(env(safe-area-inset-top) + 10px) calc(env(safe-area-inset-right) + 12px) 0 calc(env(safe-area-inset-left) + 12px);
+  display:flex;gap:8px;align-items:flex-start;pointer-events:none;z-index:5}
+#hud.hide{display:none}
+#score{min-width:92px}
+#score .v{font-family:"Chakra Petch",ui-sans-serif,sans-serif;font-weight:700;font-size:1.5em;line-height:1;color:#fff;text-shadow:0 0 10px rgba(95,242,255,.6)}
+#combo{font-size:.84em;color:var(--cy);min-height:1.2em;white-space:nowrap}
+#gauge{flex:1;max-width:340px;margin:0 auto}
+#gauge .bar{height:12px;border-radius:7px;border:1px solid var(--line);background:rgba(10,16,48,.7);overflow:hidden;margin-top:4px}
+#gauge .fill{height:100%;width:50%;background:linear-gradient(90deg,var(--vi),var(--cy),var(--pk));transition:width .18s}
+#hud .lab{font-size:.82em;color:var(--sub);white-space:nowrap}
+#hud button{pointer-events:auto;font-size:.95em;padding:4px 9px;white-space:nowrap}
+#btnSnd .en{display:none}#btnSnd .jp{font-size:.9em;color:var(--ink)}
+.screen{position:fixed;inset:0;display:none;flex-direction:column;align-items:center;z-index:8;overflow-y:auto;
+  padding:calc(env(safe-area-inset-top) + 16px) calc(env(safe-area-inset-right) + 16px) calc(env(safe-area-inset-bottom) + 16px) calc(env(safe-area-inset-left) + 16px);text-align:center}
+.screen.on{display:flex}
+.screen>*{flex-shrink:0}
+h2{margin:0;font-size:1.35em;line-height:1.2;font-weight:800}
+#title{justify-content:space-between}
+#title .logo{margin-top:min(6vh,48px)}
+#title h1{margin:0;font-size:clamp(40px,11vw,64px);line-height:1.05;font-weight:800;color:#fff;text-shadow:0 0 18px rgba(95,242,255,.55),0 0 2px #fff}
+#title .sub{font-size:.95em;margin-top:6px;color:var(--cy)}
+#title .tag{margin-top:10px;color:#fff}
+#title .tag small{display:block;color:var(--sub);font-size:.84em;margin-top:2px}
+.ctrl{display:flex;flex-direction:column;gap:10px;align-items:center;width:100%;max-width:440px}
+.row{display:flex;gap:6px 7px;align-items:center;justify-content:center;flex-wrap:wrap}
+#offVal{min-width:70px;white-space:nowrap}
+#title .row:nth-of-type(2) button{padding:6px 10px}#title .row:nth-of-type(2) .en{font-size:.92em}
+.note{font-size:.82em;color:var(--sub);max-width:420px}
+#best{font-size:.88em;color:var(--sub)}
+#best b{color:#fff;font-family:"Chakra Petch",ui-sans-serif,sans-serif}
+#best i{font-style:normal;color:var(--gd)}
+#soundHint{font-size:.84em;color:#ffc6f0;display:none}
+#soundHint.on{display:block}
+#pause,#calib{justify-content:safe center;background:rgba(5,7,24,.86);gap:14px}
+#howto{justify-content:safe center;background:rgba(5,7,24,.92);gap:12px}
+#howSvg{overflow:visible;width:100%;max-width:400px;height:auto}
+#howSvg .hs{fill:#e8f6ff;font:800 17px "M PLUS Rounded 1c",sans-serif;text-anchor:middle}
+#howSvg .hk{fill:#5ff2ff}
+#howSvg .hr{transform-origin:275px 92px;animation:shrink 1.6s cubic-bezier(.4,0,1,1) infinite}
+@keyframes shrink{0%{transform:scale(2.1);opacity:0;stroke:#a184ff}20%{opacity:1}85%{transform:scale(1);opacity:1;stroke:#ffffff}100%{transform:scale(1);opacity:0}}
+.how{margin:0;padding-left:1.4em;text-align:left;max-width:400px}
+.how li{margin:4px 0}
+.how b{color:#5ff2ff}
+#calibDots{display:flex;gap:8px}
+#calibDots i{width:14px;height:14px;border-radius:50%;border:1.5px solid var(--line)}
+#calibDots i.on{background:var(--cy);box-shadow:0 0 10px var(--cy)}
+/* stage select */
+#select{background:rgba(5,7,24,.72);gap:12px;justify-content:safe center}
+#cards{display:grid;gap:9px;width:100%;max-width:520px}
+.card{display:grid;grid-template-columns:52px minmax(0,1fr) auto;gap:12px;align-items:center;text-align:left;padding:10px 14px;width:100%;
+  border-color:color-mix(in srgb,var(--c) 65%,transparent);background:linear-gradient(100deg,color-mix(in srgb,var(--c) 30%,#0a1030),#0a1030 75%);line-height:1.3}
+.card svg{width:52px;height:52px;display:block}
+.card strong{display:block;font-size:1.08em;font-weight:800;color:#fff}
+.card .meta{font-size:.82em;color:var(--sub)}
+.card .r{text-align:right;font-family:"Chakra Petch",ui-sans-serif,sans-serif;font-weight:700}
+.stars{color:var(--gd);letter-spacing:.06em;white-space:nowrap}
+.stars s{text-decoration:none;color:rgba(255,255,255,.24)}
+.card .rk{font-size:.95em;color:#fff;white-space:nowrap}
+.card:disabled{cursor:default;background:#0a1030;border-color:rgba(255,255,255,.16)}
+.card:disabled strong{color:#9fb0d4}
+.card:disabled svg{opacity:.35}
+.card.next{box-shadow:0 0 0 1.5px var(--c),0 0 20px color-mix(in srgb,var(--c) 45%,transparent)}
+/* stage intro (demo runs on the canvas behind) */
+#intro{justify-content:space-between;pointer-events:none}
+#intro button{pointer-events:auto}
+#intro .top{text-shadow:0 1px 8px #050719}
+#inBadge{display:inline-block;margin-top:6px;padding:2px 14px;border-radius:99px;background:var(--pk);color:#24041d;font-weight:800;font-size:.9em;text-shadow:none}
+#intro .bottom{display:flex;flex-direction:column;gap:10px;align-items:center;width:100%;max-width:480px}
+#steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;width:100%}
+#steps div{background:rgba(8,12,40,.88);border:1.5px solid var(--line);border-radius:12px;padding:6px 6px 8px;font-size:.88em;line-height:1.35;font-weight:800}
+#intro .row{flex-wrap:nowrap}#intro .row button{padding:8px 14px;white-space:nowrap;font-size:1em}
+#steps svg{display:block;width:58px;height:52px;margin:0 auto 2px}
+/* dress up */
+#dress{gap:10px}#dress .panel{margin-top:auto}
+#dress .panel{width:100%;max-width:480px;display:grid;gap:10px;background:rgba(6,9,32,.88);border:1.5px solid var(--line);border-radius:18px;padding:12px}
+#dress h3{margin:0;font-size:1em;text-align:left}
+.sw{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
+.sw.six{grid-template-columns:repeat(3,minmax(0,1fr))}
+.sw button{padding:4px 2px 6px;font-size:.82em;line-height:1.25;gap:2px;justify-content:flex-start}
+.sw canvas{width:100%;max-width:62px;height:auto;image-rendering:pixelated}
+.sw .bgsw{width:100%;max-width:none;height:34px;border-radius:7px;object-fit:cover}
+.sw button.sel{border-color:var(--gd);box-shadow:0 0 0 1.5px var(--gd)}
+.sw button:disabled{color:#a3b2d4;cursor:default}
+.sw button:disabled canvas{filter:brightness(0) invert(.32)}
+/* result */
+#result{justify-content:safe center;background:rgba(5,7,24,.86);gap:7px}
+#rStars{font-size:2.3em;line-height:1}
+#rStars span{display:inline-block;animation:popin .45s cubic-bezier(.3,1.9,.5,1) backwards}
+@keyframes popin{0%{transform:scale(0)}}
+#rank{font-family:"Chakra Petch",ui-sans-serif,sans-serif;font-size:clamp(56px,17vw,92px);line-height:.95;color:#fff;text-shadow:0 0 26px var(--pk),0 0 6px #fff}
+#rScore{font-family:"Chakra Petch",ui-sans-serif,sans-serif;font-size:1.7em;line-height:1.1;color:var(--cy)}
+#newBest{color:var(--pk);font-weight:800}
+#newBest:empty,#unlock:empty,#timing:empty{display:none}
+#unlock{color:var(--gd);font-weight:800;border:1.5px dashed var(--gd);border-radius:12px;padding:5px 14px}
+.kv{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;width:100%;max-width:420px}
+.kv.two{grid-template-columns:repeat(2,minmax(0,1fr))}
+.kv div{border:1px solid var(--line);border-radius:10px;padding:5px 3px;background:rgba(10,16,48,.7);font-size:.84em;line-height:1.25}
+.kv b{display:block;font-family:"Chakra Petch",ui-sans-serif,sans-serif;font-size:1.45em;line-height:1.1;color:#fff}
+@media (max-width:380px){#intro .row button{padding:8px 9px;font-size:.93em}}
+@media (max-height:700px){#title .tag small,#title .ctrl>.note{display:none}#title .logo{margin-top:0}}
+@media (max-height:520px){
+  #title.on{display:grid;grid-template-columns:1fr 1fr;align-items:center;gap:12px}
+  #cards{grid-template-columns:repeat(2,minmax(0,1fr));max-width:820px}
+  #steps svg{display:none}#howSvg{max-width:240px}
+  #dress{align-items:flex-end}#dress .panel{max-width:min(480px,58vw)}
+}
+@media (prefers-reduced-motion:reduce){#gauge .fill{transition:none}#howSvg .hr{animation-duration:3s}#rStars span{animation:none}}
+</style>
+</head>
+<body>
+<canvas id="cv" aria-label="3匹のスライムのステージ"></canvas>
+
+<div id="hud" class="hide">
+  <div id="score"><div class="lab"><span class="en">SCORE</span> <span class="jp">スコア</span></div><div class="v" id="scoreV">0</div><div id="combo"></div></div>
+  <div id="gauge"><div class="lab"><span class="en">NORI</span> <span class="jp">ノリ度</span></div><div class="bar"><div class="fill" id="gaugeF"></div></div></div>
+  <button id="btnSnd" type="button"><span class="en">SOUND ON</span><span class="jp">おと オン</span></button>
+  <button id="btnPause" type="button" aria-label="ポーズ"><svg width="16" height="18" viewBox="0 0 16 18" aria-hidden="true"><path d="M2 1h4v16H2zM10 1h4v16h-4z" fill="currentColor"/></svg></button>
+</div>
+
+<section class="screen on" id="title">
+  <div class="logo">
+    <h1>三匹ぷるん</h1>
+    <div class="sub en">SANBIKI PURUN · v3</div>
+    <div class="tag">ぷ、ぷ、のつぎは きみの「るん」。<small>輪が重なったら、どこでもタップ</small></div>
+  </div>
+  <div class="ctrl">
+    <button class="main" id="btnStart" type="button"><span class="en">START</span><span class="jp">はじめる</span></button>
+    <div class="row">
+      <button id="btnHow" type="button"><span class="en">HOW TO</span><span class="jp">あそびかた</span></button>
+      <button id="btnDress" type="button"><span class="en">DRESS UP</span><span class="jp">きせかえ</span></button>
+      <div id="best"><div><i>★</i> <b id="starSum">0/15</b></div><span class="en">BEST</span> <b id="bestV">0</b></div>
+    </div>
+    <div class="row">
+      <button id="btnSnd2" type="button"><span class="en">SOUND ON</span><span class="jp">おと オン</span></button>
+      <button id="offM" type="button" aria-label="オフセットを10ミリ秒へらす">−</button>
+      <div id="offVal"><span class="en" id="offTxt">±0ms</span><div class="jp">OFFSET ずれ補正</div></div>
+      <button id="offP" type="button" aria-label="オフセットを10ミリ秒ふやす">+</button>
+      <button id="btnAuto" type="button"><span class="en">AUTO</span><span class="jp">はかる</span></button>
+    </div>
+    <div id="soundHint">合図は音でとどきます。SOUND ON がおすすめです。</div>
+    <div class="note">※ワイヤレスイヤホンだと、音がおくれて ずれることがあります。ずれる時は OFFSET の AUTO で はかってください。</div>
+  </div>
+</section>
+
+<section class="screen" id="howto">
+  <h2>あそびかた</h2>
+  <svg id="howSvg" viewBox="0 0 330 150" role="img" aria-label="左の2匹がぷ、ぷと跳ね、右の3匹目のまわりで輪が縮んで重なった時にタップする図">
+    <g stroke-width="2.5"><path d="M21 104q0-42 34-42t34 42q0 20-34 20t-34-20z" fill="#c6a6ff" stroke="#5b3e93"/><path d="M131 104q0-42 34-42t34 42q0 20-34 20t-34-20z" fill="#8cefc6" stroke="#1f7a5a"/><path d="M241 104q0-42 34-42t34 42q0 20-34 20t-34-20z" fill="#7fd8ff" stroke="#1f6f7c"/></g>
+    <g fill="#0b0a1e"><circle cx="43" cy="92" r="4"/><circle cx="67" cy="92" r="4"/><circle cx="153" cy="92" r="4"/><circle cx="177" cy="92" r="4"/><circle cx="263" cy="92" r="4"/><circle cx="287" cy="92" r="4"/></g>
+    <g fill="#8a4be0" stroke="#3a1f7a" stroke-width="1.5"><path d="M40 100q15 6 30 0q-2 15-15 15t-15-15z"/><path d="M150 100q15 6 30 0q-2 15-15 15t-15-15z"/><path d="M260 100q15 6 30 0q-2 15-15 15t-15-15z"/></g>
+    <circle cx="275" cy="92" r="44" fill="none" stroke="rgba(255,255,255,.55)" stroke-width="2" stroke-dasharray="5 5"/>
+    <circle class="hr" cx="275" cy="92" r="44" fill="none" stroke="#5ff2ff" stroke-width="4"/>
+    <text x="55" y="40" class="hs">① ぷ</text><text x="165" y="40" class="hs">② ぷ</text><text x="275" y="30" class="hs hk">③ タップ！</text>
+  </svg>
+  <ol class="how">
+    <li>左の2匹が「ぷ、ぷ」と歌う</li>
+    <li>右の子（あなた）のまわりで、輪が縮んでくる</li>
+    <li>点線の輪に<b>ピッタリ重なった瞬間</b>、画面のどこでもタップ</li>
+  </ol>
+  <div class="note">あたらしい わざは、ステージのはじめに「みほん」が出ます。失敗しても最後まで進むので、音を出して気楽にどうぞ。</div>
+  <button class="main" id="btnGot" type="button"><span class="en">GOT IT</span><span class="jp">わかった</span></button>
+</section>
+
+<section class="screen" id="select">
+  <h2>ステージをえらぶ</h2>
+  <div id="cards"></div>
+  <button id="selBack" type="button"><span class="en">TITLE</span><span class="jp">タイトル</span></button>
+</section>
+
+<section class="screen" id="intro">
+  <div class="top"><div class="en" id="inNo"></div><h2 id="inName"></h2><div id="inBadge">みほん</div></div>
+  <div class="bottom">
+    <div id="steps"></div>
+    <div class="row">
+      <button id="inPrac" type="button"><span>れんしゅうから</span></button>
+      <button id="inGo" type="button"><span>すぐ ほんばん</span></button>
+      <button id="inBack" type="button"><span>もどる</span></button>
+    </div>
+  </div>
+</section>
+
+<section class="screen" id="dress">
+  <div class="panel">
+    <h3>スライムのいろ</h3><div class="sw" id="skinSw"></div>
+    <h3>はいけいの星雲</h3><div class="sw six" id="bgSw"></div>
+  </div>
+  <button class="main" id="dressBack" type="button"><span>これでOK</span></button>
+</section>
+
+<section class="screen" id="calib">
+  <div class="en" style="font-size:1.3em">TIMING CHECK</div>
+  <div>8回の「ポッ」に合わせて、どこでもタップ</div>
+  <div id="calibDots"></div>
+  <div id="calibMsg" class="note"></div>
+  <button id="calibBack" type="button" style="display:none"><span class="en">OK</span><span class="jp">もどる</span></button>
+</section>
+
+<section class="screen" id="result">
+  <div id="rStage" style="font-weight:800"></div>
+  <div id="rStars" class="stars"></div>
+  <div id="rank">S</div>
+  <div id="rankName"></div>
+  <div id="rScore">0</div>
+  <div id="rBonus" class="note"></div>
+  <div id="newBest"></div>
+  <div id="unlock"></div>
+  <div class="kv two"><div><b id="cPerf">0%</b>PERFECT率</div><div><b id="cCombo">0</b>最大コンボ</div></div>
+  <div class="kv">
+    <div><b id="cGreat">0</b>PERFECT<br>ぴったり</div>
+    <div><b id="cGood">0</b>GOOD<br>まあまあ</div>
+    <div><b id="cBad">0</b>BAD<br>はずれる</div>
+    <div><b id="cMiss">0</b>MISS<br>しょぼん</div>
+  </div>
+  <div id="rGoal" class="note"></div>
+  <div id="timing" class="note"></div>
+  <button id="btnApply" type="button" style="display:none"><span class="en" id="applyEn">APPLY</span><span class="jp">このずれ補正をつかう</span></button>
+  <div class="row" style="margin-top:4px">
+    <button class="main" id="btnNext" type="button"><span class="en">NEXT</span><span class="jp">つぎのステージ</span></button>
+    <button id="btnAgain" type="button"><span class="en">ONE MORE</span><span class="jp">もう一回</span></button>
+    <button id="btnStages" type="button"><span class="en">STAGES</span><span class="jp">えらぶ</span></button>
+    <button id="btnTitle" type="button"><span class="en">TITLE</span><span class="jp">タイトル</span></button>
+  </div>
+</section>
+
+<section class="screen" id="pause">
+  <div class="en" style="font-size:1.4em">PAUSED</div>
+  <div>ひとやすみ中</div>
+  <button class="main" id="btnResume" type="button"><span class="en">RESUME</span><span class="jp">つづける</span></button>
+  <div class="row"><button id="pRetry" type="button"><span class="en">RETRY</span><span class="jp">さいしょから</span></button><button id="pStages" type="button"><span class="en">STAGES</span><span class="jp">ステージをえらぶ</span></button></div>
+</section>
+
+<script>
+{
+/* =====================================================================
+   SANBIKI PURUN v3
+   The song decides every moment; the player only fits their body to it.
+   All timing lives on the audio clock (AudioContext.currentTime).
+   v3 adds: 5 stages, twin / hold / feint / mash targets, tempo maps,
+   row-by-row jelly deformation, stars, unlocks. Judging is v2's.
+   ===================================================================== */
+const TAU = Math.PI * 2;
+const clamp = (v, a, b) => v < a ? a : v > b ? b : v;
+const $ = id => document.getElementById(id);
+const perf = () => performance.now() / 1000;
+const mtof = m => 440 * Math.pow(2, (m - 69) / 12);
+const lerp = (a, b, k) => a + (b - a) * k;
+const ease = k => k * k * (3 - 2 * k);
+const num = v => v.toLocaleString('en-US');
+
+/* =====================================================================
+   STAGES. Every mood knob lives here: tempo, key, chords, drums, sky.
+   chart: one token per bar
+     -  rest / fill          S  pu pu RUN            D  pu pu RUN RUN
+     O  the off-beat         W  slow (lands on the next bar)   L  answer to W or G
+     R  3-beat loop x4 (fills 3 bars: R . .)         T  twin (two rings at once)
+     H  hold 1.5 beats       G  hold 3 beats         F  feint (do not tap)
+     M  five taps on the giant slime                 E  the last chord
+   ===================================================================== */
+const MAJOR = [0, 2, 4, 5, 7, 9, 11], MINOR = [0, 2, 3, 5, 7, 8, 10];
+const STAGES = [
+  { name: 'はじめての銀河', sub: 'きほんのタップ', icon: 'tap', col: '#4fb8ff', tempo: [[0, 100]], root: 0, scale: MAJOR, prog: [0, 5, 3, 4], perc: 0, arp: [0, 1, 2, 3, 2, 1],
+    wide: 1.25, easyBars: 99, chart: '- S S S S - S S S S - S S S S E',
+    sec: [[1, 'STEADY', 'おなじ間隔'], [5, 'AGAIN', 'そのちょうし'], [10, 'FINALE', 'さいご']],
+    sky: ['#050719', '#0b1c4a', '#123a6b'], neb: 'cloud', nc: ['#3d6bff', '#5ff2ff'], line: ['#a184ff', '#5ff2ff', '#7fd8ff'], demo: 'S', prac: 'S S',
+    steps: [['pu', '「ぷ、ぷ」を<br>きく'], ['tap', '輪が<br>ちぢむ'], ['hit', 'ピッタリで<br>タップ！']], hint: '輪が重なったら タップ' },
+  { name: 'ふたごのぷるん', sub: 'どうじタップ', icon: 'twin', col: '#ff7ac8', tempo: [[0, 104]], root: 5, scale: MAJOR, prog: [0, 4, 5, 3], perc: 1, arp: [0, 2, 1, 3],
+    wide: 1.2, easyBars: 5, chart: '- S S T S T S T T - S W L T R . . T - T S T T E',
+    sec: [[1, 'HELLO TWIN', 'ふたごが でるよ'], [9, 'STRETCH', 'のびて ちぢむ'], [18, 'FINALE', 'ふたごの おどり']],
+    sky: ['#160620', '#3a1050', '#6a1f5c'], neb: 'twin', nc: ['#ff58b8', '#a184ff'], line: ['#ff58d8', '#ffc0ec', '#a184ff'], demo: 'T', prac: 'T T',
+    steps: [['split', 'ふたつに<br>わかれる'], ['twin', '左右の輪が<br>ちぢむ'], ['twinhit', '2本の指で<br>同時タップ']], hint: '2本の指で いっしょにタップ（1本でもGOOD）' },
+  { name: 'のび〜るスライム', sub: 'ながおし', icon: 'hold', col: '#45e0a8', tempo: [[0, 108]], root: 7, scale: MAJOR, prog: [3, 0, 4, 5], perc: 1, arp: [0, 1, 3, 2, 3, 1],
+    wide: 1.2, easyBars: 5, chart: '- S H S H S H S T - G L G L D H D H - R . . H T G L E',
+    sec: [[1, 'STREEETCH', 'おしたまま のび〜る'], [9, 'LOOONG', 'もっと ながく'], [18, 'FINALE', 'のびのび さいご']],
+    sky: ['#03131c', '#06363c', '#0c5a4e'], neb: 'aurora', nc: ['#45ffb0', '#5ff2ff'], line: ['#45e0a8', '#c8ffe8', '#5ff2ff'], demo: 'H', prac: 'H H',
+    steps: [['tap', '重なったら<br>おす'], ['hold', 'そのまま<br>おしつづける'], ['full', 'ゲージ満タン<br>で OK！']], hint: 'ゲージがいっぱいになるまで おしたまま' },
+  { name: 'わるいスライム', sub: 'さわらない', icon: 'feint', col: '#d63aa6', tempo: [[0, 112]], root: -3, scale: MINOR, prog: [0, 5, 2, 6], perc: 2, arp: [0, 3, 1, 2],
+    wide: 1.2, easyBars: 5, chart: '- S S F S F S F F - D F T S F O F H - R . . F T F S F E',
+    sec: [[1, 'WATCH OUT', 'むらさきは さわらない'], [9, 'TRICKY', 'まぜまぜ'], [18, 'FINALE', 'さいごまで がまん']],
+    sky: ['#0a0312', '#260a33', '#4a0f3a'], neb: 'vortex', nc: ['#c02a90', '#6a3bd8'], line: ['#8a2fd0', '#ff4fa8', '#8a2fd0'], demo: 'F', prac: 'F S',
+    steps: [['feint', '×の輪と<br>むらさき'], ['nohand', 'タップせず<br>がまん'], ['fling', 'はね返して<br>PERFECT！']], hint: '×の輪は タップしないで がまん' },
+  { name: '銀河まつり', sub: 'ぜんぶいり', icon: 'mash', col: '#ffc84a', tempo: [[0, 112], [36, 112], [52, 100], [56, 100], [84, 120]], root: 2, scale: MAJOR, prog: [0, 4, 5, 3], perc: 3, arp: [0, 1, 2, 3],
+    wide: 1.2, easyBars: 4, chart: '- S T F S H T S - S T H S - S F S T D F S - T H F T S - M E',
+    sec: [[1, 'FESTIVAL', 'おまつり はじまるよ'], [8, 'SLOW DOWN', 'だんだん ゆっくり'], [13, 'SPEED UP', 'だんだん はやく！'], [21, 'FULL SPEED', 'ぜんそくりょく'], [27, 'GIANT!', 'がったい！ 5れんだ']],
+    sky: ['#0b0524', '#3a1258', '#7a2c3e'], neb: 'festival', nc: ['#ffc84a', '#ff58d8'], line: ['#ffc84a', '#ff58d8', '#5ff2ff'], demo: 'T H F M', prac: 'H T F M',
+    steps: [['twin', 'いままでの<br>わざ ぜんぶ'], ['tempo', 'おそくなる<br>はやくなる'], ['mash', 'さいごは<br>5れんだ！']], hint: 'いままでの わざ ぜんぶ' }
+];
+
+/* ---------- unlocks: clearing stage n opens the entry with stage: n ---------- */
+const NEB = [
+  { id: 'auto', name: 'おまかせ', stage: 0 },
+  { id: 'sakura', name: 'さくら星雲', stage: 1, nc: ['#ff86c0', '#ffd0e8'] },
+  { id: 'aurora', name: 'オーロラ', stage: 2, nc: ['#45ffb0', '#5ff2ff'] },
+  { id: 'milky', name: '金の天の川', stage: 3, nc: ['#ffc84a', '#fff0b8'] },
+  { id: 'vortex', name: 'うずまき銀河', stage: 4, nc: ['#a184ff', '#ff58d8'] },
+  { id: 'festival', name: '花火', stage: 5, nc: ['#ffc84a', '#ff58d8'] }
+];
+
+/* ---------- save: v2 key, taking over v1's best and settings ---------- */
+const SAVE_KEY = 'slymeRhythmSave_v2', OLD_KEY = 'slymeRhythmSave_v1';
+const SAVE = { best: 0, offset: 0, sound: true, howto: false, skin: 0, neb: 0, stages: STAGES.map(() => ({ best: 0, stars: 0, rank: '', perf: 0, combo: 0 })) };
+try {
+  const read = k => JSON.parse(localStorage.getItem(k) || 'null');
+  const old = read(OLD_KEY), o = read(SAVE_KEY);
+  for (const s of [old, o]) if (s) {
+    if (Number.isFinite(s.best)) SAVE.best = Math.max(SAVE.best, Math.floor(s.best));
+    if (Number.isFinite(s.offset)) SAVE.offset = clamp(Math.round(s.offset), -250, 250);
+    if (typeof s.sound === 'boolean') SAVE.sound = s.sound;
+    if (s.howto === true) SAVE.howto = true;
+  }
+  if (o && Array.isArray(o.stages)) SAVE.stages.forEach((d, i) => { const s = o.stages[i]; if (!s) return;
+    ['best', 'perf', 'combo'].forEach(k => { if (Number.isFinite(s[k])) d[k] = Math.max(0, Math.floor(s[k])); });
+    if (Number.isFinite(s.stars)) d.stars = clamp(Math.floor(s.stars), 0, 3);
+    if (/^[SABCD]$/.test(s.rank)) d.rank = s.rank; });
+  if (o && Number.isFinite(o.skin)) SAVE.skin = o.skin;
+  if (o && Number.isFinite(o.neb)) SAVE.neb = o.neb;
+} catch (e) {}
+function writeSave() { try { localStorage.setItem(SAVE_KEY, JSON.stringify(SAVE)); } catch (e) {} }
+const cleared = i => i < 0 || SAVE.stages[i].stars >= 1;      // stage i (0-based) is cleared
+const unlocked = item => cleared(item.stage - 1);
+const stageOpen = i => cleared(i - 1);
+
+/* =====================================================================
+   CHART BUILDERS. Beats count from the start; makeTime() turns beats into
+   seconds, so a tempo that moves (stage 5) still has one exact answer.
+   ===================================================================== */
+const W_GREAT = 0.085, W_GOOD = 0.170, W_BAD = 0.260;   // judgement windows (s) — v2's
+const APPROACH = 2.5;           // beats: how long the ring takes to shrink
+const TWIN_WAIT = 0.15;         // s: how long a twin waits for the second finger
+const HOLD_SLACK = 0.12;        // s: letting go this early still counts as full
+const CAL_SPB = 60 / 104;
+
+function makeTime(pts) {
+  const seg = []; let acc = 0;
+  pts.forEach(([b, v], i) => { const n = pts[i + 1]; const s = { b, v, t: acc, b1: n ? n[0] : Infinity, v1: n ? n[1] : v }; seg.push(s); if (n) acc += span(s, n[0]); });
+  function span(s, b) { const db = b - s.b; if (Math.abs(s.v1 - s.v) < 1e-6) return db * 60 / s.v; const k = (s.v1 - s.v) / (s.b1 - s.b); return 60 / k * Math.log((s.v + k * db) / s.v); }
+  return b => { const s = seg.find(x => b < x.b1) || seg[seg.length - 1]; return s.t + span(s, b); };
+}
+const stBeat = (S, b) => { const f = makeTime(S.tempo); return f(b + 0.5) - f(b - 0.5); };
+const degMidi = (S, d) => 72 + S.root + 12 * Math.floor(d / 7) + S.scale[((d % 7) + 7) % 7];
+const chordAt = (S, beat) => S.prog[Math.floor(Math.max(0, beat) / 4) % S.prog.length];
+const low = d => d >= 3 ? d - 7 : d;
+// call-and-answer pitches: pu = 5th, pu = 6th (leans up), run = octave root (the answer resolves it); 4th value = second answer
+function voicing(S, beat) { const r = low(chordAt(S, beat)); return [4, 5, 7, 9].map(k => degMidi(S, r + k)); }
+function tonesOf(S, d) { return [0, 2, 4, 6].map(k => degMidi(S, low(d) + k) - 24); }
+const bassOf = (S, d) => { let m = degMidi(S, d) - 36; while (m > 39) m -= 12; while (m < 28) m += 12; return m; };
+
+// one bar token -> calls and targets (beats inside the bar)
+function token(S, tk, B, ev, targets, wide) {
+  const v = b => voicing(S, B + b);
+  const pu = (b, who, i, bad) => ev.push({ b: B + b, k: 'pu', who, m: v(b)[i] - (bad ? 6 : 0), bad });
+  const tg = (b, o) => { targets.push(Object.assign({ b: B + b, m: v(b)[2], type: 'tap', w: wide }, o)); if (!o || !o.noDuck) ev.push({ b: B + b, k: 'duck' }); };
+  switch (tk) {
+    case 'S': pu(0, 0, 0); pu(1, 1, 1); tg(2); break;
+    case 'D': pu(0, 0, 0); pu(1, 1, 1); tg(2); tg(3, { m: v(3)[3] }); break;
+    case 'O': pu(0.5, 0, 0); pu(1.5, 1, 1); tg(2.5); break;
+    case 'W': pu(0, 0, 0); pu(2, 1, 1); tg(4); break;
+    case 'L': pu(1, 0, 0); pu(2, 1, 1); tg(3); break;
+    case 'R': for (let c = 0; c < 4; c++) { pu(c * 3, 0, 0); pu(c * 3 + 1, 1, 1); tg(c * 3 + 2); } break;
+    case 'T': pu(0, 1, 0); pu(1, 1, 1); tg(2, { type: 'twin' }); break;
+    case 'H': pu(0, 0, 0); pu(1, 1, 1); tg(2, { type: 'hold', dur: 1.5 }); break;
+    case 'G': pu(0, 0, 0); pu(1, 1, 1); tg(2, { type: 'hold', dur: 3 }); break;
+    case 'F': pu(0, 0, 0, true); pu(1, 1, 1, true); tg(2, { type: 'feint', noDuck: true }); break;
+    case 'M': pu(0, 1, 0); pu(1, 1, 1); for (let i = 0; i < 5; i++) tg(2 + i / 2, { type: 'mash', n: i, m: degMidi(S, [2, 3, 4, 6, 7][i]), w: 1.2, noDuck: i > 0 }); break;
+  }
+}
+
+function buildSong(si) {
+  const S = STAGES[si === undefined ? G.stage : si], bars = S.chart.split(' '), time = makeTime(S.tempo);
+  const ev = [], targets = [];
+  bars.forEach((tk, bar) => token(S, tk, bar * 4, ev, targets, bar <= S.easyBars ? S.wide : 1));
+  const END = bars.length, fills = S.sec.slice(1).map(s => s[0]);
+  const nearT = (b, w) => targets.some(t => t.type !== 'feint' && Math.abs(t.b - b) < w);
+  const secIdx = bar => { let s = -1; S.sec.forEach((x, i) => { if (bar >= x[0]) s = i; }); return s; };
+  for (let bar = 0; bar < END; bar++) {
+    const B0 = bar * 4, d = chordAt(S, B0), bass = bassOf(S, d), tones = tonesOf(S, d), si2 = secIdx(bar);
+    if (bar === END - 1) {   // last bar: one big chord
+      ev.push({ b: B0, k: 'pad', m: tonesOf(S, 0), dur: 7 }, { b: B0, k: 'bass', m: bassOf(S, 0), dur: 3.5 },
+        { b: B0, k: 'kick', v: 1 }, { b: B0, k: 'crash', v: 0.7 }, { b: B0, k: 'all' });
+      continue;
+    }
+    ev.push({ b: B0, k: 'pad', m: tones, dur: 4 });
+    const perc = [], lvl = S.perc + (si2 >= 0 ? 1 : 0) + (si2 >= 2 ? 1 : 0);   // drum density: stage knob + how far into the song
+    if (fills.includes(bar)) {
+      perc.push([0, 'kick', 1], [1, 'hat', .35], [2, 'tom', .8, 0], [2.5, 'tom', .7, 1], [3, 'tom', .75, 2], [3.25, 'tom', .6, 3], [3.5, 'tom', .7, 4], [3.75, 'tom', .65, 5]);
+      ev.push({ b: B0 + 1, k: 'riser', dur: 3 }, { b: B0, k: 'bass', m: bass, dur: 1.5 });
+    } else {
+      const line = S.perc >= 2 ? [[0, 0, .4], [.75, 0, .25], [1.5, 12, .3], [2.5, 7, .3], [3, 0, .3], [3.5, 12, .25]] : [[0, 0, .8], [1.5, 0, .35], [2.5, 12, .3], [3, 7, .4]];
+      line.forEach(([o, n, du]) => { if (!nearT(B0 + o, 0.3)) ev.push({ b: B0 + o, k: 'bass', m: bass + n, dur: du }); });
+      perc.push([0, 'kick', 1], [2, 'kick', .85]);
+      if (lvl >= 1) perc.push([3, 'snare', .55]);
+      if (lvl >= 3) perc.push([2.75, 'kick', .6], [1, 'snare', .3]);
+      [0.5, 1.5, 2.5, 3.5].forEach(o => perc.push([o, 'hat', lvl >= 3 ? .55 : .42]));
+      if (lvl >= 3) [0.25, 0.75, 1.25, 1.75, 2.25, 2.75, 3.25, 3.75].forEach(o => perc.push([o, 'hat', .14]));
+      if (lvl >= 5) perc.push([3.5, 'tom', .4, 2], [3.75, 'tom', .4, 4]);
+      if (bar >= 1) for (let s = 0; s < 16; s++) ev.push({ b: B0 + s / 4, k: 'arp', m: tones[S.arp[s % S.arp.length]] + 36, gate: true });
+    }
+    perc.forEach(([o, k, v, i]) => ev.push({ b: B0 + o, k, v, i }));
+  }
+  S.sec.forEach(s => ev.push({ b: s[0] * 4, k: 'label', en: s[1], jp: s[2] }));
+  // the empty seat: nothing in the backing starts where an answer belongs
+  const clear = b => targets.some(t => t.type !== 'feint' && b - t.b > -0.22 && b - t.b < 0.3);
+  const out = ev.filter(e => !(['kick', 'snare', 'hat', 'arp', 'tom'].includes(e.k) && clear(e.b) && e.b < (END - 1) * 4));
+  return finish(out, targets, END * 4, time);
+}
+function buildPractice(si, list, wide) {   // calls and answers only, no backing. Also used by the demo.
+  const S = STAGES[si], ev = [], targets = [], slow = si === 4 ? 104 : S.tempo[0][1];
+  let B = 0; list.forEach(tk => { token(S, tk, B, ev, targets, wide || 1.25); B += tk === 'M' ? 8 : 4; });
+  if (list.includes('M')) ev.push({ b: B - 3, k: 'all' });
+  return finish(ev, targets, B, makeTime([[0, slow]]));
+}
+function finish(events, targets, endBeat, time) {
+  events.sort((x, y) => x.b - y.b); targets.sort((x, y) => x.b - y.b);
+  events.forEach(e => { if (e.dur) e.len = time(e.b + e.dur) - time(e.b); });   // seconds, so notes follow the tempo map
+  targets.forEach(t => { t.spb = time(t.b + 0.5) - time(t.b - 0.5); t.appr = time(t.b) - time(t.b - APPROACH); t.len = t.dur ? time(t.b + t.dur) - time(t.b) : 0; });
+  return { events, targets, endBeat, time };
+}
+/* the best score a stage can give (stars are measured against it) */
+const comboMul = c => 1 + Math.min(c, 30) * 0.02;         // up to +60%
+const PERF_BONUS = 3000, NOMISS_BONUS = 2000;
+const maxScore = STAGES.map((S, i) => { let s = PERF_BONUS + NOMISS_BONUS; buildSong(i).targets.forEach((t, k) => { s += Math.round(300 * comboMul(k + 1)); }); return s; });
+
+/* =====================================================================
+   AUDIO GRAPH + SYNTHS (all synthesized, no files)
+   ===================================================================== */
+let A = null;               // live graph
+let soundOn = SAVE.sound;
+function makeGraph(ctx, on) {
+  const g = { ctx };
+  const comp = ctx.createDynamicsCompressor();
+  comp.threshold.value = -14; comp.ratio.value = 4; comp.attack.value = 0.004; comp.release.value = 0.2;
+  g.master = ctx.createGain(); g.master.gain.value = on ? 0.9 : 0; g.master.connect(comp);
+  const post = ctx.createGain(); post.gain.value = 0.8; comp.connect(post); post.connect(ctx.destination);   // headroom for the five-tap finish
+  g.fresh = () => {          // new buses: whatever the last run still had scheduled is cut off
+    [g.music, g.drum, g.voice].forEach(n => { if (n) n.disconnect(); });
+    const bus = v => { const n = ctx.createGain(); n.gain.value = v; n.connect(g.master); return n; };
+    g.music = bus(0.6); g.drum = bus(0.75); g.voice = bus(0.95);
+    g.padDuck = ctx.createGain(); g.padDuck.gain.value = 1; g.padDuck.connect(g.music);
+  };
+  g.fresh();
+  const nb = ctx.createBuffer(1, ctx.sampleRate, ctx.sampleRate), d = nb.getChannelData(0);
+  for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+  g.noise = nb;
+  return g;
+}
+function panTo(G, p, dest) {
+  if (G.ctx.createStereoPanner) { const n = G.ctx.createStereoPanner(); n.pan.value = p; n.connect(dest); return n; }
+  return dest;
+}
+function env(G, t, a, peak, d, dest) {
+  const g = G.ctx.createGain();
+  g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(peak, t + a); g.gain.exponentialRampToValueAtTime(0.0008, t + a + d);
+  if (dest) g.connect(dest); return g;
+}
+function osc(G, type, f, t, stop) { const o = G.ctx.createOscillator(); o.type = type; o.frequency.setValueAtTime(f, t); o.start(t); o.stop(stop); return o; }
+function noiseSrc(G, t, dur) { const s = G.ctx.createBufferSource(); s.buffer = G.noise; s.start(t, Math.random() * 0.4, dur); return s; }
+function filt(G, type, f, q, dest) { const b = G.ctx.createBiquadFilter(); b.type = type; b.frequency.value = f; if (q) b.Q.value = q; b.connect(dest); return b; }
+
+function sKick(G, t, v) { const g = env(G, t, 0.003, 0.95 * v, 0.28, G.drum); const o = osc(G, 'sine', 150, t, t + 0.34); o.frequency.exponentialRampToValueAtTime(46, t + 0.12); o.connect(g); }
+function sSnare(G, t, v) {
+  const g = env(G, t, 0.002, 0.42 * v, 0.15, G.drum); noiseSrc(G, t, 0.2).connect(filt(G, 'bandpass', 1900, 0.8, g));
+  const g2 = env(G, t, 0.002, 0.25 * v, 0.07, G.drum); osc(G, 'triangle', 190, t, t + 0.1).connect(g2);
+}
+function sHat(G, t, v) { const g = env(G, t, 0.001, 0.32 * v, 0.045, panTo(G, 0.25, G.drum)); noiseSrc(G, t, 0.08).connect(filt(G, 'highpass', 7200, 0, g)); }
+function sTom(G, t, v, i) { const f = 210 - i * 22; const g = env(G, t, 0.003, 0.6 * v, 0.24, G.drum); const o = osc(G, 'sine', f, t, t + 0.3); o.frequency.exponentialRampToValueAtTime(f * 0.6, t + 0.2); o.connect(g); }
+function sCrash(G, t, v) { const g = env(G, t, 0.002, 0.28 * v, 2.2, G.drum); noiseSrc(G, t, 0.99).connect(filt(G, 'highpass', 4200, 0, g)); const g2 = env(G, t + 0.9, 0.01, 0.1 * v, 1.2, G.drum); noiseSrc(G, t + 0.9, 0.99).connect(filt(G, 'highpass', 5000, 0, g2)); }
+function sRiser(G, t, dur) {
+  const g = G.ctx.createGain(); g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.14, t + dur); g.gain.linearRampToValueAtTime(0, t + dur + 0.03); g.connect(G.drum);
+  const bp = filt(G, 'bandpass', 400, 2, g); bp.frequency.setValueAtTime(400, t); bp.frequency.exponentialRampToValueAtTime(5200, t + dur);
+  const n = G.ctx.createBufferSource(); n.buffer = G.noise; n.loop = true; n.start(t); n.stop(t + dur + 0.05); n.connect(bp);
+}
+function sBass(G, t, m, len) {
+  len = Math.max(0.12, len); const f = mtof(m);
+  const g = G.ctx.createGain(); g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(0.5, t + 0.008); g.gain.setTargetAtTime(0.32, t + 0.02, 0.08); g.gain.setTargetAtTime(0.0001, t + len, 0.04); g.connect(G.music);
+  const lp = filt(G, 'lowpass', 900, 5, g); lp.frequency.setValueAtTime(1100, t); lp.frequency.exponentialRampToValueAtTime(240, t + 0.18);
+  osc(G, 'sawtooth', f, t, t + len + 0.3).connect(lp);
+  const g2 = G.ctx.createGain(); g2.gain.value = 0.55; g2.connect(g); osc(G, 'sine', f, t, t + len + 0.3).connect(g2);
+}
+function sPad(G, t, ms, len) {
+  const g = G.ctx.createGain(); g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(0.075, t + 0.22); g.gain.setValueAtTime(0.075, t + len - 0.1); g.gain.linearRampToValueAtTime(0, t + len + 0.35); g.connect(G.padDuck);
+  const lp = filt(G, 'lowpass', 1200, 0.7, g);
+  ms.forEach(m => [-7, 7].forEach(c => { const o = osc(G, 'sawtooth', mtof(m), t, t + len + 0.4); o.detune.value = c; o.connect(lp); }));
+}
+function sDuck(G, t) {   // the pad steps aside where the answer belongs
+  const p = G.padDuck.gain;
+  p.setValueAtTime(1, Math.max(0, t - 0.12)); p.linearRampToValueAtTime(0.2, t - 0.02); p.setValueAtTime(0.2, t + 0.2); p.linearRampToValueAtTime(1, t + 0.4);
+}
+function sArp(G, t, m, v) { const g = env(G, t, 0.003, v, 0.13, panTo(G, -0.3, G.music)); osc(G, 'triangle', mtof(m), t, t + 0.2).connect(g); }
+
+/* "pu" — the two callers (left and centre) */
+function sPu(G, t, m, who) {
+  const f = mtof(m), dest = panTo(G, who ? -0.05 : -0.45, G.voice);
+  const g = env(G, t, 0.006, who ? 0.26 : 0.42, 0.16, null);
+  const lp = filt(G, 'lowpass', who ? 3200 : 2500, 4, dest); g.connect(lp);
+  lp.frequency.setValueAtTime(who ? 3200 : 2500, t); lp.frequency.exponentialRampToValueAtTime(700, t + 0.15);
+  const o = osc(G, who ? 'square' : 'triangle', f * 1.5, t, t + 0.2); o.frequency.exponentialRampToValueAtTime(f, t + 0.035); o.connect(g);
+  const g2 = env(G, t, 0.003, 0.2, 0.08, dest); osc(G, 'sine', f * 2, t, t + 0.12).connect(g2);
+  const g3 = env(G, t, 0.001, 0.22, 0.012, dest); noiseSrc(G, t, 0.03).connect(filt(G, 'bandpass', 2600, 1.5, g3));
+}
+/* "run" — the player's answer. It is the melody's resolution AND the backbeat clap. */
+function sRun(G, t, m, q) {
+  const dest = panTo(G, 0.42, G.voice);
+  let f = mtof(m);
+  if (q === 'bad') { const offs = [6, -5, 1, -1, 8, -3]; f = mtof(m + offs[Math.floor(Math.random() * offs.length)] + (Math.random() - 0.5) * 0.6); }
+  const dur = q === 'great' ? 0.5 : q === 'good' ? 0.38 : 0.55;
+  const g = G.ctx.createGain(); g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(q === 'good' ? 0.32 : 0.4, t + 0.012); g.gain.setTargetAtTime(0.26, t + 0.06, 0.08); g.gain.setTargetAtTime(0.0001, t + dur - 0.12, 0.05);
+  const lp = G.ctx.createBiquadFilter(); lp.type = 'lowpass'; lp.Q.value = q === 'great' ? 6 : 3; lp.connect(dest); g.connect(lp);
+  lp.frequency.setValueAtTime(q === 'great' ? 2800 : q === 'good' ? 1600 : 1300, t); lp.frequency.exponentialRampToValueAtTime(q === 'great' ? 900 : 600, t + dur);
+  const o = osc(G, 'square', f * 0.89, t, t + dur + 0.1); o.frequency.exponentialRampToValueAtTime(f, t + 0.06); o.connect(g);
+  if (q === 'good') o.detune.value = 22;
+  const lfo = osc(G, 'sine', q === 'bad' ? 11 : 6.5, t, t + dur + 0.1), lg = G.ctx.createGain();
+  lg.gain.setValueAtTime(0, t); lg.gain.linearRampToValueAtTime(f * (q === 'bad' ? 0.07 : 0.01), t + 0.14); lfo.connect(lg); lg.connect(o.frequency);
+  if (q === 'bad') { o.frequency.setTargetAtTime(f * 0.62, t + 0.12, 0.14);
+    const bg = env(G, t, 0.004, 0.12, 0.26, dest), b = osc(G, 'sine', 300, t, t + 0.3); b.frequency.exponentialRampToValueAtTime(1100, t + 0.25); b.connect(bg);
+    return; }
+  // bell shimmer on top
+  const bg = env(G, t, 0.003, q === 'great' ? 0.2 : 0.1, 0.34, dest), bo = osc(G, 'sine', f * 2, t, t + 0.45);
+  const mo = osc(G, 'sine', f * 4, t, t + 0.45), mg = G.ctx.createGain(); mg.gain.setValueAtTime(f * 2.5, t); mg.gain.exponentialRampToValueAtTime(1, t + 0.3); mo.connect(mg); mg.connect(bo.frequency); bo.connect(bg);
+  // clap: the backbeat that the backing left out
+  const cv = q === 'great' ? 0.55 : 0.36;
+  [0, 0.009, 0.021].forEach((dt, i) => { const cg = env(G, t + dt, 0.001, cv * (i === 2 ? 1 : 0.6), i === 2 ? 0.13 : 0.012, G.drum); noiseSrc(G, t + dt, 0.2).connect(filt(G, 'bandpass', 1350, 1.1, cg)); });
+  // a little body thump
+  const tg = env(G, t, 0.002, q === 'great' ? 0.45 : 0.3, 0.1, G.drum), to = osc(G, 'sine', 120, t, t + 0.16); to.frequency.exponentialRampToValueAtTime(55, t + 0.1); to.connect(tg);
+}
+function sChime(G, t) {
+  [[988, 0], [1568, 0.09]].forEach(([f, d]) => { const g = env(G, t + d, 0.004, 0.22, d ? 0.28 : 0.09, G.voice); osc(G, 'square', f, t + d, t + d + 0.4).connect(filt(G, 'lowpass', 3500, 0, g)); });
+}
+function sTick(G, t) { const g = env(G, t, 0.002, 0.45, 0.07, G.voice); osc(G, 'sine', 1320, t, t + 0.1).connect(g); }
+/* the wicked "pu": a tritone low and sour, so the ear hears the feint too */
+function sBadPu(G, t, m, who) {
+  const f = mtof(m), dest = panTo(G, who ? -0.05 : -0.45, G.voice), g = env(G, t, 0.006, 0.3, 0.24, null);
+  g.connect(filt(G, 'lowpass', 1500, 6, dest));
+  [0, 35].forEach(c => { const o = osc(G, 'sawtooth', f * 0.5, t, t + 0.3); o.detune.value = c; o.frequency.exponentialRampToValueAtTime(f * 0.42, t + 0.22); o.connect(g); });
+}
+/* the stretching voice of a hold; returns stop(when) */
+function sHold(G, t, m, len) {
+  const f = mtof(m) / 2, g = G.ctx.createGain(), end = t + len + 0.4; g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(0.2, t + 0.12);
+  const lp = filt(G, 'lowpass', 600, 5, panTo(G, 0.42, G.voice)); lp.frequency.setValueAtTime(600, t); lp.frequency.exponentialRampToValueAtTime(3600, t + len); g.connect(lp);
+  const o = osc(G, 'square', f, t, end); o.frequency.exponentialRampToValueAtTime(f * 2, t + len); o.connect(g);
+  const lfo = osc(G, 'sine', 7, t, end), lg = G.ctx.createGain(); lg.gain.value = f * 0.02; lfo.connect(lg); lg.connect(o.frequency);
+  g.gain.setValueAtTime(0.2, t + len); g.gain.linearRampToValueAtTime(0, t + len + 0.1);
+  return w => { try { g.gain.cancelScheduledValues(w); g.gain.setTargetAtTime(0, w, 0.02); } catch (e) {} };
+}
+function sFull(G, t, m) { [0, 4, 7, 12].forEach((n, i) => sArp(G, t + i * 0.045, m + n, 0.2)); }
+
+function playEvent(G, e, t, nori) {
+  switch (e.k) {
+    case 'pu': (e.bad ? sBadPu : sPu)(G, t, e.m, e.who); break;
+    case 'kick': sKick(G, t, e.v); break;
+    case 'snare': sSnare(G, t, e.v); break;
+    case 'hat': sHat(G, t, e.v); break;
+    case 'tom': sTom(G, t, e.v, e.i); break;
+    case 'crash': sCrash(G, t, e.v); break;
+    case 'riser': sRiser(G, t, e.len); break;
+    case 'bass': sBass(G, t, e.m, e.len); break;
+    case 'pad': sPad(G, t, e.m, e.len); break;
+    case 'duck': sDuck(G, t); break;
+    case 'arp': if (nori >= 70) sArp(G, t, e.m, 0.025 + (nori - 70) / 30 * 0.04); break;
+  }
+}
+
+/* ---------- iPhone-friendly unlock: AudioContext + silent loop + chime inside the first tap ---------- */
+function makeWav(samples, rate) {
+  const n = samples.length, buf = new ArrayBuffer(44 + n * 2), v = new DataView(buf);
+  const ws = (o, s) => { for (let i = 0; i < s.length; i++) v.setUint8(o + i, s.charCodeAt(i)); };
+  ws(0, 'RIFF'); v.setUint32(4, 36 + n * 2, true); ws(8, 'WAVE'); ws(12, 'fmt '); v.setUint32(16, 16, true); v.setUint16(20, 1, true); v.setUint16(22, 1, true);
+  v.setUint32(24, rate, true); v.setUint32(28, rate * 2, true); v.setUint16(32, 2, true); v.setUint16(34, 16, true); ws(36, 'data'); v.setUint32(40, n * 2, true);
+  for (let i = 0; i < n; i++) v.setInt16(44 + i * 2, clamp(samples[i], -1, 1) * 32767, true);
+  try { return URL.createObjectURL(new Blob([buf], { type: 'audio/wav' })); } catch (e) { return ''; }
+}
+const SILENT_URL = makeWav(new Float32Array(11025), 22050);
+let silentEl = null, firstSound = false;
+function startSilentLoop() {
+  try { if (!SILENT_URL) return; if (!silentEl) { silentEl = new Audio(SILENT_URL); silentEl.loop = true; silentEl.volume = 0.01; silentEl.setAttribute('playsinline', ''); }
+    const p = silentEl.play(); if (p && p.catch) p.catch(() => {}); } catch (e) {}
+}
+function ensureAudio() {
+  try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch (e) {}
+  if (soundOn) startSilentLoop();
+  try {
+    if (!A) {
+      const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return;
+      let ctx; try { ctx = new AC({ latencyHint: 'interactive' }); } catch (e) { ctx = new AC(); }
+      A = makeGraph(ctx, soundOn);
+    }
+    if (A.ctx.state !== 'running' && !G.paused) {
+      const p = A.ctx.resume(); if (p && p.catch) p.catch(() => {});
+      const b = A.ctx.createBuffer(1, 1, 22050), s = A.ctx.createBufferSource(); s.buffer = b; s.connect(A.ctx.destination); s.start(0);
+    }
+    if (!firstSound) { firstSound = true; sChime(A, A.ctx.currentTime + 0.02); }   // the confirm sound
+  } catch (e) {}
+}
+const audioOK = () => !!(A && A.ctx.state === 'running');
+['pointerdown', 'touchend', 'keydown', 'click'].forEach(ev => document.addEventListener(ev, ensureAudio, { capture: true, passive: true }));
+
+/* audio clock <-> performance clock. outNow() = the audio time you are hearing right now. */
+let audioOff = 0, audioOffInit = false;
+function syncClock() {
+  if (!audioOK()) return;
+  let off;
+  try { const ts = A.ctx.getOutputTimestamp && A.ctx.getOutputTimestamp();
+    if (ts && ts.performanceTime > 0 && ts.contextTime > 0) off = ts.contextTime - ts.performanceTime / 1000; } catch (e) {}
+  if (off === undefined) off = A.ctx.currentTime - perf() - (A.ctx.outputLatency > 0 ? A.ctx.outputLatency : (A.ctx.baseLatency || 0) + 0.03);
+  if (!audioOffInit || Math.abs(off - audioOff) > 0.05) { audioOff = off; audioOffInit = true; } else audioOff += (off - audioOff) * 0.05;
+}
+const outNow = () => perf() + audioOff;
+const heardNow = () => outNow() - SAVE.offset / 1000;   // ring, hops, judging all use this
+
+function setSound(on) {
+  soundOn = on; SAVE.sound = on; writeSave();
+  if (A) { A.master.gain.cancelScheduledValues(A.ctx.currentTime); A.master.gain.setTargetAtTime(on ? 0.9 : 0, A.ctx.currentTime, 0.02); }
+  if (!on) { try { if (silentEl) silentEl.pause(); } catch (e) {} } else startSilentLoop();
+  ['btnSnd', 'btnSnd2'].forEach(id => { const b = $(id); b.querySelector('.en').textContent = on ? 'SOUND ON' : 'SOUND OFF'; b.querySelector('.jp').textContent = on ? 'おと オン' : 'おと オフ'; b.classList.toggle('off', !on); });
+  $('soundHint').classList.toggle('on', !on);
+}
+
+/* =====================================================================
+   PIXEL SLIME (same drawing method as the GALAXY SLYME mascot),
+   now finer (24 px radius) and layered like jelly: tinted body with alpha,
+   inner glow, bubbles, twinkling stardust, and a gloss layer of its own.
+   ===================================================================== */
+const BAY = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5].map(v => v / 16 - 0.5);
+const bay = (px, py) => BAY[((py & 3) << 2) + (px & 3)];
+const hex2 = n => n.toString(16).padStart(2, '0');
+function mix(a, b, k) {
+  const pa = [1, 3, 5].map(i => parseInt(a.substr(i, 2), 16)), pb = [1, 3, 5].map(i => parseInt(b.substr(i, 2), 16));
+  return '#' + pa.map((v, i) => hex2(Math.round(v + (pb[i] - v) * k))).join('');
+}
+const frac = v => ((v % 1) + 1) % 1;
+class Grid {
+  constructor(w, h) { this.w = w; this.h = h; this.c = new Array(w * h).fill(null); }
+  set(x, y, col) { x = Math.round(x); y = Math.round(y); if (x < 0 || y < 0 || x >= this.w || y >= this.h || !col) return; this.c[y * this.w + x] = col; }
+  disc(cx, cy, r, col) { for (let y = -Math.ceil(r); y <= Math.ceil(r); y++) for (let x = -Math.ceil(r); x <= Math.ceil(r); x++) if (x * x + y * y <= (r + 0.5) * (r + 0.5)) this.set(cx + x, cy + y, col); }
+  canvas() {
+    const cv = document.createElement('canvas'); cv.width = this.w; cv.height = this.h;
+    const x = cv.getContext('2d'), im = x.createImageData(this.w, this.h);
+    for (let i = 0; i < this.c.length; i++) { const col = this.c[i]; if (!col) continue; for (let k = 0; k < 3; k++) im.data[i * 4 + k] = parseInt(col.substr(1 + k * 2, 2), 16); im.data[i * 4 + 3] = col.length > 7 ? parseInt(col.substr(7, 2), 16) : 255; }
+    x.putImageData(im, 0, 0); return cv;
+  }
+}
+const TOP = 1.14;   // a drop that settled into a dome: slightly tapered top, wide soft base
+function inBlob(nx, ny) {
+  if (ny < -TOP || ny > 0.8) return false;
+  const u = -ny / TOP, hw = ny <= 0 ? Math.sqrt(1 - u * u) * (1.06 - 0.15 * u * u) : 1.06 * Math.sqrt(Math.max(0, 1 - (ny / 0.8) ** 2));
+  return Math.abs(nx) <= hw;
+}
+const hash = (a, b) => (Math.imul(a + 97, 73856093) ^ Math.imul(b + 89, 19349663)) >>> 0;
+const SR = 24, CW = 80, CH = 72, BASE = 64, CX = 40, PXS = 18 / SR;   // PXS keeps v2's on-stage size
+function palette(body, shade, hi, line) {
+  const K = { body, shade, hi, line };
+  K.deep = mix(shade, line, 0.42); K.mid = mix(shade, body, 0.5); K.lite = mix(body, hi, 0.55); K.rim = mix(body, '#e2fdff', 0.5);
+  K.glow = mix(body, '#ffffff', 0.34); K.speck = mix(body, '#ffffff', 0.7); K.speckD = mix(shade, '#dffbff', 0.55); return K;
+}
+const PALS = {
+  lav: palette('#c6a6ff', '#9372e4', '#f1e7ff', '#5b3e93'),   // No.1 lavender
+  min: palette('#8cefc6', '#4cc497', '#e0fff2', '#1f7a5a'),   // No.2 mint
+  evil: palette('#a8268c', '#6a1268', '#ff8ad8', '#2a0630'),  // the one you must not tap
+  s0: palette('#7fd8ff', '#4fa9e2', '#d4f7ff', '#1f6f9c'),    // the standard GALAXY SLYME (you)
+  s1: palette('#ff9ccb', '#e866a6', '#ffe4f1', '#9c2f68'),
+  s2: palette('#2fd6a0', '#14a07c', '#b8ffe6', '#0a5a48'),
+  s3: palette('#ffd45c', '#e8a02c', '#fff6cf', '#8a5410'),
+  s4: palette('#8478f4', '#5644c4', '#d8d2ff', '#2a1c7c')
+};
+const SKINS = [{ name: '水色', stage: 0 }, { name: 'ピンク', stage: 1 }, { name: 'ミント濃', stage: 2 }, { name: '金', stage: 3 }, { name: '銀河紫', stage: 4 }];
+if (!SKINS[SAVE.skin] || !unlocked(SKINS[SAVE.skin])) SAVE.skin = 0;
+if (!NEB[SAVE.neb] || !unlocked(NEB[SAVE.neb])) SAVE.neb = 0;
+const me = () => 's' + SAVE.skin;
+const SPARK = [[-0.52, 0.12], [0.5, -0.5], [0.12, 0.66], [-0.14, -0.78], [0.74, 0.1], [-0.72, 0.4], [0.5, 0.52], [0.22, -0.9], [-0.42, 0.62]];
+const BUB = [[-0.62, 0.55, 0], [0.62, 0.3, 3], [0.3, 0.7, 5]];
+function swirlCol(x, y, r, ph) {   // the galaxy in the mouth: white core, pink and violet arms
+  const d = Math.sqrt(x * x + y * y), dd = d / r, a = Math.atan2(y, x) / TAU, v = frac(a * 2 + dd * 1.4 - ph);
+  if (d < 1) return '#ffffff';
+  if (v < 0.42) return dd < 0.35 ? '#ffe4fa' : dd < 0.62 ? '#ff9be6' : dd < 1 ? '#ff5fd0' : '#c05cff';
+  if (v < 0.6) return dd < 0.7 ? '#a84cf0' : '#7a3be0';
+  return dd < 0.8 ? '#5a22b4' : '#3c1688';
+}
+const NF = 8, spriteCache = new Map(), INK = '#0b0a1e';
+function sprite(pal, face, f) {
+  const key = pal + '|' + face + '|' + f;
+  let s = spriteCache.get(key); if (s) return s;
+  s = drawSlime(PALS[pal], face, f); spriteCache.set(key, s); return s;
+}
+function gloss(pal) {   // wet highlights, kept apart so they can slide over the body as it wobbles
+  const key = pal + '|gloss'; let s = spriteCache.get(key); if (s) return s;
+  const K = PALS[pal], g = new Grid(CW, CH), R = SR, cy = BASE - Math.round(0.8 * R) - 1;
+  for (let py = -R - 4; py <= R; py++) for (let px = -R; px <= R; px++) {
+    const nx = px / R, ny = py / R; if (!inBlob(nx * 1.1, ny * 1.08)) continue;
+    const u = nx + 0.4, w = ny + 0.68, a = (u * 0.8 - w * 0.6) / 0.27, b = (u * 0.6 + w * 0.8) / 0.13, q = a * a + b * b;
+    let c = null;
+    if (q < 0.75) c = '#ffffffee'; else if (q < 1.5 && bay(px, py) < (1.5 - q) / 0.75 - 0.5) c = K.hi + 'cc';
+    if (((nx + 0.66) / 0.06) ** 2 + ((ny + 0.28) / 0.08) ** 2 < 1) c = '#ffffffdd';
+    if (((nx - 0.44) / 0.1) ** 2 + ((ny + 0.7) / 0.05) ** 2 < 1) c = '#ffffff99';
+    if (nx > 0.3 && ny > 0.22 && !inBlob(nx * 1.17, ny * 1.17) && bay(px, py) < 0.2) c = '#ffffff77';
+    if (c) g.set(CX + px, cy + py, c);
+  }
+  s = g.canvas(); spriteCache.set(key, s); return s;
+}
+function drawSlime(K, face, f) {
+  const g = new Grid(CW, CH), R = SR, ph = f / NF, evil = K === PALS.evil;
+  const cx = CX, cy = BASE - Math.round(0.8 * R) - 1;
+  if (evil) for (const s of [-1, 1]) for (let k = 0; k < 9; k++) for (let w = -Math.ceil((9 - k) / 2.4); w <= Math.ceil((9 - k) / 2.4); w++) g.set(cx + s * (11 + k * 0.45) + w, cy - 20 - k, k > 6 ? '#ffb0e4' : Math.abs(w) >= Math.ceil((9 - k) / 2.4) ? K.line : K.shade);
+  for (let py = -R - 6; py <= R; py++) for (let px = -R - 4; px <= R + 4; px++) {
+    const nx = px / R, ny = py / R, k1 = (R + 1) / R;
+    if (inBlob(nx, ny)) {
+      const d2 = nx * nx + ny * ny * 0.85, l = -0.5 * nx - 0.82 * ny, by = bay(px, py);
+      const v = 0.54 + 0.4 * l - 0.3 * Math.max(0, d2 - 0.42) + by * 0.16;
+      let col = v < 0.1 ? K.deep : v < 0.3 ? K.shade : v < 0.45 ? K.mid : v < 0.86 ? K.body : K.lite;
+      const gl = ((nx - 0.16) / 0.72) ** 2 + ((ny - 0.42) / 0.34) ** 2;             // light pooled inside the jelly
+      if (gl < 1 && by < 0.62 - gl) col = gl < 0.4 ? K.glow : K.body;
+      const rim = !inBlob(nx * 1.08, ny * 1.08), rim2 = !inBlob(nx * 1.16, ny * 1.16);
+      if (nx * 0.55 + ny * 0.7 > 0.2 && rim) col = K.rim;                           // back-light on the far edge
+      else if (rim2 && !rim && ny < 0.1) col = by < 0 ? K.mid : col;                // a thicker skin line = depth
+      const hs = hash(px, py);
+      if (d2 < 0.8 && hs % 71 === 0 && ((hs >>> 9) + f) % 3 !== 0) col = ny > 0.25 ? K.speckD : K.speck;    // stardust inside
+      const al = rim ? 'fa' : rim2 ? 'ee' : 'dc';                                    // the middle lets the sky through
+      g.set(cx + px, cy + py, col + al);
+    } else if (inBlob(nx / k1, ny / k1)) g.set(cx + px, cy + py, K.line);   // thin outline
+  }
+  const put = (x, y, c) => { if (inBlob(x / R * 1.06, y / R * 1.06)) g.set(cx + x, cy + y, c); };
+  BUB.forEach(([bx, by, o]) => { const k = ((f + o) % NF) / NF, x = Math.round(bx * R + Math.sin(k * TAU) * 1.2), y = Math.round((by - k * 0.35) * R); [[1, 0], [-1, 0], [0, 1], [0, -1]].forEach(([a, b]) => put(x + a, y + b, K.lite)); put(x - 1, y - 1, '#ffffff'); });
+  SPARK.forEach((s, i) => {   // stars that swell into a little cross and fade
+    const b = Math.sin(ph * TAU + i * 2.1), x = Math.round(s[0] * R), y = Math.round(s[1] * R), c = (i % 3) === 0 ? '#ffd8f6' : (i & 1) ? '#ffffff' : '#c8faff';
+    if (b > 0.05) put(x, y, '#ffffff'); if (b > 0.55) [[1, 0], [-1, 0], [0, 1], [0, -1]].forEach(([a, q]) => put(x + a, y + q, c));
+  });
+  // little hands (thrown up when happy, drooping when sad)
+  const hr = 3, up = face === 'happy' ? -9 : face === 'sad' ? 7 : 0, hy = cy + Math.round(0.24 * R) + up, hx = Math.round(1.06 * R) + (up < 0 ? 0 : 1);
+  for (const s of [-1, 1]) { g.disc(cx + s * hx, hy, hr + 1, K.line); g.disc(cx + s * hx, hy, hr, K.body); g.disc(cx + s * hx, hy + 1, hr - 2, K.mid); g.set(cx + s * hx - 1, hy - 2, '#ffffff'); g.set(cx + s * hx - 2, hy - 1, K.hi); }
+  // eyes: two black dots
+  const ex = Math.round(0.38 * R), ey = cy - Math.round(0.16 * R), W = INK;
+  for (const s of [-1, 1]) {
+    const x0 = cx + s * ex;
+    if (evil) { for (let y = -2; y <= 3; y++) for (let x = -3; x <= 3; x++) if (y >= -x * s * 0.8 - 1 && x * x + y * y < 14) g.set(x0 + x, ey + y, '#fff2b0'); g.disc(x0 - s, ey + 1, 1, W); for (let k = -4; k <= 4; k++) { g.set(x0 + k, ey - 2 - Math.round(k * s * 0.7), W); g.set(x0 + k, ey - 3 - Math.round(k * s * 0.7), W); } }
+    else if (face === 'happy') { for (let x = -4; x <= 4; x++) { const y = ey + 2 - Math.round(4.4 * (1 - (x / 4.4) ** 2)); g.set(x0 + x, y, W); g.set(x0 + x, y + 1, W); } }
+    else if (face === 'dizzy') { for (let k = -3; k <= 3; k++) { g.set(x0 + k, ey + k, W); g.set(x0 + k, ey - k, W); g.set(x0 + k + 1, ey + k, W); g.set(x0 + k + 1, ey - k, W); } }
+    else if (face === 'squeeze') { for (let k = 0; k <= 3; k++) for (const q of [-1, 1]) { g.set(x0 - s * (k - 2), ey + q * k, W); g.set(x0 - s * (k - 2), ey + q * k + 1, W); } }
+    else if (face === 'blink') { for (let x = -3; x <= 3; x++) g.set(x0 + x, ey + 1, W); }
+    else {
+      const r2 = face === 'shock' ? 11 : face === 'sad' ? 5 : 7.6, e2 = face === 'sad' ? ey + 2 : ey;
+      for (let y = -4; y <= 4; y++) for (let x = -4; x <= 4; x++) if (x * x + y * y * 0.72 <= r2) g.set(x0 + x, e2 + y, W);
+      g.set(x0 - 1, e2 - 1, '#ffffff'); if (face !== 'sad') g.set(x0 - 1, e2 - 2, '#ffffff');
+      if (face === 'sad') for (let k = -3; k <= 3; k++) g.set(x0 + k, ey - 3 + Math.round(k * s * 0.5), W);
+    }
+    if (!evil && face !== 'dizzy') for (let x = -2; x <= 2; x++) for (let y = 0; y <= 1; y++) if ((x + y + f * 0) & 1 || face === 'happy') g.set(cx + s * 15 + x, ey + 6 + y, '#ff8fc4');   // cheeks
+  }
+  // mouth: a wide grin holding the galaxy swirl (or a variant)
+  const my = cy + Math.round(0.14 * R), inside = new Set(), add = (x, y) => inside.add(x + ',' + y);
+  if (face === 'dizzy' && !evil) { for (let x = -8; x <= 8; x++) { const y = my + 5 + Math.round(Math.sin(x * 1.1) * 1.6); g.set(cx + x, y, W); g.set(cx + x, y + 1, W); } return g.canvas(); }
+  if (face === 'sad') { for (let x = -5; x <= 5; x++) { const y = my + 4 + Math.round((x / 5) ** 2 * 3); g.set(cx + x, y, W); g.set(cx + x, y + 1, W); } return g.canvas(); }
+  if (evil) { for (let x = -10; x <= 10; x++) { const z = Math.abs((x + 30) % 5 - 2), t = Math.round(-3 * (Math.abs(x) / 10) ** 2); for (let y = 0; y <= 5; y++) g.set(cx + x, my + 2 + t + y, y < z || y > 5 - (2 - z) ? '#ffe9f8' : INK); } return g.canvas(); }
+  if (face === 'shock') { for (let y = -3; y <= 3; y++) for (let x = -3; x <= 3; x++) if (x * x + y * y <= 10) add(x, y + 5); }
+  else {
+    const hw = face === 'happy' ? 12 : face === 'sing' ? 9 : 11, depth = face === 'happy' ? 11 : face === 'sing' ? 12 : face === 'squeeze' ? 6 : 8.5;
+    for (let x = -hw; x <= hw; x++) { const t = Math.abs(x) / (hw + 0.4), top = -3 * Math.pow(t, 2.4); for (let y = Math.round(top); y <= Math.round(top + depth * Math.sqrt(1 - t * t)); y++) add(x, y); }
+  }
+  const pts = [...inside].map(k => k.split(',').map(Number));
+  pts.forEach(([x, y]) => [[1, 0], [-1, 0], [0, 1], [0, -1]].forEach(([a, b]) => { if (!inside.has((x + a) + ',' + (y + b))) g.set(cx + x + a, my + y + b, mix(K.line, INK, 0.55)); }));
+  pts.forEach(([x, y]) => g.set(cx + x, my + y, swirlCol(x * 0.72, y - 3.4, 6.4, ph)));
+  return g.canvas();
+}
+
+/* =====================================================================
+   GAME STATE
+   target.state: 0 waiting | 1 great 2 good 3 bad 4 miss | 5 being held | 6 twin, one finger in
+   ===================================================================== */
+const newCnt = () => ({ great: 0, good: 0, bad: 0, miss: 0, stray: 0 });
+const G = {
+  mode: 'title', stage: 0, paused: false, T0: 0, events: [], ei: 0, targets: [], vis: [], endT: 0,
+  score: 0, combo: 0, maxCombo: 0, nori: 50, cnt: newCnt(),
+  firstRun: true, resultShown: false, banner: null, practiceHits: 0, practiceTotal: 0, diffs: [], hold: null, demoLoop: 0, run: 0
+};
+const slimes = [0, 1, 2].map(i => ({ i, anim: null, face: 'grin', faceUntil: 0, breathe: i * 2.1 + Math.random() }));
+let parts = [], pops = [];
+const playing = () => G.mode === 'practice' || G.mode === 'song';
+const running = () => playing() || G.mode === 'demo';
+const later = (ms, fn) => { const r = G.run; setTimeout(() => { if (r === G.run) fn(); }, ms); };   // dropped if the player moved on
+
+function startRun(kind) {
+  if (!audioOK()) return;
+  const S = STAGES[G.stage];
+  const ch = kind === 'song' ? buildSong(G.stage) : kind === 'demo' ? buildPractice(G.stage, S.demo.split(' ')) : buildPractice(G.stage, G.stage === 0 && G.firstRun ? ['S', 'S', 'S', 'S'] : S.prac.split(' '));
+  const now = A.ctx.currentTime;
+  if (kind !== 'demo' || G.mode !== 'demo') A.fresh();
+  G.T0 = now + (kind === 'song' ? 0.45 : kind === 'demo' ? 0.5 : 0.7);
+  G.events = ch.events.map(e => Object.assign({ t: G.T0 + ch.time(e.b) }, e));
+  G.targets = ch.targets.map(e => Object.assign({}, e, { t: G.T0 + ch.time(e.b), state: 0, hitAt: 0 }));
+  G.endT = G.T0 + ch.time(ch.endBeat - (kind === 'practice' ? 1 : 0));
+  G.ei = 0; G.vis = []; G.hold = null; G.resultShown = false; G.banner = null;
+  G.giant = G.targets.filter(t => t.type === 'mash');
+  $('hud').classList.toggle('hide', kind === 'demo'); $('score').style.visibility = $('gauge').style.visibility = kind === 'song' ? '' : 'hidden';
+  if (kind === 'song') { G.score = 0; G.combo = 0; G.maxCombo = 0; G.nori = 50; G.cnt = newCnt(); G.diffs = []; }
+  else if (kind === 'practice') { G.practiceHits = 0; G.practiceTotal = G.targets.length; G.banner = { en: 'PRACTICE', jp: 'れんしゅう', t0: heardNow(), dur: 2.4 }; }
+  else {   // the demo plays itself; it sings for the first rounds, then goes quiet
+    G.demoLoop = G.mode === 'demo' ? G.demoLoop + 1 : 0;
+    G.targets.forEach(t => { if (t.type !== 'feint') G.events.push({ t: t.t, b: t.b, k: 'demoRun', tg: t }); }); G.events.sort((a, b) => a.t - b.t);
+  }
+  G.mode = kind; updateHud();
+}
+
+function tick() {
+  if (!running() || G.paused || !audioOK()) return;
+  const now = A.ctx.currentTime, hz = now + 0.2, mute = G.mode === 'demo' && G.demoLoop > 2;
+  while (G.ei < G.events.length) {
+    const e = G.events[G.ei]; if (e.t > hz) break; G.ei++;
+    if (e.t < now - 0.04 && e.k !== 'label' && e.k !== 'all') continue;   // too late (tab hiccup) — skip, keep the beat
+    const t = Math.max(e.t, now + 0.004);
+    if (e.k === 'demoRun') { if (!mute) { sRun(A, t, e.tg.m, 'great'); if (e.tg.len) { sHold(A, t + 0.05, e.tg.m, e.tg.len); sFull(A, t + e.tg.len, e.tg.m); } } continue; }
+    if (!mute) playEvent(A, e, t, G.nori);
+    if (e.k === 'pu') G.vis.push({ t, i: e.who, kind: 'pu', bad: e.bad });
+    else if (e.k === 'label') G.vis.push({ t, label: e });
+    else if (e.k === 'all') { G.vis.push({ t, kind: 'all' }); if (!mute) chordBurst(t); }
+  }
+  const j = heardNow();
+  for (const tg of G.targets) {
+    if (tg.state === 0) {
+      if (tg.type === 'feint') { if (j > tg.t + W_GOOD) { tg.state = 1; tg.hitAt = j; if (!mute) sFull(A, now + 0.002, tg.m); judge('great', 0, tg, true); } }   // you kept still: a full PERFECT
+      else if (G.mode === 'demo') { if (j >= tg.t) demoHit(tg, j); }
+      else if (j > tg.t + W_BAD * tg.w) { tg.state = 4; tg.hitAt = j; onMiss(tg); }
+    } else if (tg.state === 5 && j >= tg.t + tg.len) endHold(tg, true);
+    else if (tg.state === 6 && j > Math.max(tg.hitAt + TWIN_WAIT, tg.t + 0.1)) settleTwin(tg, null, 0);
+  }
+  const heard = outNow();
+  if (G.mode === 'song' && heard > G.endT + 0.9 && !G.resultShown) showResult();
+  else if (G.mode === 'practice' && heard > G.endT + 0.5) endPractice();
+  else if (G.mode === 'demo' && heard > G.endT + 0.2) startRun('demo');
+}
+function chordBurst(t) { tonesOf(STAGES[G.stage], 0).forEach((m, k) => sArp(A, t + k * 0.03, m + 36, 0.06)); }
+function demoHit(tg, j) {
+  tg.hitAt = j;
+  if (tg.type === 'hold') { tg.state = 5; tg.q = 'great'; G.vis.push({ t: -1, i: 2, kind: 'hold', len: tg.len }); }
+  else { tg.state = 1; judge('great', 0, tg); }
+}
+function curRunMidi() { const e = G.events[Math.max(0, Math.min(G.ei, G.events.length) - 1)]; return voicing(STAGES[G.stage], e ? e.b : 0)[2]; }
+
+let lastTap = null;
+function onTap(tsMs, side, pid) {
+  if (G.mode === 'calib') { calibTap(tsMs); return; }
+  if (!playing() || G.paused || !audioOK()) return;
+  // the tap is placed on the same clock as the ring and the song: "the audio time you were hearing when you touched"
+  const tap = tsMs / 1000 + audioOff, j = tap - SAVE.offset / 1000;
+  lastTap = { tap, j, ctx: A.ctx.currentTime, audioOff };
+  if (G.hold) return;                                             // already stretching: extra fingers don't matter
+  let best = null, bd = 1e9;
+  for (const tg of G.targets) { if (tg.state !== 0 && tg.state !== 6) continue; const d = j - tg.t; if (Math.abs(d) < Math.abs(bd)) { bd = d; best = tg; } }
+  const now = A.ctx.currentTime, st = now + 0.002;   // the answer sounds the instant you touch
+  if (best && Math.abs(bd) <= W_BAD * best.w) {
+    const k = best.w, ad = Math.abs(bd), q = ad <= W_GREAT * k ? 'great' : ad <= W_GOOD * k ? 'good' : 'bad';
+    if (best.type === 'feint') { best.state = 4; best.hitAt = j; sRun(A, st, best.m, 'bad'); onMiss(best); return; }
+    if (best.state === 6) { sRun(A, st, best.m + 4, q); settleTwin(best, q, bd); return; }
+    best.hitAt = j; G.diffs.push(bd); sRun(A, st, best.m, q);
+    if (best.type === 'twin') { best.state = 6; best.q = q; best.bd = bd; best.side = side; G.vis.push({ t: -1, i: side ? 2 : 0, kind: 'poke' }); return; }
+    if (best.type === 'hold' && q !== 'bad') {
+      best.state = 5; best.q = q; best.bd = bd; const len = best.t + best.len - j;
+      G.hold = { tg: best, pid, stop: sHold(A, st + 0.05, best.m, len) };
+      G.vis.push({ t: -1, i: 2, kind: 'hold', len }); return;
+    }
+    best.state = q === 'great' ? 1 : q === 'good' ? 2 : 3; judge(q, bd, best);
+  } else if (!G.targets.some(t => t.type === 'twin' && t.state >= 1 && t.state <= 3 && Math.abs(j - t.hitAt) < 0.35)) {   // a twin's slow second finger is not a stray
+    sRun(A, st, curRunMidi(), 'bad'); judge('stray', 0, null);
+  }
+}
+function onRelease(tsMs, pid) {
+  const h = G.hold; if (!h || h.pid !== pid || G.paused) return;
+  const j = tsMs / 1000 + audioOff - SAVE.offset / 1000;
+  endHold(h.tg, j >= h.tg.t + h.tg.len - HOLD_SLACK);
+}
+function endHold(tg, full) {
+  if (tg.state !== 5) return;
+  const now = A.ctx.currentTime + 0.002, h = G.hold; if (h) h.stop(now); G.hold = null;
+  tg.hitAt = heardNow();
+  if (full) { tg.state = tg.q === 'great' ? 1 : 2; if (G.mode !== 'demo') sFull(A, now, tg.m); judge(tg.q, tg.bd || 0, tg); }
+  else { tg.state = 4; sRun(A, now, tg.m - 5, 'bad'); onMiss(tg, true); }
+}
+// two rings: both fingers in -> graded together; only one -> GOOD
+function settleTwin(tg, q2, bd2) {
+  const both = q2 !== null, bads = (tg.q === 'bad') + (q2 === 'bad');
+  const q = both ? (bads === 2 ? 'bad' : bads || tg.q === 'good' || q2 === 'good' ? 'good' : 'great') : tg.q === 'bad' ? 'bad' : 'good';
+  tg.state = q === 'great' ? 1 : q === 'good' ? 2 : 3; tg.hitAt = heardNow(); tg.both = both;
+  if (both) G.diffs.push(bd2);
+  judge(q, tg.bd, tg);
+}
+
+function judge(q, bd, tg, kept) {
+  // feedback shows at once (your touch), not after the audio delay
+  G.vis.push({ t: -1, i: 2, kind: q === 'stray' ? 'bad' : q, stray: q === 'stray', tg, kept, side: !kept && Math.abs(bd) > W_GREAT * 0.5 ? (bd < 0 ? 'early' : 'late') : '' });
+  if (q === 'bad') G.vis.push({ t: -1, shockOthers: true });
+  const ok = q === 'great' || q === 'good';
+  if (G.mode === 'practice' && ok) G.practiceHits++;
+  if (G.mode !== 'song') return;
+  if (ok) {
+    G.combo++; G.maxCombo = Math.max(G.maxCombo, G.combo);
+    G.score += Math.round((q === 'great' ? 300 : 120) * comboMul(G.combo));
+    G.nori = clamp(G.nori + (q === 'great' ? 5 : 2), 0, 100); G.cnt[q]++;
+  } else {
+    if (q === 'bad') G.combo = 0;
+    G.nori = clamp(G.nori - (q === 'bad' ? 4 : 2), 0, 100); G.cnt[q]++;
+  }
+  updateHud();
+}
+function onMiss(tg, early) {
+  G.vis.push({ t: -1, i: 2, kind: tg.type === 'feint' ? 'trap' : 'miss', tg, early });
+  if (tg.type === 'feint') G.vis.push({ t: -1, shockOthers: true });
+  if (G.mode !== 'song') return;
+  G.combo = 0; G.nori = clamp(G.nori - (tg.type === 'feint' ? 8 : 4), 0, 100); G.cnt.miss++; updateHud();
+}
+function updateHud() {
+  $('scoreV').textContent = num(G.score);
+  $('combo').textContent = G.combo >= 3 ? G.combo + ' COMBO ×' + comboMul(G.combo).toFixed(1) : '';
+  $('gaugeF').style.width = G.nori + '%';
+}
+
+function endPractice() {
+  G.mode = 'between'; G.run++;
+  const n = G.practiceTotal, h = G.practiceHits;
+  G.banner = { en: h >= Math.ceil(n / 2) ? 'NICE!' : 'OK, LET\'S GO', jp: 'れんしゅう ' + h + '/' + n + ' → ほんばん', t0: heardNow(), dur: 1.8 };
+  G.firstRun = false;
+  later(1500, () => { if (G.mode === 'between') startRun('song'); });
+}
+
+/* ---------- result: rank from accuracy (v2's rule), stars from PERFECT rate + score ---------- */
+const RANKS = [[90, 'S', 'COSMIC GROOVE', '銀河までノリノリ'], [75, 'A', 'IN THE POCKET', 'しっかり はまった'], [55, 'B', 'NICE WOBBLE', 'いいかんじに ぷるぷる'], [35, 'C', 'WOBBLY', 'ちょっと ぐらぐら'], [-1, 'D', 'LOST IN ORBIT', 'ノリが まいご']];
+const STAR3 = { perf: 70, score: 0.65 }, STAR2 = { perf: 40, score: 0.35 };
+function grade(cnt, score, total, mx) {
+  const acc = (cnt.great + 0.75 * cnt.good) / total * 100, perf = Math.round(cnt.great / total * 100);
+  const need = s => perf >= s.perf && score >= mx * s.score;
+  return { acc, perf, rank: RANKS.find(x => acc >= x[0]), stars: acc < 35 ? 0 : need(STAR3) ? 3 : need(STAR2) ? 2 : 1 };
+}
+const starHtml = n => [0, 1, 2].map(i => i < n ? `<span style="animation-delay:${0.15 + i * 0.18}s">★</span>` : '<s>★</s>').join('');
+function showResult() {
+  G.resultShown = true; G.mode = 'result'; G.run++; $('hud').classList.add('hide');
+  const si = G.stage, total = G.targets.length, c = G.cnt, mx = maxScore[si], S = SAVE.stages[si];
+  const perfB = Math.round(PERF_BONUS * c.great / total / 10) * 10, noMiss = c.bad + c.miss === 0 ? NOMISS_BONUS : 0;
+  G.score += perfB + noMiss;
+  const r = grade(c, G.score, total, mx), was = S.stars >= 1;
+  $('rStage').textContent = 'ステージ' + (si + 1) + '　' + STAGES[si].name;
+  $('rStars').innerHTML = starHtml(r.stars); $('rStars').setAttribute('aria-label', '星' + r.stars + 'つ');
+  $('rank').textContent = r.rank[1];
+  $('rankName').innerHTML = `<div class="en">${r.rank[2]}</div><div class="jp">${r.rank[3]}（ぴったり度 ${Math.round(r.acc)}%）</div>`;
+  $('rScore').textContent = num(G.score);
+  $('rBonus').textContent = 'PERFECT率ボーナス +' + num(perfB) + (noMiss ? '　ノーミスボーナス +' + num(noMiss) : '');
+  const nb = G.score > S.best && G.score > 0;
+  if (nb) { S.best = G.score; S.rank = r.rank[1]; }
+  S.stars = Math.max(S.stars, r.stars); S.perf = Math.max(S.perf, r.perf); S.combo = Math.max(S.combo, G.maxCombo); SAVE.best = Math.max(SAVE.best, G.score);
+  writeSave();
+  $('newBest').textContent = nb ? 'NEW BEST! ベスト更新' : '';
+  const fresh = !was && r.stars >= 1 ? [...SKINS.filter(x => x.stage === si + 1).map(x => x.name + 'のスライム'), ...NEB.filter(x => x.stage === si + 1).map(x => '背景「' + x.name + '」')] : [];
+  $('unlock').textContent = fresh.length ? 'きせかえ ゲット！ ' + fresh.join('・') : '';
+  $('cGreat').textContent = c.great; $('cGood').textContent = c.good; $('cBad').textContent = c.bad; $('cMiss').textContent = c.miss;
+  $('cPerf').textContent = r.perf + '%'; $('cCombo').textContent = G.maxCombo;
+  const g = r.stars === 0 ? null : r.stars === 1 ? STAR2 : r.stars === 2 ? STAR3 : null;
+  $('rGoal').textContent = r.stars === 0 ? '★1つ（クリア）まで: ぴったり度35%' : g ? '★' + (r.stars + 1) + 'つまで: PERFECT率' + g.perf + '%と ' + num(Math.ceil(mx * g.score / 10) * 10) + '点' : c.stray ? 'からぶり ' + c.stray + '回' : '★3つ達成！';
+  $('btnNext').style.display = si < 4 && stageOpen(si + 1) ? '' : 'none';
+  $('btnAgain').classList.toggle('main', !(si < 4 && stageOpen(si + 1)));
+  // how far off were you on average? offer to fix it in one tap
+  const d = G.diffs.slice().sort((a, b) => a - b), ap = $('btnApply');
+  ap.style.display = 'none'; G.suggest = 0;
+  if (d.length >= 5) {
+    const med = Math.round(d[Math.floor(d.length / 2)] * 1000);
+    $('timing').textContent = 'タップのずれ（まんなか）: ' + fmtOff(med) + (Math.abs(med) < 25 ? '　ぴったり' : med > 0 ? '　おそめ' : '　はやめ');
+    if (Math.abs(med) >= 25) { G.suggest = clamp(Math.round((SAVE.offset + med) / 5) * 5, -250, 250); $('applyEn').textContent = 'OFFSET → ' + fmtOff(G.suggest); ap.style.display = ''; }
+  } else $('timing').textContent = '';
+  show('result'); $('result').scrollTop = 0;
+}
+
+function show(id) { ['title', 'result', 'pause', 'calib', 'howto', 'select', 'intro', 'dress'].forEach(s => $(s).classList.toggle('on', s === id)); }
+
+/* ---------- timing check (AUTO offset) ---------- */
+const CAL = { ticks: [], diffs: [], end: 0 };
+function startCalib() {
+  ensureAudio();
+  const go = () => {
+    if (!audioOK()) { setTimeout(go, 60); return; }
+    G.mode = 'calib'; show('calib'); $('calibMsg').textContent = ''; $('calibBack').style.display = 'none';
+    $('calibDots').innerHTML = '<i></i>'.repeat(8);
+    const t0 = A.ctx.currentTime + 1.0; CAL.ticks = []; CAL.diffs = [];
+    for (let k = 0; k < 8; k++) { const t = t0 + k * CAL_SPB; CAL.ticks.push(t); sTick(A, t); }
+    CAL.end = t0 + 8 * CAL_SPB + 0.3;
+  };
+  go();
+}
+function calibTap(tsMs) {
+  if (!audioOK()) return;
+  const tap = tsMs / 1000 + audioOff;
+  let bd = 1e9; CAL.ticks.forEach(t => { if (Math.abs(tap - t) < Math.abs(bd)) bd = tap - t; });
+  if (Math.abs(bd) < 0.3) { CAL.diffs.push(bd); const dots = $('calibDots').children; if (dots[CAL.diffs.length - 1]) dots[CAL.diffs.length - 1].classList.add('on'); }
+}
+function calibCheck() {
+  if (G.mode !== 'calib' || !CAL.end || outNow() < CAL.end) return;
+  CAL.end = 0;
+  if (CAL.diffs.length >= 4) {
+    const s = CAL.diffs.slice().sort((a, b) => a - b), med = s[Math.floor(s.length / 2)];
+    SAVE.offset = clamp(Math.round(med * 1000 / 5) * 5, -250, 250); writeSave(); showOffset();
+    $('calibMsg').textContent = 'OFFSET を ' + fmtOff(SAVE.offset) + ' にしました。';
+  } else $('calibMsg').textContent = 'タップが少なかったので、OFFSET はそのままです。';
+  $('calibBack').style.display = '';
+}
+const fmtOff = v => (v > 0 ? '+' : v < 0 ? '−' : '±') + Math.abs(v) + 'ms';
+function showOffset() { $('offTxt').textContent = fmtOff(SAVE.offset); }
+
+/* =====================================================================
+   DRAWING
+   ===================================================================== */
+const cv = $('cv'), ctx = cv.getContext('2d');
+let W = 0, H = 0, DPR = 1;
+let bg = null, bgKey = '';
+function resize() { DPR = Math.min(window.devicePixelRatio || 1, 2.5); W = innerWidth; H = innerHeight; cv.width = Math.round(W * DPR); cv.height = Math.round(H * DPR); }
+const rgb = h => [1, 3, 5].map(i => parseInt(h.substr(i, 2), 16));
+const rgba = (h, a) => `rgba(${rgb(h).join(',')},${a})`;
+
+/* dithered nebulae: each pattern returns [strength 0..1, colour mix 0..1] */
+const vh = (x, y) => (Math.imul(hash(x, y), 2654435761) >>> 0) / 4294967296;
+function vnoise(x, y) { const xi = Math.floor(x), yi = Math.floor(y), u = ease(x - xi), v = ease(y - yi); return lerp(lerp(vh(xi, yi), vh(xi + 1, yi), u), lerp(vh(xi, yi + 1), vh(xi + 1, yi + 1), u), v); }
+const fbm = (x, y) => vnoise(x, y) * 0.55 + vnoise(x * 2.1 + 9, y * 2.1) * 0.28 + vnoise(x * 4.3, y * 4.3 + 5) * 0.17;
+const blob = (x, y, cx, cy, r) => Math.exp(-((x - cx) ** 2 + (y - cy) ** 2) / (r * r));
+const NEBF = {   // x: 0..asp, y: 0..1
+  cloud: (x, y, a) => { const n = fbm(x * 4 + 3, y * 4); return [Math.max(0, n - 0.42) * 2.1 * (1.1 - y * 0.5), vnoise(x * 3, y * 3 + 7)]; },
+  twin: (x, y, a) => { const n = fbm(x * 6, y * 6), l = blob(x, y, a * 0.18, 0.24, 0.2), r = blob(x, y, a * 0.82, 0.3, 0.2); return [(l + r) * (0.35 + n * 0.9), r / (l + r + 1e-6)]; },
+  sakura: (x, y, a) => { let s = Math.max(0, fbm(x * 5, y * 5) - 0.45) * 0.9, c = 0.2; [[a * 0.74, 0.2, 0.15], [a * 0.18, 0.36, 0.1], [a * 0.5, 0.47, 0.05]].forEach(([cx, cy, R]) => { const dx = x - cx, dy = y - cy, r = Math.hypot(dx, dy), t = Math.atan2(dy, dx) + 0.3, p = R * (0.45 + 0.55 * Math.abs(Math.cos(t * 2.5))); if (r < p) { s = Math.max(s, 0.45 + 0.35 * r / p); c = 1 - r / p; } }); return [s, c]; },
+  aurora: (x, y, a) => { const w = x * 3.2 + 0.5 * Math.sin(y * 5 + x * 2) + fbm(x * 3, y * 1.5) * 1.6, c = Math.pow(Math.abs(Math.sin(w * 2.2)), 2.5), top = 0.08 + 0.1 * Math.sin(x * 5); return [y < top ? c * Math.max(0, 1 - (top - y) * 12) : c * Math.exp(-(y - top) * 3.4), clamp(y * 2.4, 0, 1)]; },
+  milky: (x, y, a) => { const d = (y - 0.62) + (x / a) * 0.62, n = fbm(x * 7, y * 7); return [Math.exp(-((d / 0.13) ** 2)) * (0.25 + n * 1.1) + Math.exp(-((d / 0.035) ** 2)) * 0.35 * n, n]; },
+  vortex: (x, y, a) => { const dx = x - a * 0.5, dy = (y - 0.3) * 1.5, r = Math.hypot(dx, dy) + 0.004, t = Math.atan2(dy, dx), v = 0.5 + 0.5 * Math.cos(2 * t - Math.log(r) * 5); return [v * v * Math.exp(-r * 3.4) * (0.7 + 0.5 * fbm(x * 9, y * 9)) + blob(dx, dy, 0, 0, 0.035), clamp(r * 3, 0, 1)]; },
+  festival: (x, y, a) => { let s = Math.max(0, fbm(x * 4, y * 4) - 0.5) * 1.1, c = 0.8; [[a * 0.2, 0.2, 0.14, 14], [a * 0.8, 0.15, 0.11, 12], [a * 0.62, 0.38, 0.08, 10], [a * 0.1, 0.44, 0.07, 10]].forEach(([cx, cy, R, n], i) => { const dx = x - cx, dy = y - cy, r = Math.hypot(dx, dy) / R, t = Math.atan2(dy, dx) / TAU * n; if (r < 1 && r > 0.2 && Math.abs(frac(t) - 0.5) < 0.17 / (r + 0.15) * 0.6) { s = Math.max(s, 0.35 + 0.6 * r); c = (i % 2) * 0.9; } }); return [s, c]; }
+};
+function nebCanvas(id, cols, w, h) {
+  const c = document.createElement('canvas'); c.width = w; c.height = h;
+  const x = c.getContext('2d'), im = x.createImageData(w, h), c0 = rgb(cols[0]), c1 = rgb(cols[1]), f = NEBF[id];
+  for (let py = 0; py < h; py++) for (let px = 0; px < w; px++) {
+    const [s, m] = f(px / h, py / h, w / h), q = clamp(Math.floor(s * 5 + bay(px, py) + 0.5), 0, 5) / 5, mm = clamp(Math.round(m * 3 + bay(px + 2, py)) / 3, 0, 1), i = (py * w + px) * 4;
+    for (let k = 0; k < 3; k++) im.data[i + k] = lerp(c0[k], c1[k], mm); im.data[i + 3] = q * 150;
+  }
+  x.putImageData(im, 0, 0); return c;
+}
+// the sky, nebula and neon stage only change on resize or with the stage, so they are painted once
+function paintBg(L) {
+  const inStage = running() || ['between', 'result', 'intro'].includes(G.mode), S = STAGES[inStage ? G.stage : 0], pick = NEB[SAVE.neb], neb = pick.nc ? pick.id : S.neb, nc = pick.nc || S.nc;
+  const key = W + 'x' + H + '@' + DPR + ':' + L.gy + ':' + L.S.toFixed(3) + S.name + neb;
+  if (bg && bgKey === key) return bg;
+  bgKey = key; bg = document.createElement('canvas'); bg.width = cv.width; bg.height = cv.height;
+  const c = bg.getContext('2d'); c.setTransform(DPR, 0, 0, DPR, 0, 0);
+  const g = c.createLinearGradient(0, 0, 0, L.gy); g.addColorStop(0, S.sky[0]); g.addColorStop(0.6, S.sky[1]); g.addColorStop(1, S.sky[2]);
+  c.fillStyle = g; c.fillRect(0, 0, W, H);
+  const px = Math.max(4, Math.round(H / 210)); c.imageSmoothingEnabled = false; c.drawImage(nebCanvas(neb, nc, Math.ceil(W / px), Math.ceil(H / px)), 0, 0, Math.ceil(W / px) * px, Math.ceil(H / px) * px);
+  // the little planet they stand on
+  const gg = c.createLinearGradient(0, L.gy, 0, H); gg.addColorStop(0, mix(S.sky[2], S.line[0], 0.3)); gg.addColorStop(0.35, S.sky[1]); gg.addColorStop(1, S.sky[0]);
+  c.fillStyle = gg; c.fillRect(0, L.gy + 2, W, H);
+  for (let i = 0; i < 26; i++) { const y = vh(i, 3) ** 1.6, r = (4 + vh(i, 9) * 16) * (0.5 + y), x = vh(i, 5) * W; c.fillStyle = rgba(S.sky[0], 0.32); const yy = L.gy + 14 + y * (H - L.gy - 14); for (let k = -2; k <= 2; k++) { const w = Math.round(r * Math.sqrt(1 - (k / 2.6) ** 2)); c.fillRect(Math.round(x - w), Math.round(yy + k * r * 0.13), w * 2, Math.ceil(r * 0.13)); } }
+  c.save(); c.shadowColor = S.line[1]; c.shadowBlur = 22;
+  const sg = c.createLinearGradient(0, 0, W, 0); sg.addColorStop(0, rgba(S.line[0], 0)); sg.addColorStop(0.2, S.line[0]); sg.addColorStop(0.5, S.line[1]); sg.addColorStop(0.8, S.line[2]); sg.addColorStop(1, rgba(S.line[2], 0));
+  c.strokeStyle = sg; c.lineWidth = 2; c.beginPath(); c.moveTo(0, L.gy + 2); c.lineTo(W, L.gy + 2); c.stroke();
+  c.globalAlpha = 0.4; c.lineWidth = 1; c.beginPath(); c.ellipse(W / 2, L.gy + 7 * L.S, W * 0.42, 5 * L.S, 0, 0, TAU); c.stroke();
+  c.restore();
+  return bg;
+}
+addEventListener('resize', resize);
+const STARS = Array.from({ length: 170 }, () => ({ x: Math.random(), y: Math.random(), s: Math.random() < 0.15 ? 2 : 1, p: Math.random() * TAU, sp: 0.6 + Math.random() * 1.8 }));
+const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+function layout() {
+  const unit = Math.min(W / 3.9, H * 0.25, 220);
+  const S = unit / 46;                          // sprite pixel scale
+  const gap = Math.min(W * 0.31, unit * 1.28);
+  const side = G.mode === 'title' && H <= 520;
+  const gy = Math.round(H * ({ title: side ? 0.94 : 0.56, demo: 0.5, intro: 0.5, dress: H <= 520 ? 0.6 : 0.34 }[G.mode] || 0.6));
+  const mid = side ? W * 0.25 : G.mode === 'dress' && H <= 520 ? W * 0.2 : W / 2, g2 = mid < W / 2 ? Math.min(gap, W * 0.13) : gap;
+  return { S, gy, xs: [mid - g2, mid, mid + g2], cx: mid };
+}
+
+/* =====================================================================
+   JELLY. pose() returns scale (sx, sy), lift (dy), tilt (rot) plus
+   wob   — sideways shear that grows with height: the top lags behind the base
+   bulge — a squashed slime spreads at the foot, a stretched one thins on top
+   e = seconds since the sound (or the touch).
+   ===================================================================== */
+function pose(sl, now) {
+  const P = { dy: 0, sx: 1, sy: 1, rot: 0, wob: 0, bulge: 0, face: 'grin' };
+  const br = Math.sin(now * 2.1 + sl.breathe) * 0.035;                       // always breathing, 2.1 rad/s
+  P.wob = Math.sin(now * 1.3 + sl.breathe * 2) * 0.1;
+  if (frac(now * 0.27 + sl.breathe * 0.31) < 0.035) P.face = 'blink';
+  const a = sl.anim, e = a ? now - a.t0 : -1;
+  if (a && e >= 0) {
+    const set = (sy, w) => { P.sy = sy; P.sx = sy < 1 ? 1 + (1 - sy) * (w || 0.8) : 1 / Math.pow(sy, 0.62); P.bulge = (1 - sy) * 0.7; };
+    const ring = (q, amp, dec, w, sh) => { const k = Math.exp(-q * dec); set(1 - amp * k * Math.cos(q * w)); P.wob += sh * k * Math.sin(q * w * 0.62); };   // the cos-damped afterglow
+    // press flat -> spring up stretched -> land -> ring down
+    const hop = (H0, air, sq, amp, sh) => {
+      const dir = a.dir || 1, T = 0.075;
+      if (e < T) { set(1 - (1 - sq) * Math.sin(e / T * Math.PI / 2)); return; }
+      if (e < T + air) { const p = (e - T) / air, up = Math.min(1, p / 0.14), st = 1 + 0.32 * Math.abs(Math.cos(Math.PI * p)) - 0.05; P.dy = -H0 * Math.sin(Math.PI * p); set(lerp(sq, st, up)); P.wob += sh * 0.5 * dir * Math.sin(p * 9); return; }
+      ring(e - T - air, amp, 5.2, 21, sh * dir);
+    };
+    const done = t => { if (e > t) sl.anim = null; };
+    switch (a.kind) {
+      case 'pu': hop(0.36, 0.24, 0.72, 0.26, 0.5); P.face = e < 0.3 ? 'sing' : 'grin'; done(1.3); break;
+      case 'great': hop(0.85, 0.36, 0.55, 0.42, 0.9); P.face = e < 0.075 ? 'squeeze' : e < 1.1 ? 'happy' : 'grin'; done(1.7); break;
+      case 'good': hop(0.34, 0.22, 0.66, 0.26, 0.6); P.face = e < 0.5 ? 'sing' : 'grin'; done(1.3); break;
+      case 'all': hop(1, 0.42, 0.55, 0.45, 1); P.face = 'happy'; done(2.2); break;
+      case 'poke': hop(0.1, 0.12, 0.55, 0.3, 0.8); P.face = 'squeeze'; done(0.9); break;
+      case 'mash': hop(0.1, 0.1, 0.62, 0.32, 0.7); P.face = e < 0.1 ? 'squeeze' : 'happy'; done(1.2); break;
+      case 'hold': {   // stuck to your finger: squashes, then pulls up thinner and thinner
+        const k = clamp(e / a.len, 0, 1); set(e < 0.07 ? 1 - 0.4 * e / 0.07 : lerp(0.6, 1 + 0.85 * ease(k), Math.min(1, (e - 0.07) / 0.12)) + 0.02 * Math.sin(e * 38));
+        P.bulge = 0.55 * k; P.wob += 0.5 * Math.sin(e * 9) * k; P.face = k < 0.12 ? 'squeeze' : k < 0.6 ? 'sing' : 'happy'; if (e > a.len + 0.6) sl.anim = null; break;
+      }
+      case 'snap':     // let go at the top: the stretch whips back into a jump
+        if (e < 0.09) { set(lerp(1.85, 0.55, e / 0.09)); P.face = 'squeeze'; } else { a.t1 = 1; const q = e - 0.09; if (q < 0.4) { P.dy = -0.9 * Math.sin(Math.PI * q / 0.4); set(1 + 0.3 * Math.abs(Math.cos(Math.PI * q / 0.4))); } else ring(q - 0.4, 0.45, 4.6, 20, 1); P.face = 'happy'; } done(1.9); break;
+      case 'miss': {   // droop: shrinks, sags, sighs
+        const k = Math.min(1, e / 0.18) * clamp(1 - (e - 0.95) / 0.35, 0, 1); P.sy = 1 - 0.36 * k; P.sx = 1 - 0.02 * k; P.bulge = 0.5 * k; P.wob += 0.25 * k * Math.sin(e * 3); P.face = 'sad'; done(1.35); break;
+      }
+      case 'trap': {   // fooled: shaken by the wicked one
+        const k = Math.exp(-e * 2.4); set(1 - 0.4 * k); P.wob += 1.3 * Math.sin(e * 30) * k; P.face = 'dizzy'; done(1.3); break;
+      }
+      case 'bad':
+        P.face = 'dizzy';
+        if (a.v === 0) {              // squashed, then staggers to the side
+          const k = Math.exp(-Math.max(0, e - 0.1) * 5); set(1 - 0.45 * Math.min(1, e / 0.07) * k); P.rot = 0.34 * Math.sin(e * 10) * Math.exp(-e * 2.6) * a.dir; P.wob += 1.2 * Math.sin(e * 15) * Math.exp(-e * 2.6);
+        } else if (a.v === 1) {       // splat into a pancake, then pop back
+          const k = e < 0.08 ? e / 0.08 : e < 0.34 ? 1 : Math.max(0, 1 - (e - 0.34) / 0.12); set(1 - 0.6 * k, 1); if (e > 0.46) ring(e - 0.46, -0.3, 5, 26, 0.8);
+        } else {                      // jelly wobble sideways
+          const amp = Math.exp(-e * 3); P.sx = 1 + 0.28 * Math.sin(e * 40) * amp; P.sy = 1 - 0.25 * Math.sin(e * 40) * amp - 0.2 * amp; P.rot = 0.3 * Math.sin(e * 13) * amp; P.wob += 1.4 * Math.sin(e * 20) * amp;
+        }
+        done(1.4); break;
+    }
+  }
+  P.sy *= 1 + br; P.sx *= 1 - br * 0.8;
+  return P;
+}
+
+/* the slime is redrawn row by row so the wobble bends it instead of just scaling it */
+const JW = CW + 40, jc = document.createElement('canvas'), jx = jc.getContext('2d'); jc.width = JW; jc.height = CH;
+function drawJelly(pal, face, f, x, y, P, S, now) {
+  const sp = sprite(pal, face, f), gl = gloss(pal), sc = S * PXS;
+  const lift = clamp(-P.dy, 0, 1), body = PALS[pal].body;
+  // light that falls through the jelly, then its contact shadow
+  ctx.fillStyle = rgba(body, (0.2 - lift * 0.12).toFixed(3)); ctx.beginPath(); ctx.ellipse(x, y + S * 1.6, S * 25 * P.sx, S * 4.6, 0, 0, TAU); ctx.fill();
+  ctx.fillStyle = `rgba(0,0,12,${(0.4 - lift * 0.22).toFixed(3)})`; ctx.beginPath(); ctx.ellipse(x, y + S, S * 19 * P.sx * (1 - lift * 0.3), S * 2.8, 0, 0, TAU); ctx.fill();
+  jx.clearRect(0, 0, JW, CH);
+  const wob = P.wob * 6, gs = clamp(-P.wob * 1.6, -3, 3), gv = clamp((1 - P.sy) * 5, -3, 3);
+  for (let r = 0; r < CH; r++) {
+    const h = clamp((BASE - r) / 47, 0, 1.15), ox = wob * h * h + P.wob * 1.3 * Math.sin(h * 6 + now * 9), w = 1 + P.bulge * (0.42 - h) * 0.8, dw = CW * w, dx = 20 + (CW - dw) / 2 + ox;
+    jx.drawImage(sp, 0, r, CW, 1, dx, r, dw, 1);
+    const g0 = r - Math.round(gv); if (g0 >= 0 && g0 < CH) jx.drawImage(gl, 0, g0, CW, 1, dx + gs, r, dw, 1);
+  }
+  ctx.save();
+  ctx.translate(Math.round(x), Math.round(y + P.dy * S * 40));
+  if (P.rot) { const c = P.pivot === undefined ? 0 : S * P.pivot; ctx.translate(0, -c); ctx.rotate(P.rot); ctx.translate(0, c); }
+  ctx.scale(P.sx * sc, P.sy * sc);
+  ctx.drawImage(jc, -CX - 20, -BASE);
+  ctx.restore();
+}
+/* a strand of goo between two points: thick at the ends, thin in the middle, until it tears */
+function goo(x1, y1, x2, y2, k, pal, S) {
+  const n = Math.max(2, Math.ceil(Math.hypot(x2 - x1, y2 - y1) / (S * 1.5))), K = PALS[pal], q = S * PXS;
+  for (const [grow, col] of [[q * 1.4, K.line], [0, K.body], [-S * 2, K.lite]]) { ctx.fillStyle = col; for (let i = 0; i <= n; i++) { const u = i / n, r = S * lerp(11, 1, clamp(k * 1.5, 0, 1)) * (0.3 + 0.7 * (2 * u - 1) ** 2) + grow, x = lerp(x1, x2, u), y = lerp(y1, y2, u) + Math.sin(Math.PI * u) * S * 5; if (r > 0) ctx.fillRect(Math.round((x - r) / q) * q, Math.round((y - r) / q) * q, Math.ceil(r * 2 / q) * q, Math.ceil(r * 2 / q) * q); } }
+}
+
+function addSpark(x, y, n, cols, spd, kind) {
+  if (reduced) n = Math.ceil(n / 3);
+  for (let k = 0; k < n; k++) { const a = Math.random() * TAU, v = spd * (0.4 + Math.random()); parts.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v - spd * 0.4, life: 0, max: 0.5 + Math.random() * 0.4, col: cols[k % cols.length], kind: kind || 'spark' }); }
+}
+function pop(x, y, en, jp, col, size) { if (jp) pops = pops.filter(p => Math.abs(p.x - x) > 1); pops.push({ x, y, en, jp, col, size: size || 1, t0: perf() }); }
+
+function processVis(now, L) {
+  const gi = giantK(now) >= 1;
+  for (let k = G.vis.length - 1; k >= 0; k--) {
+    const v = G.vis[k]; if (v.t > now && v.t !== -1) continue; G.vis.splice(k, 1); if (v.t === -1) v.t = now;
+    if (v.label) { G.banner = { en: v.label.en, jp: v.label.jp, t0: now, dur: 2.2 }; continue; }
+    if (v.shockOthers) { [0, 1].forEach(i => { slimes[i].face = 'shock'; slimes[i].faceUntil = now + 0.55; }); continue; }
+    if (v.kind === 'all') { slimes.forEach(s => { s.anim = { kind: 'all', t0: v.t, dir: s.i - 1 || 1 }; }); addSpark(L.cx, L.gy - L.S * 30, 44, ['#5ff2ff', '#ff58d8', '#ffffff', '#ffe27a'], L.S * 60); addSpark(L.cx, L.gy - L.S * 20, 16, [PALS[me()].body, PALS[me()].hi], L.S * 50, 'goo'); continue; }
+    const tg = v.tg, type = tg ? tg.type : '', sl = slimes[gi ? 2 : v.i], twin = type === 'twin', x = gi || twin ? L.cx : L.xs[v.i], y = L.gy - L.S * (gi ? 66 : 40), K = PALS[me()];
+    let kind = v.kind;
+    if (kind === 'great' && type === 'hold') kind = 'snap'; else if (type === 'mash' && (kind === 'great' || kind === 'good')) kind = 'mash';
+    const an = { kind, t0: v.t, v: Math.floor(Math.random() * 3), dir: Math.random() < 0.5 ? -1 : 1, len: v.len };
+    sl.anim = an; if (twin && tg.both !== false) slimes[0].anim = Object.assign({}, an, { dir: -an.dir });
+    const when = v.side === 'early' ? '・はやい' : v.side === 'late' ? '・おそい' : '', goos = n => { for (const q of twin ? [L.xs[0], L.xs[2]] : [x]) addSpark(q, L.gy - L.S * 10, n, [K.body, K.lite, K.hi], L.S * 38, 'goo'); };
+    if (v.kind === 'pu') pop(x, y - L.S * 4, v.bad ? 'ぶ' : 'ぷ', '', v.bad ? '#ff6ac0' : v.i ? '#9ff5d2' : '#d9c6ff', 0.9);
+    else if (v.kind === 'poke' || v.kind === 'hold') { goos(5); if (v.kind === 'hold') pop(x, y - L.S * 14, 'のび〜る', '', '#c8ffe8', 0.95); }
+    else if (v.kind === 'great') { pop(x, y - L.S * 28, 'PERFECT', v.kept ? 'がまん せいこう！' : twin ? 'ふたり いっしょ！' : type === 'mash' ? 'れんだ ' + (tg.n + 1) + '/5' : 'ぴったり', '#5ff2ff', gi ? 1.2 : 1); addSpark(x, y + L.S * 6, 16, ['#5ff2ff', '#ff58d8', '#ffffff'], L.S * 45); goos(8); }
+    else if (v.kind === 'good') { pop(x, y - L.S * 24, 'GOOD', twin && !tg.both ? 'かたほう だけ' : 'まあまあ' + when, '#d3c4ff', 0.9); goos(3); }
+    else if (v.kind === 'bad') { pop(x, y - L.S * 26, v.stray ? 'OOPS' : 'BAD', v.stray ? 'からぶり' : 'はずれる' + when, '#ff8fb8', 0.9); addSpark(x, L.gy - L.S * 4, 6, ['#6c7aa6', '#9aa6c8'], L.S * 25); }
+    else { pop(x, y - L.S * (v.kind === 'trap' ? 40 : 18), 'MISS', v.kind === 'trap' ? 'さわっちゃダメ！' : v.early ? 'はなすのが はやい' : 'しょぼん…', v.kind === 'trap' ? '#ff6ac0' : '#a9bde3', 0.9); parts.push({ x: x + L.S * 14, y: y + L.S * 12, vx: 0, vy: L.S * 12, life: 0, max: 0.9, col: '#8fd8ff', kind: 'drop' }); }
+  }
+}
+
+/* ---------- where split / merge / wicked-slime moments stand right now ---------- */
+function giantK(now) {   // 0 three slimes .. 1 one giant
+  const m = running() || G.mode === 'result' ? G.giant : null; if (!m || !m.length) return 0;
+  const u = (now - m[0].t) / m[0].spb, v = (now - m[4].t) / m[4].spb;
+  return u < -5 ? 0 : v > 1.2 ? clamp(1 - (v - 1.2) / 0.7, 0, 0.999) : u < -3 ? (u + 5) / 2 : 1;
+}
+function twinK(now) {    // 0 one of you .. 1 the second you sits on the left
+  let k = 0; if (running()) for (const t of G.targets) if (t.type === 'twin') { const u = (now - t.t) / t.spb; if (u > -2.4 && u < 1.6) k = Math.max(k, u < -1.3 ? (u + 2.4) / 1.1 : u < 0.8 ? 1 : 1 - (u - 0.8) / 0.8); }
+  return clamp(k, 0, 1);
+}
+function drawEvil(L, now, f) {   // drops onto your head; stay still and you bounce it off
+  let press = 0;
+  if (running()) for (const t of G.targets) {
+    if (t.type !== 'feint') continue; const u = (now - t.t) / t.spb; if (u < -2.4 || u > 2.6) continue;
+    const S = L.S * 0.86, sit = L.gy - L.S * 15; let x = L.xs[2], y = sit, P = { sx: 1, sy: 1, dy: 0, rot: 0, wob: Math.sin(now * 7) * 0.3, bulge: 0, pivot: 14 };
+    if (t.state === 0) {
+      const k = clamp((u + 2.4) / 0.5, 0, 1); y = lerp(-L.S * 10, sit, k * k); if (k >= 1) { const q = (u + 1.9) * t.spb, a = 0.35 * Math.exp(-q * 5) * Math.cos(q * 20); P.sy = 1 - a; P.sx = 1 + a * 0.8; press = 1; }
+    } else if (t.state === 1) { const e = Math.max(0, now - t.hitAt); if (e > 1) continue; press = e < 0.05 ? 1 : 0; x += e * L.S * 30; y = sit - e * L.S * 260 + e * e * L.S * 60; P.rot = e * 14; P.sy = 1.2; P.sx = 0.85; }
+    else { const e = now - t.hitAt, k = clamp((e - 0.7) / 0.35, 0, 1); if (k >= 1) continue; press = 1 - k; P.sy = (1 + 0.16 * Math.sin(e * 28)) * (1 - k); P.sx = 1 + k * 0.6; }
+    drawn.push(() => drawJelly('evil', 'evil', f, x, y, P, S, now));
+  }
+  return press;
+}
+let drawn = [];
+
+function ringCol(p) {   // p: 1 far .. 0 due
+  if (p > 0.55) return [161, 132, 255];
+  if (p > 0.15) { const k = (p - 0.15) / 0.4; return [Math.round(95 + 66 * k), Math.round(242 - 110 * k), 255]; }
+  const k = p / 0.15; return [Math.round(255 - 160 * k), Math.round(255 - 13 * k), 255];
+}
+const KIND_COL = { twin: [255, 122, 208], hold: [90, 255, 180], feint: [255, 45, 140], mash: [255, 214, 90] };
+function cross(cx, cy, r, w, col) { ctx.strokeStyle = '#1a0014'; ctx.lineCap = 'round'; for (const [lw, c] of [[w * 1.9, '#1a0014'], [w, col]]) { ctx.strokeStyle = c; ctx.lineWidth = lw; ctx.beginPath(); ctx.moveTo(cx - r, cy - r); ctx.lineTo(cx + r, cy + r); ctx.moveTo(cx + r, cy - r); ctx.lineTo(cx - r, cy + r); ctx.stroke(); } ctx.lineCap = 'butt'; }
+function drawRings(L, now) {
+  const S = L.S, dots = new Map();
+  ctx.save();
+  for (const tg of G.targets) {
+    const span = tg.appr, dtt = tg.t - now, type = tg.type, cy = L.gy - S * (type === 'mash' ? 31 : type === 'feint' ? 24 : 16), R0 = S * (type === 'mash' ? 45 : type === 'feint' ? 28 : 24), grow = type === 'mash' ? 0.75 : 1.25;
+    const xs = type === 'twin' ? [L.xs[0], L.xs[2]] : [type === 'mash' ? L.cx : L.xs[2]];
+    if ((tg.state === 0 || tg.state === 6) && dtt <= span && dtt > -0.12) {
+      const p = Math.max(0, dtt / span), near = p < 0.15, base = ringCol(p), kc = KIND_COL[type], [r, g, b] = !kc ? base : near && type !== 'feint' ? [255, 255, 255] : kc, a = Math.min(1, (1 - p) * 3) * (dtt < 0 ? 1 + dtt / 0.12 : 1);
+      const R = R0 * (1 + grow * p);
+      ctx.strokeStyle = `rgba(${r},${g},${b},${a.toFixed(3)})`; ctx.lineWidth = Math.max(2, S * (near ? 1.7 : 1.2)); ctx.shadowColor = `rgb(${r},${g},${b})`; ctx.shadowBlur = near ? 16 : 6;
+      xs.forEach(cx => {
+        dots.set(cx + type, [cx, cy, R0, type]);
+        if (type === 'feint') { ctx.setLineDash([S * 5, S * 2.4]); ctx.beginPath(); ctx.arc(cx, cy, R, 0, TAU); ctx.stroke(); ctx.setLineDash([]); return; }
+        ctx.beginPath(); ctx.arc(cx, cy, R, 0, TAU); ctx.stroke();
+      });
+      if (type === 'twin') { ctx.shadowBlur = 0; ctx.globalAlpha = a * 0.6; ctx.setLineDash([S * 1.5, S * 2]); ctx.beginPath(); ctx.moveTo(xs[0] + R, cy); ctx.lineTo(xs[1] - R, cy); ctx.stroke(); ctx.setLineDash([]); ctx.globalAlpha = 1; }
+    } else if (tg.state >= 1 && tg.state <= 4 && !(tg.state === 4 && type !== 'feint') && now - tg.hitAt < 0.3 && now - tg.hitAt >= 0) {   // hit flash
+      const e = (now - tg.hitAt) / 0.3, col = tg.state === 1 ? '95,242,255' : tg.state === 2 ? '211,196,255' : '255,143,184';
+      ctx.strokeStyle = `rgba(${col},${(1 - e).toFixed(3)})`; ctx.lineWidth = Math.max(2, S * 1.8 * (1 - e)); ctx.shadowBlur = 0;
+      xs.forEach(cx => { ctx.beginPath(); ctx.arc(cx, cy, R0 * (1 + 0.35 * e), 0, TAU); ctx.stroke(); });
+    }
+    // hold: an empty gauge track shows the length ahead of time, then fills while you press
+    if (type === 'hold' && ((tg.state === 0 && dtt <= span && dtt > -0.12) || tg.state === 5)) {
+      const cx = L.xs[2], R = R0 + S * 5, k = tg.state === 5 ? clamp((now - tg.t) / tg.len, 0, 1) : 0; ctx.shadowBlur = 0;
+      ctx.lineWidth = S * 4; ctx.strokeStyle = 'rgba(4,20,30,.75)'; ctx.beginPath(); ctx.arc(cx, cy, R, 0, TAU); ctx.stroke();
+      ctx.lineWidth = S * 0.7; ctx.strokeStyle = 'rgba(200,255,232,.7)'; [R - S * 2, R + S * 2].forEach(q => { ctx.beginPath(); ctx.arc(cx, cy, q, 0, TAU); ctx.stroke(); });
+      if (k > 0) { ctx.lineWidth = S * 3; ctx.strokeStyle = k > 0.85 ? '#ffe27a' : '#5affb4'; ctx.shadowColor = '#5affb4'; ctx.shadowBlur = 14; ctx.beginPath(); ctx.arc(cx, cy, R, -Math.PI / 2, -Math.PI / 2 + TAU * k); ctx.stroke(); ctx.shadowBlur = 0; }
+      label(tg.state === 5 ? 'おしたまま！' : 'ながおし', cx, L.gy + S * (G.mode === 'demo' ? 38 : 21), '#8dffcf', 5.4);
+    }
+    if (type === 'feint' && tg.state === 0 && dtt <= span && dtt > -0.17) { cross(L.xs[2], cy - S * 25, S * 5, S * 2.4, '#ff3d9a'); label('さわらない！', L.xs[2], L.gy + S * 21, '#ff9ad0', 5.4); }
+  }
+  ctx.shadowBlur = 0;
+  dots.forEach(([cx, cy, R0, type]) => {   // the dotted circle where the ring should land
+    ctx.setLineDash([S * 2.2, S * 2.2]); ctx.strokeStyle = type === 'feint' ? 'rgba(255,90,170,.75)' : 'rgba(255,255,255,.65)'; ctx.lineWidth = Math.max(1.5, S * 0.7);
+    ctx.beginPath(); ctx.arc(cx, cy, R0, 0, TAU); ctx.stroke(); ctx.setLineDash([]);
+  });
+  ctx.restore();
+  if (G.mode === 'practice') {   // short reminder under the stage
+    const next = G.targets.find(t => t.state === 0 || t.state >= 5), si = !next || next.type === 'tap' ? 0 : { twin: 1, hold: 2, feint: 3 }[next.type];
+    label(si === undefined ? '輪に合わせて 5れんだ！' : STAGES[si].hint, L.cx, L.gy + L.S * 34, '#e8f6ff', 6);
+  }
+}
+function label(txt, x, y, col, size) {
+  let fs = Math.max(13, L0.S * size); ctx.font = `800 ${fs}px "M PLUS Rounded 1c", sans-serif`; const w0 = ctx.measureText(txt).width; if (w0 > W - 20) { fs *= (W - 20) / w0; ctx.font = `800 ${fs}px "M PLUS Rounded 1c", sans-serif`; }
+  const w = Math.min(w0, W - 20) / 2 + 8; ctx.textAlign = 'center'; ctx.lineWidth = 4; ctx.strokeStyle = 'rgba(5,7,25,.8)'; ctx.lineJoin = 'round'; const xx = clamp(x, w, W - w); ctx.strokeText(txt, xx, y); ctx.fillStyle = col; ctx.fillText(txt, xx, y);
+}
+
+/* the demo's finger */
+const HAND = (() => { const art = ['....11.......', '...1221......', '...1221......', '...1221......', '...1221111...', '...12212211..', '.1112212212 1', '12212222222 1', '1222222222221', '.122222222221', '..12222222221', '..1222222221.', '...122222221.', '...111111111.'], g = new Grid(13, 14); art.forEach((r, y) => [...r].forEach((c, x) => { if (c === '1' || (c === ' ')) g.set(x, y, '#1a1240'); else if (c === '2') g.set(x, y, '#ffffff'); })); return g.canvas(); })();
+function drawHands(L, now) {
+  let press = 0, xs = [L.xs[2]], n = G.targets.find(t => now < t.t + t.len + 0.35); if (!n) return;
+  if (n.type === 'feint') return;
+  const d = now - n.t; press = d < -0.12 ? 0 : d < 0 ? 1 + d / 0.12 : d < n.len + 0.06 ? 1 : Math.max(0, 1 - (d - n.len - 0.06) / 0.15);
+  if (d < -2 * n.spb) return; if (n.type === 'twin') xs = [L.xs[0], L.xs[2]]; else if (n.type === 'mash') xs = [L.cx];
+  const s = L.S * 1.35; xs.forEach(x => { if (press > 0.9) { ctx.fillStyle = 'rgba(255,255,255,.35)'; ctx.beginPath(); ctx.arc(x + s * 1, L.gy + L.S * 7, L.S * 8, 0, TAU); ctx.fill(); } ctx.drawImage(HAND, Math.round(x - s * 4), Math.round(L.gy + L.S * (13 - 7 * press)), 13 * s, 14 * s * (1 - press * 0.1)); });
+}
+
+let lastT = perf(), lastNow = 0, L0 = { S: 2 };
+function draw() {
+  const now = G.paused ? lastNow : audioOK() ? heardNow() : perf(), wall = perf(), dt = Math.min(0.05, wall - lastT); lastT = wall; lastNow = now;
+  const L = L0 = layout(), S = L.S, T = STAGES[running() || G.mode === 'between' || G.mode === 'result' ? G.stage : 0];
+  if (Math.abs(now - (slimes[2].seen || now)) > 5) slimes.forEach(s => { s.anim = null; s.faceUntil = 0; }); slimes[2].seen = now;   // clock jumped (audio woke up)
+  processVis(now, L);
+  // sky, nebulae, stage (cached)
+  ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.drawImage(paintBg(L), 0, 0); ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+  const glow = G.mode === 'song' ? G.nori / 100 : 0.5;
+  for (const s of STARS) {
+    const a = (0.35 + 0.65 * (0.5 + 0.5 * Math.sin(wall * s.sp + s.p))) * (0.55 + glow * 0.45);
+    if (s.y * H * 0.9 > L.gy - 2) continue;
+    ctx.fillStyle = `rgba(230,240,255,${a.toFixed(3)})`; ctx.fillRect(Math.floor(s.x * W), Math.floor(s.y * H * 0.9), s.s, s.s);
+  }
+  const gk = giantK(now), tw = gk ? 0 : twinK(now), pal = me(), xs = L.xs.map(x => lerp(x, L.cx, ease(gk)));
+  // halo behind you, brighter as the groove grows
+  if (G.mode === 'song') for (const x3 of gk >= 1 ? [L.cx] : tw >= 1 ? [xs[0], xs[2]] : [xs[2]]) { const R = S * (gk >= 1 ? 70 : 38), y3 = L.gy - S * (gk >= 1 ? 28 : 14), rg = ctx.createRadialGradient(x3, y3, 0, x3, y3, R); rg.addColorStop(0, rgba(PALS[pal].body, 0.1 + glow * 0.3)); rg.addColorStop(1, rgba(PALS[pal].body, 0)); ctx.fillStyle = rg; ctx.fillRect(x3 - R, y3 - R, R * 2, R * 2); }
+  // slimes
+  ctx.imageSmoothingEnabled = false;
+  const f = Math.floor(wall * 6) % NF;
+  drawn = []; const press = drawEvil(L, now, f);
+  if (gk > 0 && gk < 1) { goo(xs[0], L.gy - S * 12, xs[1], L.gy - S * 12, 1 - gk, 'lav', S); goo(xs[1], L.gy - S * 12, xs[2], L.gy - S * 12, 1 - gk, pal, S); }
+  if (gk >= 1) {
+    const sl = slimes[2], P = pose(sl, now); P.dy *= 0.8; drawJelly(pal, P.face, f, L.cx, L.gy, P, S * 2.1, now);
+    if (!sl.big) { sl.big = 1; if (running()) { sl.anim = { kind: 'poke', t0: now, dir: 1 }; addSpark(L.cx, L.gy - S * 30, 24, [PALS[pal].body, PALS.lav.body, PALS.min.body], S * 60, 'goo'); } }
+  } else {
+    slimes[2].big = 0;
+    slimes.forEach((sl, i) => {
+      const P = pose(sl, now); let face = P.face, p = ['lav', 'min', pal][i], x = xs[i], s = S;
+      if (sl.faceUntil > now && !sl.anim) face = sl.face;
+      if (i === 0 && tw >= 1) p = pal;                                    // your other half has taken this seat
+      if (i === 2 && tw > 0 && tw < 0.35) { P.sx *= 1 + 0.5 * Math.sin(tw / 0.35 * Math.PI); P.sy *= 1 - 0.2 * Math.sin(tw / 0.35 * Math.PI); }   // swells before it splits
+      if (i === 2 && press > 0) { P.sy *= lerp(1, 0.55, press); P.sx *= lerp(1, 1.25, press); if (!sl.anim || sl.anim.kind !== 'trap') face = 'squeeze'; }
+      if (gk > 0) { P.sx *= 1 + 0.25 * gk; P.sy *= 1 - 0.12 * gk; }
+      if (G.mode === 'dress' && i === 2 && !sl.anim) face = 'happy';
+      drawJelly(p, face, f, x, L.gy, P, s, now);
+    });
+    if (tw > 0 && tw < 1) {   // the half that splits off, still tied by a strand at first
+      const k = ease(tw), x = lerp(xs[2], xs[0], k), y = L.gy - Math.sin(Math.PI * k) * S * 52 - S * 2, v = Math.sin(Math.PI * k);
+      if (k < 0.42) goo(xs[2], L.gy - S * 14, x, y - S * 9, k / 0.42, pal, S);
+      drawJelly(pal, 'happy', f, x, y, { sx: 0.78 + 0.22 * v, sy: 0.8 - 0.1 * v, dy: 0, rot: (0.5 - k) * 0.9 * v, wob: Math.sin(now * 16) * 0.5, bulge: 0, pivot: 12 }, S, now);
+    }
+    if (tw >= 1 && !slimes[0].two) { slimes[0].two = 1; slimes[0].anim = { kind: 'poke', t0: now, dir: 1 }; addSpark(xs[0], L.gy - S * 14, 10, [PALS[pal].body, PALS[pal].hi], S * 40, 'goo'); } else if (tw < 1) slimes[0].two = 0;
+  }
+  drawn.forEach(fn => fn());
+  // approach ring: shrinks onto the dotted circle exactly when the answer is due (same clock as the sound)
+  if (running() && audioOK()) drawRings(L, now);
+  if (G.mode === 'demo' && audioOK()) drawHands(L, now);
+  // "YOU" tag
+  if (playing() || G.mode === 'between') for (const x of gk > 0 ? [L.cx] : tw >= 1 ? [xs[0], xs[2]] : [xs[2]]) { ctx.fillStyle = 'rgba(160,248,255,.95)'; ctx.font = `700 ${Math.max(12, S * 4.4)}px "Chakra Petch", sans-serif`; ctx.textAlign = 'center'; ctx.fillText('YOU', x, L.gy + S * 11); }
+  // particles
+  for (let k = parts.length - 1; k >= 0; k--) {
+    const p = parts[k]; p.life += dt; if (p.life > p.max) { parts.splice(k, 1); continue; }
+    p.x += p.vx * dt; p.y += p.vy * dt; p.vy += (p.kind === 'drop' ? 40 : p.kind === 'goo' ? 260 : 120) * dt * (S / 3);
+    if (p.kind === 'goo' && p.y > L.gy) { p.y = L.gy; p.vy *= -0.4; p.vx *= 0.6; }
+    const a = 1 - p.life / p.max; ctx.globalAlpha = p.kind === 'goo' ? Math.min(1, a * 2) : a; ctx.fillStyle = p.col;
+    const s = Math.max(2, Math.round(S * (p.kind === 'spark' ? 1.2 : 1.7)));
+    if (p.kind === 'drop') ctx.fillRect(p.x, p.y, s, s * 1.6); else if (p.kind === 'goo') { ctx.fillRect(p.x - s, p.y - s / 2, s * 2, s); ctx.fillRect(p.x - s / 2, p.y - s, s, s * 2); } else { ctx.fillRect(p.x - s / 2, p.y - s / 2, s, s); ctx.fillRect(p.x - s * 1.5, p.y - s / 2, s * 3, s / 3); }
+  }
+  ctx.globalAlpha = 1;
+  // pops
+  ctx.textAlign = 'center';
+  for (let k = pops.length - 1; k >= 0; k--) {
+    const p = pops[k], e = wall - p.t0; if (e > 0.75) { pops.splice(k, 1); continue; }
+    const a = e < 0.55 ? 1 : 1 - (e - 0.55) / 0.2, yy = Math.max(96, p.y) - e * 26, fs = Math.max(16, S * 6.5) * p.size * (e < 0.1 ? 0.7 + e * 5 : e < 0.2 ? 1.2 - (e - 0.1) * 2 : 1);
+    const big = `800 ${fs}px "Chakra Petch", "M PLUS Rounded 1c", sans-serif`, small = `800 ${Math.max(12, fs * 0.6)}px "M PLUS Rounded 1c", sans-serif`;
+    ctx.font = big; let w = ctx.measureText(p.en).width; if (p.jp) { ctx.font = small; w = Math.max(w, ctx.measureText(p.jp).width); ctx.font = big; }
+    const x = clamp(p.x, w / 2 + 6, W - w / 2 - 6);
+    ctx.globalAlpha = a; ctx.lineJoin = 'round'; ctx.lineWidth = 4; ctx.strokeStyle = 'rgba(5,7,25,.75)'; ctx.strokeText(p.en, x, yy); ctx.fillStyle = p.col; ctx.fillText(p.en, x, yy);
+    if (p.jp) { ctx.font = small; ctx.strokeText(p.jp, x, yy + fs * 0.8); ctx.fillStyle = '#e8f6ff'; ctx.fillText(p.jp, x, yy + fs * 0.8); }
+  }
+  ctx.globalAlpha = 1;
+  // section banner
+  const b = G.banner;
+  if (b && (playing() || G.mode === 'between')) {
+    const e = now - b.t0;
+    if (e > b.dur) G.banner = null;
+    else if (e >= 0) {
+      const a = e < 0.2 ? e / 0.2 : e > b.dur - 0.4 ? (b.dur - e) / 0.4 : 1;
+      ctx.globalAlpha = a; const y = H * 0.25, fs = Math.min(46, W * 0.1);
+      ctx.fillStyle = '#ffffff'; ctx.shadowColor = T.col; ctx.shadowBlur = 18;
+      ctx.font = `700 ${fs}px "Chakra Petch", sans-serif`; ctx.fillText(b.en, W / 2, y);
+      ctx.shadowBlur = 0; ctx.fillStyle = '#d5e2fb'; ctx.font = `800 ${fs * 0.44}px "M PLUS Rounded 1c", sans-serif`; ctx.fillText(b.jp, W / 2, y + fs * 0.75);
+      ctx.globalAlpha = 1;
+    }
+  }
+  if (G.mode === 'song') { const k = clamp((now - G.T0) / (G.endT - G.T0), 0, 1); ctx.fillStyle = 'rgba(255,255,255,.15)'; ctx.fillRect(0, H - 4, W, 4); ctx.fillStyle = T.col; ctx.fillRect(0, H - 4, W * k, 4); }   // how far through the song
+}
+
+let drawMs = 0;
+setInterval(() => { syncClock(); tick(); calibCheck(); }, 20);   // keeps the song going even if frames stutter
+function frame() {
+  requestAnimationFrame(frame);
+  syncClock(); tick(); calibCheck();
+  const d0 = performance.now(); try { draw(); } catch (e) { console.error(e); } drawMs += (performance.now() - d0 - drawMs) * 0.05;
+}
+
+/* =====================================================================
+   SCREENS
+   ===================================================================== */
+const ICON = (() => {
+  const B = (x, y, s, c, l) => `<path d="M${x - 11 * s} ${y + 4 * s}q0-15 11-15t11 15q0 7-11 7t-11-7z" transform="translate(${x} ${y}) scale(${s}) translate(${-x} ${-y})" fill="${c || '#7fd8ff'}" stroke="${l || '#1f6f9c'}" stroke-width="1.5"/><g fill="#0b0a1e"><circle cx="${x - 4 * s}" cy="${y}" r="${1.5 * s}"/><circle cx="${x + 4 * s}" cy="${y}" r="${1.5 * s}"/></g><path d="M${x - 5 * s} ${y + 3 * s}q${5 * s} ${2 * s} ${10 * s} 0q${-1 * s} ${5 * s} ${-5 * s} ${5 * s}t${-5 * s} ${-5 * s}z" fill="#c04cf0"/>`;
+  const R = (x, y, r, c, d) => `<circle cx="${x}" cy="${y}" r="${r}" fill="none" stroke="${c}" stroke-width="2" ${d ? 'stroke-dasharray="3 3"' : ''}/>`, F = (x, y) => `<path d="M${x} ${y}l-2-9q0-3 2.500-3t2.500 3v5l6 1.500q3 1 2.500 4l-1 5h-9l-5-6q0-3 3.500-.5z" fill="#fff" stroke="#1a1240" stroke-width="1.3"/>`;
+  const X = (x, y, r) => `<path d="M${x - r} ${y - r}l${2 * r} ${2 * r}M${x + r} ${y - r}l${-2 * r} ${2 * r}" stroke="#ff3d9a" stroke-width="4" stroke-linecap="round"/>`, EV = ['#a8268c', '#2a0630'], N = (x, y) => `<path d="M${x} ${y}v-13l9-2v12" fill="none" stroke="#ffe27a" stroke-width="2"/><circle cx="${x - 2}" cy="${y}" r="3" fill="#ffe27a"/><circle cx="${x + 7}" cy="${y - 3}" r="3" fill="#ffe27a"/>`;
+  const I = {
+    pu: B(17, 32, .9, '#c6a6ff', '#5b3e93') + B(37, 32, .9, '#8cefc6', '#1f7a5a') + N(24, 17), tap: B(26, 27, .9) + R(26, 26, 15, '#fff', 1) + R(26, 26, 23, '#5ff2ff'), hit: B(26, 25, .9) + R(26, 24, 16, '#5ff2ff') + F(30, 44),
+    split: B(13, 31, .85) + B(39, 31, .85) + '<path d="M22 14q4-6 8 0" fill="none" stroke="#7fd8ff" stroke-width="3"/><path d="M25 32h2" stroke="#7fd8ff" stroke-width="4"/>', twin: B(13, 27, .6) + B(39, 27, .6) + R(13, 26, 11, '#ff7ad0') + R(39, 26, 11, '#ff7ad0'), twinhit: B(13, 22, .7) + B(39, 22, .7) + F(13, 44) + F(37, 44),
+    hold: `<path d="M17 42q0-34 9-34t9 34q0 4-9 4t-9-4z" fill="#7fd8ff" stroke="#1f6f9c" stroke-width="1.500"/><g fill="#0b0a1e"><circle cx="23" cy="19" r="1.500"/><circle cx="29" cy="19" r="1.500"/></g><path d="M22 23q4 2 8 0-1 4-4 4t-4-4z" fill="#c04cf0"/><path d="M26 3a23 23 0 1 1-20 34" fill="none" stroke="#5affb4" stroke-width="3.500"/>`, full: B(26, 27, .9) + '<circle cx="26" cy="26" r="20" fill="none" stroke="#5affb4" stroke-width="4"/>',
+    feint: B(26, 27, .9, ...EV) + R(26, 26, 21, '#ff3d9a', 1) + X(26, 26, 13), nohand: F(24, 32) + X(27, 29, 15), fling: B(18, 38, .75) + `<g transform="rotate(28 38 15)">${B(38, 15, .6, ...EV)}</g><path d="M27 26l6-7M22 22l3-7" stroke="#ffe27a" stroke-width="2"/>`,
+    tempo: N(12, 32) + N(27, 32) + N(38, 32) + '<path d="M8 44h34m-7-5 7 5-7 5" fill="none" stroke="#ffc84a" stroke-width="2.500"/>', mash: B(26, 27, 1.45) + '<path d="M5 8l5 6M47 8l-5 6M26 1v6" stroke="#ffc84a" stroke-width="3"/>', lock: '<rect x="13" y="23" width="26" height="20" rx="4" fill="#8fa0c8"/><path d="M18 23v-6a8 8 0 0 1 16 0v6" fill="none" stroke="#8fa0c8" stroke-width="4"/>'
+  };
+  return k => `<svg viewBox="0 0 52 52" aria-hidden="true">${I[k]}</svg>`;
+})();
+
+function whenAudio(fn, n) { ensureAudio(); if (!audioOK()) { if ((n || 0) < 80) setTimeout(() => whenAudio(fn, (n || 0) + 1), 50); return; } fn(); }
+function leave() { G.run++; G.hold = null; if (G.paused) { G.paused = false; audioOffInit = false; } if (A) { A.fresh(); if (A.ctx.state !== 'running') { const p = A.ctx.resume(); if (p && p.catch) p.catch(() => {}); } } $('hud').classList.add('hide'); G.targets = []; G.vis = []; G.giant = []; G.banner = null; }
+function goTitle() { leave(); G.mode = 'title'; showTotals(); show('title'); }
+function goSelect() {
+  leave(); G.mode = 'select';
+  const next = STAGES.findIndex((S, i) => stageOpen(i) && !cleared(i));
+  $('cards').innerHTML = STAGES.map((S, i) => { const s = SAVE.stages[i], open = stageOpen(i);
+    return `<button type="button" class="card${i === next ? ' next' : ''}" data-i="${i}" style="--c:${S.col}" ${open ? '' : 'disabled'}>${ICON(open ? S.icon : 'lock')}<span><strong>${i + 1}. ${S.name}</strong><span class="meta">${open ? S.sub + '・BPM ' + (i === 4 ? '100〜120' : S.tempo[0][1]) : 'ステージ' + i + 'クリアで ひらく'}</span></span><span class="r"><span class="stars" aria-label="星${s.stars}つ">${[1, 2, 3].map(k => k <= s.stars ? '★' : '<s>★</s>').join('')}</span><br><span class="rk">${s.best ? s.rank + '　' + num(s.best) : open ? 'まだ' : ''}</span></span></button>`; }).join('');
+  show('select');
+}
+$('cards').addEventListener('click', e => { const b = e.target.closest('.card'); if (b && !b.disabled) openStage(+b.dataset.i); });
+function openStage(i) {      // the demo plays on the canvas behind this screen until you choose
+  leave(); G.stage = i; G.mode = 'intro'; const S = STAGES[i], first = !SAVE.stages[i].best;
+  $('inNo').textContent = 'STAGE ' + (i + 1) + ' · BPM ' + (i === 4 ? '112→100→120' : S.tempo[0][1]); $('inName').textContent = S.name;
+  $('steps').innerHTML = S.steps.map(([k, t]) => `<div>${ICON(k)}${t}</div>`).join('');
+  $('inPrac').classList.toggle('main', first); $('inGo').classList.toggle('main', !first);
+  show('intro'); whenAudio(() => { if (G.mode === 'intro') startRun('demo'); });
+}
+function play(kind) { whenAudio(() => { leave(); show(null); G.mode = 'between'; later(kind === 'practice' ? 450 : 250, () => startRun(kind)); }); }
+function showTotals() { $('bestV').textContent = num(SAVE.best); $('starSum').textContent = SAVE.stages.reduce((a, s) => a + s.stars, 0) + '/15'; }
+
+function openDress() {
+  G.mode = 'dress'; show('dress');
+  const item = (x, i, on, art) => `<button type="button" data-i="${i}" class="${on ? 'sel' : ''}" aria-pressed="${on}" ${unlocked(x) ? '' : 'disabled'}>${art}<span>${unlocked(x) ? x.name : 'ステージ' + x.stage + '<br>クリア'}</span></button>`;
+  $('skinSw').innerHTML = SKINS.map((x, i) => item(x, i, i === SAVE.skin, `<canvas width="${CW}" height="${CH - 12}"></canvas>`)).join('');
+  $('bgSw').innerHTML = NEB.map((x, i) => item(x, i, i === SAVE.neb, `<canvas class="bgsw" width="110" height="34"></canvas>`)).join('');
+  [...$('skinSw').querySelectorAll('canvas')].forEach((c, i) => { const x = c.getContext('2d'); x.drawImage(sprite('s' + i, 'happy', 0), 0, -9); x.drawImage(gloss('s' + i), 0, -9); });
+  [...$('bgSw').querySelectorAll('canvas')].forEach((c, i) => { const x = c.getContext('2d'), n = NEB[i]; x.fillStyle = '#0a0f30'; x.fillRect(0, 0, 110, 34); if (i) x.drawImage(nebCanvas(n.id, n.nc, 110, 68), 0, 0); else STAGES.forEach((S, k) => { x.fillStyle = S.col; x.fillRect(k * 22, 0, 22, 34); }); });
+}
+$('skinSw').addEventListener('click', e => { const b = e.target.closest('button'); if (!b || b.disabled) return; SAVE.skin = +b.dataset.i; writeSave(); slimes[2].anim = { kind: 'great', t0: audioOK() ? heardNow() : perf(), dir: 1 }; openDress(); });
+$('bgSw').addEventListener('click', e => { const b = e.target.closest('button'); if (!b || b.disabled) return; SAVE.neb = +b.dataset.i; writeSave(); openDress(); });
+
+/* =====================================================================
+   INPUT + BUTTONS
+   ===================================================================== */
+function evTime(e) { const p = performance.now(); return (e && e.timeStamp > 0 && Math.abs(e.timeStamp - p) < 1000) ? e.timeStamp : p; }
+document.addEventListener('pointerdown', e => {
+  if (e.target.closest && e.target.closest('button')) return;
+  if (e.button !== undefined && e.button > 0) return;
+  onTap(evTime(e), e.clientX > W / 2 ? 1 : 0, 'p' + e.pointerId);
+}, { passive: true });
+['pointerup', 'pointercancel'].forEach(k => document.addEventListener(k, e => onRelease(evTime(e), 'p' + e.pointerId), { passive: true }));
+// a long press must stay a long press: no loupe, no menu, no scroll
+cv.addEventListener('touchstart', e => { if (playing()) e.preventDefault(); }, { passive: false });
+document.addEventListener('contextmenu', e => e.preventDefault());
+document.addEventListener('keydown', e => {
+  if (e.repeat || e.metaKey || e.ctrlKey || e.altKey) return;
+  if (e.key === 'Escape') { doPause(); return; }
+  if (e.key === 'Tab' || e.key === 'Shift') return;
+  if (e.target.closest && e.target.closest('button') && (e.key === ' ' || e.key === 'Enter')) return;
+  if (playing() || G.mode === 'calib') { if (e.key === ' ' || e.key.startsWith('Arrow')) e.preventDefault(); onTap(evTime(e), /^(Key[YUIOPHJKLNM]|ArrowRight|Enter)$/.test(e.code) ? 1 : 0, e.code); }
+});
+document.addEventListener('keyup', e => onRelease(evTime(e), e.code));
+addEventListener('blur', () => { if (G.hold && !G.paused) onRelease(performance.now(), G.hold.pid); });
+
+function begin() {           // START: how-to the first time, then the stages
+  ensureAudio();
+  if (!SAVE.howto) { show('howto'); G.mode = 'howto'; return; }
+  goSelect();
+}
+function doPause() {
+  if (!playing() || G.paused || !A) return;
+  if (G.hold) endHold(G.hold.tg, true);      // pausing is never your slime's fault
+  G.paused = true; try { A.ctx.suspend(); } catch (e) {} show('pause');
+}
+const on = (id, fn) => $(id).addEventListener('click', fn);
+on('btnStart', begin);
+on('btnHow', () => { ensureAudio(); G.mode = 'howto'; show('howto'); });
+on('btnGot', () => { SAVE.howto = true; writeSave(); begin(); });
+on('btnDress', openDress); on('dressBack', goTitle); on('selBack', goTitle);
+on('inPrac', () => play('practice')); on('inGo', () => play('song')); on('inBack', goSelect);
+$('btnApply').addEventListener('click', () => { if (!G.suggest && G.suggest !== 0) return; SAVE.offset = G.suggest; writeSave(); showOffset(); $('btnApply').style.display = 'none'; $('timing').textContent = 'OFFSET を ' + fmtOff(SAVE.offset) + ' にしました。'; });
+on('btnNext', () => openStage(Math.min(4, G.stage + 1)));
+on('btnAgain', () => play('song')); on('btnStages', goSelect); on('btnTitle', goTitle);
+on('btnSnd', e => { setSound(!soundOn); $('btnSnd').blur(); }); on('btnSnd2', () => setSound(!soundOn));
+on('btnPause', () => { $('btnPause').blur(); doPause(); });
+on('pRetry', () => play('song')); on('pStages', goSelect);
+$('offM').addEventListener('click', () => { SAVE.offset = clamp(SAVE.offset - 10, -250, 250); writeSave(); showOffset(); });
+$('offP').addEventListener('click', () => { SAVE.offset = clamp(SAVE.offset + 10, -250, 250); writeSave(); showOffset(); });
+$('btnAuto').addEventListener('click', startCalib);
+$('calibBack').addEventListener('click', () => { G.mode = 'title'; show('title'); });
+document.addEventListener('visibilitychange', () => { if (document.hidden) doPause(); });
+$('btnResume').addEventListener('click', () => {
+  if (!A) return;
+  const p = A.ctx.resume();
+  const done = () => { G.paused = false; audioOffInit = false; show(null); };
+  if (p && p.then) p.then(done, done); else done();
+});
+
+/* self-check hook: render a stage offline, with or without the player's answers */
+window.__purunDebug = {
+  state: () => ({ nvis: G.vis.length, nparts: parts.length, npops: pops.length, drawMs, mode: G.mode, stage: G.stage, score: G.score, cnt: Object.assign({}, G.cnt), nori: G.nori, combo: G.combo, maxCombo: G.maxCombo, targets: G.targets.map(t => t.t), ttype: G.targets.map(t => t.type), tlen: G.targets.map(t => t.len), tstate: G.targets.map(t => t.state), lastTap, audioOff, ctx: A ? A.ctx.currentTime : -1, out: A ? outNow() : -1, heard: A ? heardNow() : -1, diffs: G.diffs.slice(), paused: G.paused }),
+  chart: i => buildSong(i || 0),
+  maxScore,
+  render: async (withRun, nori, i) => {
+    const sr = 22050, ch = buildSong(i || 0), T0 = 0.1, end = ch.time(ch.endBeat), len = Math.ceil((end + 3) * sr);
+    const oc = new OfflineAudioContext(1, len, sr), OG = makeGraph(oc, true);
+    ch.events.forEach(e => playEvent(OG, e, T0 + ch.time(e.b), nori || 50));
+    if (withRun) ch.targets.forEach(tg => { if (tg.type !== 'feint') sRun(OG, T0 + ch.time(tg.b), tg.m, 'great'); });
+    const buf = await oc.startRendering(), d = buf.getChannelData(0);
+    const rms = (t, w) => { const a = Math.floor(t * sr), b = Math.floor((t + w) * sr); let s = 0; for (let i = a; i < b; i++) s += d[i] * d[i]; return Math.sqrt(s / Math.max(1, b - a)); };
+    let peak = 0; for (let i = 0; i < d.length; i++) peak = Math.max(peak, Math.abs(d[i]));
+    return { T0, sr, peak, seconds: end, targets: ch.targets.map(tg => rms(T0 + ch.time(tg.b), 0.2)), calls: ch.events.filter(e => e.k === 'pu').map(e => rms(T0 + ch.time(e.b), 0.2)), whole: rms(T0, end) };
+  }
+};
+
+function start() {
+  resize(); setSound(soundOn); showOffset(); showTotals();
+  requestAnimationFrame(frame);
+  // draw the common faces ahead of time so the first hop never stutters
+  const jobs = []; for (const f of ['grin', 'sing', 'happy', 'squeeze', 'blink', 'sad', 'dizzy', 'shock']) for (const p of ['lav', 'min', me()]) for (let k = 0; k < NF; k++) jobs.push([p, f, k]);
+  for (let k = 0; k < NF; k++) jobs.push(['evil', 'evil', k]);
+  (function warm() { const t = performance.now(); while (jobs.length && performance.now() - t < 5) sprite(...jobs.shift()); if (jobs.length) setTimeout(warm, 25); })();
+}
+window.claude?.hot?.snapshot?.(() => ({ best: SAVE.best }));
+if (window.claude?.hot?.ready) window.claude.hot.ready(start); else start();
+}
+</script>
+</body>
+</html>
