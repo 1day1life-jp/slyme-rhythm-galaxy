@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
-<title>SLYME TAP GALAXY v4.4</title>
-<meta name="claude:search" content="SLYME TAP GALAXY: a pixel-art one-tap music game in Japanese. Three to five jelly slimes stand on a starry stage; the callers sing puh, puh and the player taps anywhere when a shrinking ring meets the dotted circle. Five stages add two-finger twin taps, long holds, purple trick slimes, tempo changes and a five-tap giant slime finish. Has a stage select with stars and ranks, unlockable slime colours and nebula backgrounds, practice, an auto demo and timing offset calibration. Similar to call-and-response clapping games.">
+<title>SLYME TAP GALAXY v5.1</title>
+<meta name="claude:search" content="SLYME TAP GALAXY: a pixel-art one-tap music game in Japanese. Three to five jelly slimes stand on a starry stage; the callers sing puh, puh and the player taps anywhere when a shrinking ring meets the dotted circle. A hundred stages in two galaxies: two-finger twin taps, long holds, purple trick slimes, tempo changes and a five-tap giant slime finish every tenth stage. Has a stage map with stars and ranks, unlockable slime colours and nebula backgrounds, practice, an auto demo and timing offset calibration. Similar to call-and-response clapping games.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=DotGothic16&family=M+PLUS+Rounded+1c:wght@500;800&display=swap" rel="stylesheet">
 <style>
@@ -149,6 +149,35 @@ h1,h2,.card strong,#rStage,#inBadge,#newBest,#title .tag,#best b{font-family:"Do
 #title h1{letter-spacing:0;font-size:clamp(34px,min(14.5vw,13vh),78px);text-shadow:3px 3px 0 #ff4fc8,6px 6px 0 #4a2bd0,0 0 22px rgba(95,242,255,.55)}
 #score .v,#rank,#rScore{text-shadow:2px 2px 0 rgba(20,10,70,.9),0 0 10px rgba(95,242,255,.55)}
 #rank{text-shadow:4px 4px 0 #ff4fc8,8px 8px 0 #4a2bd0}
+/* v5.0 stage map */
+#select{justify-content:flex-start}
+#select h2{font-size:1.2em}
+#selCont{width:100%;max-width:440px}
+#galNav{display:grid;grid-template-columns:48px minmax(0,1fr) 48px;gap:11px;align-items:center;width:100%;max-width:440px}
+#galNav button:disabled{opacity:.3}
+#galT strong{display:block;font:700 1.12em/1.25 "DotGothic16","M PLUS Rounded 1c",sans-serif;color:#fff}
+#galT span{font-size:.84em;color:var(--sub)}#galT b{color:var(--gd);font-family:"DotGothic16",sans-serif}
+#selTools{display:flex;gap:11px;width:100%;max-width:440px;align-items:stretch}
+#selFil{flex:1;font-size:.86em;padding:6px 8px}#selFil[aria-pressed=true]{--bd:var(--gd);color:var(--gd)}
+#selGo{display:flex;gap:9px}
+#selNo{width:74px;min-height:44px;border:0;border-radius:0;background:#0a1030;color:var(--ink);text-align:center;font:700 16px "DotGothic16",sans-serif;box-shadow:0 0 0 2px rgba(95,242,255,.55);-webkit-user-select:text;user-select:text}
+#selNo:focus-visible{outline:2px solid var(--cy);outline-offset:3px}
+#cards{max-width:440px;gap:8px;touch-action:pan-y}
+.reg{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin-top:8px;text-align:left;font-size:.86em;color:var(--sub)}
+.reg b{font:700 1.08em "DotGothic16","M PLUS Rounded 1c",sans-serif;color:#fff}
+.tiles{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:9px}
+.tile{--bd:color-mix(in srgb,var(--c) 80%,transparent);padding:5px 1px 6px;min-height:58px;gap:1px;background:linear-gradient(160deg,color-mix(in srgb,var(--c) 34%,#0a1030),#0a1030 80%)}
+.tile .n{font:700 1.14em/1.1 "DotGothic16",sans-serif;color:#fff}
+.tile .stars{font-size:.72em;letter-spacing:0}
+.tile .k{font-size:.7em;line-height:1.2;color:var(--sub);white-space:nowrap}
+.tile.big10{--bd:#ffc84a}.tile.big50{--bd:#ff58d8;background:linear-gradient(160deg,#7a2c6e,#2a1258 80%)}
+.tile.next{--bd:#fff;box-shadow:0 -3px var(--bd),0 3px var(--bd),-3px 0 var(--bd),3px 0 var(--bd),0 0 18px var(--c)}
+.tile:disabled{cursor:default;--bd:rgba(255,255,255,.16);background:#0a1030}.tile:disabled .n{color:#93a4ca}
+.tile.dim{opacity:.28}.tile .k svg{display:block;width:17px;height:15px;margin:0 auto;opacity:.6}
+#selMsg:empty{display:none}
+#rescue{color:#bff4ff;font-weight:800;max-width:420px}#rescue:empty{display:none}
+#gradu{font:700 1.15em "DotGothic16","M PLUS Rounded 1c",sans-serif;color:var(--gd);white-space:pre-line}#gradu:empty{display:none}#timing{white-space:pre-line}
+@media (max-height:520px){#cards{grid-template-columns:minmax(0,1fr);max-width:640px}.tiles{grid-template-columns:repeat(10,minmax(0,1fr))}}
 </style>
 </head>
 <body>
@@ -165,7 +194,7 @@ h1,h2,.card strong,#rStage,#inBadge,#newBest,#title .tag,#best b{font-family:"Do
 <section class="screen on" id="title">
   <div class="logo">
     <h1 class="en">SLYME TAP<br>GALAXY</h1>
-    <div class="sub">スライム・タップ・ギャラクシー <span class="en">v4.4</span></div>
+    <div class="sub">スライム・タップ・ギャラクシー <span class="en">v5.1</span></div>
     <div class="tag">ぷ、ぷ、のつぎは きみの「るん」。<small>輪が重なったら、どこでもタップ</small></div>
   </div>
   <div class="ctrl">
@@ -173,7 +202,7 @@ h1,h2,.card strong,#rStage,#inBadge,#newBest,#title .tag,#best b{font-family:"Do
     <div class="row">
       <button id="btnHow" type="button"><span class="en">HOW TO</span><span class="jp">あそびかた</span></button>
       <button id="btnDress" type="button"><span class="en">DRESS UP</span><span class="jp">きせかえ</span></button>
-      <div id="best"><div><i>★</i> <b id="starSum">0/15</b></div><span class="en">BEST</span> <b id="bestV">0</b></div>
+      <div id="best"><div><i>★</i> <b id="starSum">0</b></div><span class="en">BEST</span> <b id="bestV">0</b></div>
     </div>
     <div class="row">
       <button id="btnSnd2" type="button"><span class="en">SOUND ON</span><span class="jp">おと オン</span></button>
@@ -206,6 +235,10 @@ h1,h2,.card strong,#rStage,#inBadge,#newBest,#title .tag,#best b{font-family:"Do
 
 <section class="screen" id="select">
   <h2>ステージをえらぶ</h2>
+  <button class="main" id="selCont" type="button"><span class="en">CONTINUE</span><span class="jp" id="selContT">つづきから</span></button>
+  <div id="galNav"><button id="galP" type="button" aria-label="まえの銀河">◀</button><div id="galT" aria-live="polite"></div><button id="galN" type="button" aria-label="つぎの銀河">▶</button></div>
+  <div id="selTools"><button id="selFil" type="button" aria-pressed="false">★3でない面だけ</button><form id="selGo"><input id="selNo" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="4" placeholder="番号" aria-label="ステージの番号"><button type="submit">いく</button></form></div>
+  <div id="selMsg" class="note" role="status"></div>
   <div id="cards"></div>
   <button id="selBack" type="button"><span class="en">TITLE</span><span class="jp">タイトル</span></button>
 </section>
@@ -247,7 +280,9 @@ h1,h2,.card strong,#rStage,#inBadge,#newBest,#title .tag,#best b{font-family:"Do
   <div id="rScore">0</div>
   <div id="rBonus" class="note"></div>
   <div id="newBest"></div>
+  <div id="gradu"></div>
   <div id="unlock"></div>
+  <div id="rescue"></div>
   <div class="kv two"><div><b id="cPerf">0%</b>PERFECT率</div><div><b id="cCombo">0</b>最大コンボ</div></div>
   <div class="kv">
     <div><b id="cGreat">0</b>PERFECT<br>ぴったり</div>
@@ -257,7 +292,7 @@ h1,h2,.card strong,#rStage,#inBadge,#newBest,#title .tag,#best b{font-family:"Do
   </div>
   <div id="rGoal" class="note"></div>
   <div id="timing" class="note"></div>
-  <button id="btnApply" type="button" style="display:none"><span class="en" id="applyEn">APPLY</span><span class="jp">このずれ補正をつかう</span></button>
+  <button id="btnApply" type="button" style="display:none"><span class="en" id="applyEn">APPLY</span><span class="jp" id="applyJp">このずれ補正をつかう</span></button>
   <div class="row" style="margin-top:4px">
     <button class="main" id="btnNext" type="button"><span class="en">NEXT</span><span class="jp">つぎのステージ</span></button>
     <button id="btnAgain" type="button"><span class="en">ONE MORE</span><span class="jp">もう一回</span></button>
@@ -283,6 +318,9 @@ h1,h2,.card strong,#rStage,#inBadge,#newBest,#title .tag,#best b{font-family:"Do
    row-by-row jelly deformation, stars, unlocks. Judging is v2's.
    v4 adds: the standard mascot body for every slime, twinkling and shooting stars, 3 to 5 slimes per stage, a soft backing under demo and practice.
    v4.4 draws the same picture with far less work: painted-once layers, sprites and pools. Judging, charts, songs, scores and saves are untouched.
+   v5.0 adds stages 6-100 as fixed data (search "PHASE 1A"), a stage map, and the v3 save. Stages 1-5, judging, scoring, ranks and stars are v4.4's.
+   v5.1 fixes sound and sight: drum levels per stage (DRUM_TRIM), rings drawn for the moment they reach the eye, a calmer audio clock,
+   a shallower duck, and the timing offset set by itself after the first song.
    ===================================================================== */
 const TAU = Math.PI * 2;
 const clamp = (v, a, b) => v < a ? a : v > b ? b : v;
@@ -399,6 +437,173 @@ const STAGES = [
     steps: [['twin', 'いままでの<br>わざ ぜんぶ'], ['tempo', 'おそくなる<br>はやくなる'], ['mash', 'さいごは<br>5れんだ！']], hint: 'いままでの わざ ぜんぶ' }
 ];
 
+/* =====================================================================
+   PHASE 1A — STAGES 6 TO 100, AS FIXED DATA.
+   The charts and tunes below were made by a rule-based tool on the desk and frozen. Nothing is generated while playing,
+   so a chart can never change under a score. To repair one stage, edit its row and add its number to CHART_REV.
+   row: chart (one letter per bar, R fills three) | bpm, or bpm/ramp from bar/to bar/bpm there | slimes | theme |
+        picks (chords, groove, bass, swing) | arpeggio: notes per beat + chord notes | riff: half beat (hex) + scale step
+   ===================================================================== */
+const RULES_VER = 1;            // judging and scoring rules. Raise when windows or points change
+const CHART_REV = {};           // { 37: 2 } = stage 37 has been repaired once; older records of it are set aside
+/* drum levels at the output, for patterns where two deep drums fall on the same beat and the mix would pass full scale.
+   Songs and charts stay as written: this only turns the drum fader. By pattern for stages 6-100, by number for single stages */
+const DRUM_LEVEL = { march: .56, creep: .66, matsuri: .78, disco: .88 }, DRUM_TRIM = { 4: .72, 80: .5, 85: .7 };
+const drumLevel = S => DRUM_TRIM[S.no] || (S.gen && DRUM_LEVEL[S.song.groove]) || 1;
+const GAL = 50;                 // stages per galaxy
+const GALAXIES = ['しずくの銀河', 'ふたごの銀河'];
+/* ten stages share a sky, a key and an instrument set. Neighbours always differ in key and in chords */
+const REGIONS = [
+  { name: 'ゆらぎの入り江', col: '#4fb8ff', root: -5, scale: 'ionian', prog: [[0, 5, 3, 4], [0, 4, 5, 3], [0, 2, 3, 4]], chord: 'add9', groove: ['lullaby', 'bossa', 'march'], bass: ['ballad', 'walk'], bs: 'sub', pad: ['glass'], inst: 'musicbox', lead: 'flute', fill: 'sparkle', neb: 'cloud',
+    sky: ['#050719', '#0b1c4a', '#123a6b'], line: ['#a184ff', '#5ff2ff', '#7fd8ff'], neon: [['#120c5a', '#213fa6', '#1b86c8'], ['#b04cff', '#18d0ff'], ['#4a9cff', '#8ff6ff']] },
+  { name: 'みずたま航路', col: '#3fd6d0', root: 2, scale: 'lydian', prog: [[0, 1, 0, 5], [3, 0, 3, 4], [0, 1, 3, 4]], chord: 'seventh', groove: ['bossa', 'disco', 'lullaby'], bass: ['walk', 'dub'], bs: 'synth', pad: ['choir'], inst: 'bell', lead: 'musicbox', fill: 'sparkle', neb: 'cloud',
+    sky: ['#03121c', '#07364a', '#0c5560'], line: ['#45d8e0', '#c8fff6', '#5fb8ff'], neon: [['#0f1058', '#10508e', '#0f9a9c'], ['#7a5cff', '#1cf0d8'], ['#45e8e0', '#7fc8ff']] },
+  { name: 'すいしょう海', col: '#7f9cff', root: -3, scale: 'mixolydian', prog: [[0, 6, 3, 0], [0, 3, 6, 3], [0, 4, 6, 3]], chord: 'sus', groove: ['breaks', 'march', 'bossa'], bass: ['bounce', 'walk'], bs: 'pluck', pad: ['saw'], inst: 'pluck', lead: 'bell', fill: 'toms', neb: 'cloud',
+    sky: ['#070722', '#171c5c', '#2a3a8a'], line: ['#8f7cff', '#bfd4ff', '#5ff2ff'], neon: [['#180c62', '#2f2ca6', '#4a6ad8'], ['#e03cf0', '#4ab4ff'], ['#7a8cff', '#c0e4ff']] },
+  { name: 'よいのみずうみ', col: '#a184ff', root: 4, scale: 'ionian', prog: [[3, 4, 0, 5], [0, 5, 1, 4], [0, 2, 5, 4]], chord: 'seventh', groove: ['lullaby', 'dub', 'disco'], bass: ['ballad', 'bounce'], bs: 'sub', pad: ['organ', '..x..x....x..x..'], inst: 'musicbox', lead: 'theremin', fill: 'sparkle', neb: 'cloud',
+    sky: ['#0b0620', '#241052', '#3c2380'], line: ['#c08cff', '#ffc8f4', '#8fa0ff'], neon: [['#1c0a5e', '#46209c', '#7a3cc0'], ['#ff4cc8', '#4a8cff'], ['#a47cff', '#ffa8ec']] },
+  { name: 'あけがたの滝', col: '#ff9a7a', root: -1, scale: 'dorian', prog: [[0, 3, 0, 4], [0, 6, 3, 4], [0, 2, 3, 6]], chord: 'add9', groove: ['disco', 'matsuri', 'breaks'], bass: ['walk', 'drive'], bs: 'synth', pad: ['glass'], inst: 'koto', lead: 'flute', fill: 'taiko', neb: 'cloud',
+    sky: ['#0c0820', '#321848', '#6a3450'], line: ['#ff9a7a', '#ffe0b8', '#ff7ac8'], neon: [['#200c5a', '#6a2488', '#d06a6a'], ['#ff5c9c', '#38a8ff'], ['#ffa87c', '#ffd0e0']] },
+  { name: 'はなびら星団', col: '#ff7ac8', root: 5, scale: 'mixolydian', prog: [[0, 6, 3, 0], [0, 3, 4, 0], [0, 6, 0, 3]], chord: 'seventh', groove: ['disco', 'bossa', 'breaks'], bass: ['bounce', 'walk'], bs: 'pluck', pad: ['organ', '..x...x...x...x.'], inst: 'pluck', lead: 'brass', fill: 'toms', neb: 'twin',
+    sky: ['#160620', '#3a1050', '#641d58'], line: ['#ff58d8', '#ffc0ec', '#a184ff'], neon: [['#260c5e', '#74208e', '#c83c94'], ['#ff3cb4', '#5a6cff'], ['#ff70c4', '#b89cff']] },
+  { name: 'ももいろ回廊', col: '#ff8f9c', root: 0, scale: 'dorian', prog: [[0, 3, 0, 6], [0, 1, 3, 4], [0, 5, 3, 4]], chord: 'sus', groove: ['breaks', 'dub', 'disco'], bass: ['drive', 'dub'], bs: 'acid', pad: ['saw'], inst: 'koto', lead: 'pluck', fill: 'toms', neb: 'twin',
+    sky: ['#17061a', '#451238', '#702442'], line: ['#ff8f9c', '#ffd8d0', '#ff58d8'], neon: [['#2a0c54', '#8c2070', '#dc5480'], ['#ff5470', '#8a5cff'], ['#ff8c9c', '#ffc0e4']] },
+  { name: 'よざくらの森', col: '#c884ff', root: -5, scale: 'aeolian', prog: [[0, 5, 3, 4], [0, 5, 2, 6], [0, 3, 5, 4]], chord: 'triad', groove: ['creep', 'march', 'breaks'], bass: ['creep', 'drive'], bs: 'synth', pad: ['dark'], inst: 'bell', lead: 'theremin', fill: 'dread', neb: 'twin',
+    sky: ['#0a0418', '#24103e', '#461e60'], line: ['#a050f0', '#ffb0f0', '#7a6cff'], neon: [['#16084e', '#481690', '#84309c'], ['#f43cc0', '#3c70ff'], ['#c07cff', '#ff9cdc']] },
+  { name: 'あかねの渦', col: '#ff7a5c', root: 2, scale: 'mixolydian', prog: [[0, 0, 5, 4], [0, 3, 4, 0], [0, 6, 5, 4]], chord: 'open', groove: ['matsuri', 'disco', 'march'], bass: ['festival', 'bounce'], bs: 'pluck', pad: ['organ'], inst: 'koto', lead: 'flute', fill: 'taiko', neb: 'twin',
+    sky: ['#120614', '#421430', '#6e2a34'], line: ['#ff7a5c', '#ffd8a0', '#ff58a8'], neon: [['#260a4e', '#84206c', '#d85a54'], ['#ff4c84', '#5a7cff'], ['#ff8c6c', '#ffc890']] },
+  { name: 'こはくの門', col: '#ffc84a', root: -3, scale: 'harmonic', prog: [[0, 5, 0, 4], [0, 3, 1, 4], [0, 5, 3, 4]], chord: 'triad', groove: ['breaks', 'matsuri', 'creep'], bass: ['drive', 'festival'], bs: 'acid', pad: ['choir'], inst: 'pluck', lead: 'brass', fill: 'taiko', neb: 'twin',
+    sky: ['#0e0718', '#3a1a30', '#64401e'], line: ['#ffc84a', '#fff0b8', '#ff7ac8'], neon: [['#200c56', '#6e2674', '#c87c40'], ['#ff50a0', '#30a0f0'], ['#ffc860', '#ffa0c8']] }
+];
+const ROWS = [   // stage 6, 7, 8 ...
+  '-WLHS-SSWLSS-SSSDSHE|101|4|5|2001|4.202..23|00126374a2d1e0f2',
+  '-WLSS-SDSSSS-SWLSWLE|101|3|5|0211|402103002|06283758678694a3d5e6f8',
+  '-TSST-WLDSS-SSTTSSE|101|4|0|1000|4.0002...|23556778a7d6f7',
+  '-HSSS-SHHGLS-DSSHSSE|102|4|1|2110|3300.03|00305170a0d2f4',
+  '-TWLT-SDSSS-SSSSH-ME|101|5|6|0211|400.00.0.|00105160a1e3f5',
+  '-SSSS-SSSST-TTOTTOE|101|3|0|1000|22132|1655637182a0e2f4',
+  '-SSTS-SDSFWL-SSSSFFE|101|3|2|2110|4121.1.22|0523355371a3d2f3',
+  '-STSSS-WLSWLS-SSSWLOSE|102|4|5|0200|422000.02|00206090a0d0e0f1',
+  '-OSSS-SDOSSH-WLSHSSE|103|3|6|1111|420....32|0153657486d4e3',
+  '-DDSS-STSTST-SSSTSSE|102|4|0|2200|40.3310.1|3250607090d0e2f3',
+  '-HSSSS-SSSSGL-SHGLHDE|103|4|1|0011|3003101|14263466778898d8f8',
+  '-SSSS-SWLTSS-GLWLSSE|102|3|5|1100|4.33.121.|042351607280d1',
+  '-DRS-OSOSSH-SSSWLSE|103|4|4|2210|21100|001220305291d2e4f5',
+  '-SDSO-SSDSWL-FSFFHSE|103|4|2|0000|4220.2223|022355637183a2d4e3',
+  '-DSSS-DSTFSF-TSSSDS-ME|104|5|6|1101|42.110011|01206172d4e3f5',
+  '-SSHHS-SSHTSH-SSHTSSSE|102|3|1|2010|421120313|3150607193d4e3f2',
+  '-SSDT-STTSSS-OWLSSTE|104|3|0|0100|3.2.131|06142361738291a3d2f4',
+  '-DHSWL-SSHSSS-DHSHWLSE|103|4|1|1210|433100021|125160d1e3',
+  '-SSSO-ORTS-DOSDSOE|103|3|3|2000|3.13023|00122050627394a2d3e1f2',
+  '-DRF-FSGLSD-TSSSDSSE|103|4|4|0110|3320223|335495a4d6e7f5',
+  '-SHSDS-SFSDSS-TFSFDTE|103|4|2|1201|40.21.3.2|2534557381d0e0f0',
+  '-SSDWL-FFDSSS-SSWLDFE|103|3|5|2010|41.113233|2254667492a3d1e0',
+  '-TSSOO-SSSTFHS-SHGLHFSE|105|4|6|0201|4.1.0.302|03142260708193a5',
+  '-TGLSS-HGLTSF-SWLDTTE|104|4|0|1011|2010.|10223081d0e0f2',
+  '-TOSF-SSFSS-TDDTWL-ME|104|5|6|2111|403122003|0051607280a2',
+  '-SSSH-HOFSSS-SFOOFSE|104|3|2|0200|413.1.011|50617091d3f4',
+  '-HDR-SSWLDS-WLSHFSE|105|3|4|1010|3312...|00123452617091d0e1f0',
+  '-DODSD-DSSHFO-SSSFWLFE|104|4|2|2101|4.2210231|012051637583d4e6f4',
+  '-SWLSH-SWLOGLD-STFOSSHE|105|3|5|0210|2.01.|0231536473d2e1',
+  '-SHR-WLRWL-SDGLWLHE|104|4|6|1100|43212.030|0312546274d6e7f8',
+  '-SWLSS-TSTHTT-RHTTSE|105|4|0|2210|4...12000|115060718391e3f1',
+  '-SHWLF-WLDSDT-SSGLWLSE|104|3|5|0001|4.2003022|112354627193d4f6',
+  '-SSR-WLFOSOD-SOFOFSOE|105|4|3|1110|31.3303|005061708091a0e2f3',
+  '-TSSTSO-HDOFOSH-RSFSOE|106|4|4|2200|3320303|015062708290d2e1f3',
+  '-DSDS-GLOTGL-OTHWLT-ME|106|5|6|0000|423.23121|13516372a3f2',
+  '-ODSSS-OHOGLS-RRSE|106|3|4|1110|43.21..01|5371a0f1',
+  '-SSSFS-HTOHSS-HTHTSSDE|106|3|6|2001|303..2.|16276876a7d6e5f7',
+  '-HTSFD-STHSTO-DDWLSSTE|107|4|0|0110|41.0210.0|142331607092a4d5f6',
+  '-GLHWL-HHODHH-DHHSGLE|106|3|1|1201|402.23303|035162718091a2e4f2',
+  '-OHWLOS-OTSOTOS-TOFSOOSE|106|4|3|2010|30.131.|06172868788695a7e8f8',
+  '-TOSOH-DRWLD-TOTFHSSE|107|4|4|0101|2.21.|001052607080a1',
+  '-HOSGL-FHSWLDT-WLOSTSSE|106|3|5|1211|40202.1.1|0220607190a2d0',
+  '-SWLSOT-FOWLOFS-FRTODE|108|4|5|2000|410201011|2553657486e7f5',
+  '-HTFSF-TOHTOF-SDDTOTSE|106|4|6|0210|43200.333|01506172e3f5',
+  '-TOTSO-HTDHT-OFOHT-R-ME|108|5|6|1011|40121133.|3050607291a3d5e6f7',
+  '-WLSSS-SSTDSD-THFGLSSE|105/6/13/113|3|6|2100|420320320|253456658697a8d8e7f8',
+  '-SDHSO-SFOSSDD-OSWLTTSE|106|3|3|0210|431111.02|54638190d1e2f1',
+  '-RDD-SOSWLH-OTTSFDE|104|4|4|1000|432131312|12213260708190a2d0e1f2',
+  '-SSSTSF-WLSTHFS-RDFFSE|106/7/15/98|3|2|2110|3202030|05163758677583d2e4',
+  '-HWLDS-HTHTWLS-SHTGLDOE|106|4|5|0200|432130220|115263a5e4',
+  '-HTWLT-RDSTO-FSDSOSFE|106|4|6|1110|43.112233|2352647593d4e6',
+  '-STSDS-GLWLSO-FSWLFDSE|107|3|5|2201|3.003.3|06142251608193d5e6f7',
+  '-SHSHT-HOOR-GLHDHTE|105|4|1|0010|3..1322|13213052617080d0f0',
+  '-OSFTS-FDOOR-OFSSOODE|105/6/14/113|4|3|1100|43202.322|0123526072a4d5e4',
+  '-GLDF-THOOT-THFDGL-ME|107|5|6|2201|420..22.1|12233455637192a1d2e0f2',
+  '-DSSSD-DFOFDS-FOSSHFSE|105|3|2|0010|2.3.1|52647596a8d6e4',
+  '-DTSGLS-WLHSHWL-DFSDFFSE|107|3|5|1100|410111111|3351607082d1e0f1',
+  '-HDWL-FOWLDS-FOHOFFE|106|4|6|2010|3233031|708092a1d3e1f3',
+  '-TWLDT-TFSHHT-TRRE|107/6/13/98|3|0|0100|300.002|02637183d1e0f1',
+  '-SSSHFT-OFRHS-OHDDHFFE|107|4|1|1211|210.0|01135261d0f0',
+  '-SDOWL-OFDDOF-SOOFOFOE|106|4|3|2000|43.30312.|0214253354728391a2d3',
+  '-DDWLO-SSWLFOD-WLSWLFOE|107|3|5|0110|4...1302.|315365768597d8e6f8',
+  '-DSOFS-TORF-OTTOOTFE|108|4|2|1201|4330..10.|123150628190a1d0e0',
+  '-TWLHD-RGLD-THHTFWLE|106/6/13/114|4|5|2011|431..3130|02346586a5d6',
+  '-OTSD-HTHTD-HTHTDO-ME|108|5|6|0210|41113.13.|001022637482f1',
+  '-SSOSO-SDTDTT-DDTOSDHE|107|3|0|1001|4.1311.00|06387896d5f3',
+  '-TDSGL-WLGLFST-ODTHGLSE|108|3|1|2111|430211002|0314557482d0e1f0',
+  '-SHWLHT-DGLHFSO-DOGLOSDE|108|4|3|0200|311.00.|001234566495d6e4',
+  '-OSFOS-DRTO-RFTOTE|107/6/13/98|3|4|1010|3012.32|0516657482a4d2f0',
+  '-DOTDF-HODOHFS-OFGLRE|107|4|2|2100|310233.|265566788898d6',
+  '-SWLTHT-HTSHTWL-ODHTTHTE|108|4|5|0210|4322..111|03255466758493d5e6f8',
+  '-DWLGL-HWLTODS-RROE|108|3|5|1100|21020|1150617090d0e1f0',
+  '-OTRO-OTOTTDT-DTOTTOFE|107|4|0|2210|3102.00|001020306080d2e0f0',
+  '-WLDFOO-GLHDGLHT-OSHDHWLE|108/7/16/117|4|1|0001|421111230|223051637597d8e8f6',
+  '-THTDT-OFDFOT-WLFOFO-ME|109|5|6|1100|41300301.|133253617391a0d2e0f1',
+  '-OSSDT-RTOH-STOHTOSE|108|3|4|2211|40.002220|132453617385a4d6f5',
+  '-WLFSTD-GLSTFDF-TTWLHOFE|108|3|2|0001|431.01122|16355667758394a6e7f8',
+  '-SWLTTS-DDWLFOT-DTFOFOFE|109|4|5|1110|42231.1.3|1020305170a0d1',
+  '-DSTFS-OTSSTOT-DOTOTODE|110/6/14/101|3|6|2000|4.3121131|06183658687697a8d8e8f8',
+  '-TSTR-HTHTHTO-HTHTSHTE|110|4|0|0110|22003|005080d2e3f1',
+  '-HGLDD-THTHHTT-HTHTHTTE|110/6/14/101|4|1|1200|403031212|0120305263d1e3f1',
+  '-TWLTGL-FTDTFDO-WLOHSSOE|109|3|5|2010|3..2123|0514253755647583a5d7e6f8',
+  '-RSHO-FOFOOFOT-FOTGLDFE|109|4|4|0100|32.3331|051627385664d3e1f0',
+  '-OOFFSF-GLHHTHT-DHDGLHTE|110/7/15/119|4|2|1210|4.32..2.3|13243354667486d4e5f3',
+  '-HTDFH-OTOTOTO-OTFDOTO-ME|110|5|6|2011|4..21.331|021123325492d3',
+  '-THSDF-OOFHSTF-HSFOWLTE|110|3|6|0200|21312|2251607294a3d1e2f4',
+  '-TTDWLF-DTWLHOTD-TTHOTSTE|110|3|0|1011|43.2.1113|14526483a4d5e3',
+  '-OOFDH-DHOTOH-FHOTOTFE|109|4|1|2101|4.2233003|023150617090a2d4e2f4',
+  '-DDOHSO-HTDDTHT-HTHTDOHE|110/7/15/101|3|3|0210|3...321|03253758667896a5d6e5f6',
+  '-RTOF-HTHDTOD-HFDHTHTE|110|4|4|1000|2010.|1361728090a0d0e0f0',
+  '-STTODF-ODDHTHTF-FOHTFHHTE|110/7/16/101|4|2|2111|42.300130|10507180e2',
+  '-HSWLOD-TWLSHTOT-DWLHTHTE|110|3|5|0200|22203|5061a0e2f3',
+  '-DGLOF-OTDTOH-TOFOTOTE|111|4|6|1111|300.233|0032516072a0e1f2',
+  '-TGLOST-TOFFOOFT-DTHFOTOTE|111/7/16/120|4|0|2201|30..233|1564728495a6d4e2f3',
+  '-DOFHTO-THTOF-TOFHT-R-ME|111|5|6|0000|3.13132|0312233557788695a3d2e1f0'
+];
+const THEMES = [['ふたごの ばん', 'TWIN TIME'], ['のび〜る ばん', 'STREEETCH'], ['おきゃくさんの ばん', 'NEW GUEST'], ['ウラで るん', 'OFF BEAT'], ['ぐるぐる まわる', 'ROUND & ROUND'], ['ゆっくり ゆらゆら', 'EASY NOW'], ['いろいろ まぜて', 'MIX UP']];
+const FEAT = {   // what a letter looks like on the intro screen: [demo bars, icon, words]
+  T: ['T', 'twinhit', '2本の指で<br>同時タップ'], H: ['H', 'hold', 'おしたまま<br>のび〜る'], F: ['F', 'feint', ''], O: ['O', 'tap', '半拍 おくれて<br>タップ'], R: ['R', 'tempo', '3つで<br>ぐるぐる'], W: ['W L', 'pu', 'よびかけが<br>ゆっくり'], G: ['G L', 'full', 'なが〜く<br>おしたまま'], D: ['D', 'hit', '2回 つづけて<br>タップ'], M: ['M', 'mash', 'さいごは<br>5れんだ！'], S: ['S', 'hit', 'ピッタリで<br>タップ！']
+};
+const NEW_MIX = {   // stages where two known moves meet for the first time: demo, practice, song
+  11: ['ふたご → ウラ', 'T O', [['twinhit', 'ふたごの<br>すぐ あとに'], ['pu', '半拍 おくれて<br>ぷ、ぷ'], ['hit', 'ウラで<br>タップ！']]],
+  21: ['のび〜る → ふたご', 'H T', [['hold', 'のび〜るを<br>はなしたら'], ['split', 'すぐ<br>わかれる'], ['twinhit', '2本の指で<br>同時タップ']]],
+  31: ['おきゃくさん → ウラ', 'F O', [['feint', ''], ['nohand', ''], ['hit', 'つぎは ウラで<br>タップ！']]],
+  41: ['ぐるぐる つづき', 'R R', [['tempo', '3つで<br>ひとまわり'], ['tempo', 'とまらずに<br>もう1回'], ['hit', 'ずっと<br>おなじ間隔']]],
+  51: ['ゆれる テンポ', 'S S S S S S', [['tempo', 'とちゅうで<br>はやくなる'], ['pu', '「ぷ、ぷ」を<br>よくきく'], ['hit', '輪に<br>ついていく']]]
+};
+const GRAD_SONG = { 50: 1, 100: 1 };
+ROWS.forEach((row, i) => {
+  const no = i + 6, [ch, bpm, heads, th, pk, arp, riff] = row.split('|'), ri = Math.floor((no - 1) / 10), K = REGIONS[ri], [cp, gp, bp, sw] = [...pk].map(Number), grad = GRAD_SONG[no], boss = no % 10 === 0;
+  const bars = [...ch].flatMap(c => c === 'R' ? ['R', '.', '.'] : [c]), rests = bars.map((c, b) => c === '-' ? b : -1).filter(b => b > 0), v = String(bpm).split('/').map(Number);
+  const tempo = v.length < 2 ? [[0, v[0]]] : [[0, v[0]], [v[1] * 4, v[0]], [v[2] * 4, v[3]], [(v[2] + 1) * 4, v[3]], [(bars.length - 2) * 4, v[0]]];
+  // a graduation song walks once more through the chords of the five skies behind it
+  const prog = grad ? REGIONS.slice(ri - 4, ri + 1).flatMap(k => k.prog[0].concat(k.prog[0].slice(0, 1))) : K.prog[cp];
+  const song = { tempo, root: K.root, scale: K.scale, prog, rate: 1, chord: K.chord, swing: sw ? .08 : 0, groove: grad ? 'matsuri' : K.groove[gp], build: [0, 1, 1 + (no % 10 > 3 || boss ? 1 : 0), 2], bass: [grad ? 'festival' : K.bass[bp], K.bs], pad: K.pad,
+    arp: { inst: K.inst, rate: +arp[0], oct: no % 2 ? 24 : 12, pat: [...arp.slice(1)].map(c => c === '.' ? null : +c) },
+    riff: { inst: K.lead, oct: K.lead === 'musicbox' || K.lead === 'bell' ? 12 : 0, notes: riff.match(/../g).map(q => [parseInt(q[0], 16) / 2, +q[1], .45]) }, fill: grad ? 'taiko' : K.fill };
+  const has = c => bars.includes(c), lead = [['T'], ['H', 'G'], ['F'], ['O'], ['R'], ['W'], []][th], order = [...lead, 'F', 'T', 'G', 'R', 'H', 'O', 'W', 'D', 'S'].filter((c, k, l) => has(c) && l.indexOf(c) === k), feats = boss ? order.slice(0, 2).concat('M') : order.slice(0, 3), mix = NEW_MIX[no];
+  while (feats.length < 3) feats.push('S');
+  const d2 = feats.slice(0, 2).map(c => FEAT[c][0]).join(' ');
+  const S = { no, name: K.name, region: ri, n: +heads, sub: THEMES[th][0], icon: 'tap', col: K.col, song, wide: 1.2, easyBars: 4, chart: bars.join(' '), sky: K.sky, line: K.line, neon: K.neon, neb: grad ? 'festival' : K.neb, nc: K.neon[2], gen: true, grad, giant: has('M'), hint: '',
+    sec: [[1, THEMES[th][1], THEMES[th][0]]].concat(rests.map((b, k) => k === rests.length - 1 ? boss ? [b, 'GIANT!', 'がったい！ 5れんだ'] : [b, 'FINALE', 'さいごの ひとおどり'] : [b, ['KEEP GOING', 'DEEPER', 'ALMOST THERE'][k % 3], ['そのちょうし', 'もっと おくへ', 'もうすこし'][k % 3]])),
+    demo: mix ? mix[1] : boss ? feats[0] === 'S' ? 'S M' : FEAT[feats[0]][0] + ' M' : d2, prac: mix ? no === 51 ? mix[1] : mix[1] + ' ' + mix[1] : boss ? d2 + ' M' : d2 + ' ' + d2, steps: mix ? mix[2] : feats.map(c => FEAT[c].slice(1)), mix: mix && mix[0] };
+  if (no === 51) S.dt = [[0, v[0]], [8, v[0]], [16, v[3]]];   // its demo leans too
+  STAGES.push(S);
+});
+STAGES.forEach((S, i) => { S.no = i + 1; S.rev = CHART_REV[i + 1] || 1; if (S.chart.includes('M')) S.giant = true; });
+
 /* ---------- unlocks: clearing stage n opens the entry with stage: n ---------- */
 const NEB = [
   { id: 'auto', name: 'おまかせ', stage: 0 },
@@ -406,33 +611,58 @@ const NEB = [
   { id: 'aurora', name: 'オーロラ', stage: 2, nc: ['#45ffb0', '#5ff2ff'] },
   { id: 'milky', name: '金の天の川', stage: 3, nc: ['#ffc84a', '#fff0b8'] },
   { id: 'vortex', name: 'うずまき銀河', stage: 4, nc: ['#a184ff', '#ff58d8'] },
-  { id: 'festival', name: '花火', stage: 5, nc: ['#ffc84a', '#ff58d8'] }
+  { id: 'festival', name: '花火', stage: 5, nc: ['#ffc84a', '#ff58d8'] },
+  { id: 'twin', name: 'ふたご星雲', stage: 100, nc: ['#ffd76a', '#5ff2ff'] }
 ];
 
-/* ---------- save: v2 key, taking over v1's best and settings ---------- */
-const SAVE_KEY = 'slymeRhythmSave_v2', OLD_KEY = 'slymeRhythmSave_v1';
-const SAVE = { best: 0, offset: 0, sound: true, howto: false, skin: 0, neb: 0, stages: STAGES.map(() => ({ best: 0, stars: 0, rank: '', perf: 0, combo: 0 })) };
-try {
-  const read = k => JSON.parse(localStorage.getItem(k) || 'null');
-  const old = read(OLD_KEY), o = read(SAVE_KEY);
-  for (const s of [old, o]) if (s) {
-    if (Number.isFinite(s.best)) SAVE.best = Math.max(SAVE.best, Math.floor(s.best));
+/* ---------- player names for the ranking to come: three picks from word lists, so nothing has to be moderated.
+   Saved as numbers. Only ever add words at the END of a list. No screen uses this yet ---------- */
+const NAME_WORDS = [
+  ['ねむたい', 'きらきら', 'ぷるぷる', 'のんびり', 'はらぺこ', 'ごきげん', 'まんまる', 'ふわふわ', 'いそがしい', 'てれやの', 'うたう', 'はねる', 'ころがる', 'まいごの', 'ひかる', 'おおきな'],
+  ['すいせい', 'みかづき', 'オーロラ', 'ほしくず', 'わくせい', 'たいよう', 'ながれぼし', 'ブラックホール', 'ロケット', 'クレーター', 'あまのがわ', 'まんげつ', 'うちゅう', 'にじいろ', 'よぞら', 'シリウス'],
+  ['スライム', 'ゼリー', 'しずく', 'たんけんか', 'おどりこ', 'ものしり', 'かしゅ', 'せんちょう', 'はかせ', 'みならい', 'めいじん', 'おうさま', 'たびびと', 'ばんにん', 'こぞう', 'センパイ']
+];
+function validName(n) { return Array.isArray(n) && n.length === 3 && n.every((k, i) => Number.isInteger(k) && k >= 0 && k < NAME_WORDS[i].length); }
+const nameText = n => validName(n) ? n.map((k, i) => NAME_WORDS[i][k]).join('・') : '';
+const rollName = () => NAME_WORDS.map(l => Math.floor(Math.random() * l.length));
+
+/* ---------- save v3. The v2 save is only ever read, never written: v4.4 can still be opened with it.
+   From v2 come the settings (timing, sound, how-to seen, clothes) and which stages were cleared, as open: 1, so nothing you had unlocked closes.
+   Best scores, ranks and stars do NOT come over: every record starts fresh.
+   rec: stage number -> { best, stars, rank, perf, combo, rev, fails, skip, open }, only for stages that were played ---------- */
+const SAVE_KEY = 'slymeRhythmSave_v3', V2_KEY = 'slymeRhythmSave_v2', V1_KEY = 'slymeRhythmSave_v1';
+const SAVE = { v: 3, rules: RULES_VER, best: 0, offset: 0, sound: true, howto: false, skin: 0, neb: 0, last: 0, tuned: 0, name: null, rec: {} };   // tuned: 1 = the timing offset was set by itself once
+const RESCUE = 3;               // this many runs without a star open the next stage
+const newRec = no => ({ best: 0, stars: 0, rank: '', perf: 0, combo: 0, rev: CHART_REV[no] || 1, fails: 0, skip: 0, open: 0 }), BLANK = Object.freeze(newRec(0));
+(() => {
+  const read = k => { try { const o = JSON.parse(localStorage.getItem(k) || 'null'); return o && typeof o === 'object' ? o : null; } catch (e) { return null; } };
+  const int = (v, a, b) => Number.isFinite(v) ? clamp(Math.floor(v), a, b) : a;
+  const settings = s => {
     if (Number.isFinite(s.offset)) SAVE.offset = clamp(Math.round(s.offset), -250, 250);
     if (typeof s.sound === 'boolean') SAVE.sound = s.sound;
     if (s.howto === true) SAVE.howto = true;
+    if (Number.isInteger(s.skin)) SAVE.skin = s.skin;
+    if (Number.isInteger(s.neb)) SAVE.neb = s.neb;
+  };
+  const v3 = read(SAVE_KEY);
+  if (v3) {
+    settings(v3); SAVE.best = int(v3.best, 0, 1e9); SAVE.last = int(v3.last, 0, STAGES.length - 1); SAVE.tuned = v3.tuned ? 1 : 0; if (validName(v3.name)) SAVE.name = v3.name.slice(0, 3);
+    for (const k in v3.rec || {}) { const no = +k, s = v3.rec[k]; if (!Number.isInteger(no) || no < 1 || !s || typeof s !== 'object') continue;   // stages this version does not know yet are kept, not dropped
+      const d = Object.assign(newRec(no), { best: int(s.best, 0, 1e9), stars: int(s.stars, 0, 3), rank: /^[SABCD]$/.test(s.rank) ? s.rank : '', perf: int(s.perf, 0, 100), combo: int(s.combo, 0, 9999), fails: int(s.fails, 0, 99), skip: s.skip ? 1 : 0, open: s.open ? 1 : 0 });
+      const rev = CHART_REV[no] || 1; if (no <= STAGES.length && (s.rev || 1) !== rev) { d.old = { rev: s.rev || 1, best: d.best, rank: d.rank }; if (d.stars) d.open = 1; d.best = d.stars = d.perf = d.combo = 0; d.rank = ''; } else { d.rev = s.rev || 1; if (s.old) d.old = s.old; }
+      SAVE.rec[no] = d; }
+    return;
   }
-  if (o && Array.isArray(o.stages)) SAVE.stages.forEach((d, i) => { const s = o.stages[i]; if (!s) return;
-    ['best', 'perf', 'combo'].forEach(k => { if (Number.isFinite(s[k])) d[k] = Math.max(0, Math.floor(s[k])); });
-    if (Number.isFinite(s.stars)) d.stars = clamp(Math.floor(s.stars), 0, 3);
-    if (/^[SABCD]$/.test(s.rank)) d.rank = s.rank; });
-  if (o && Number.isFinite(o.skin)) SAVE.skin = o.skin;
-  if (o && Number.isFinite(o.neb)) SAVE.neb = o.neb;
-} catch (e) {}
+  const v2 = read(V2_KEY), v1 = read(V1_KEY); [v1, v2].forEach(s => { if (s) settings(s); });
+  if (v2 && Array.isArray(v2.stages)) v2.stages.slice(0, 5).forEach((s, i) => { if (s && s.stars >= 1) SAVE.rec[i + 1] = Object.assign(newRec(i + 1), { open: 1 }); });
+})();
 function writeSave() { try { localStorage.setItem(SAVE_KEY, JSON.stringify(SAVE)); } catch (e) {} }
-const cleared = i => i < 0 || SAVE.stages[i].stars >= 1;      // stage i (0-based) is cleared
+writeSave();
+const recOf = i => SAVE.rec[i + 1] || BLANK, recFor = i => SAVE.rec[i + 1] || (SAVE.rec[i + 1] = newRec(i + 1));   // look / look and keep
+const cleared = i => i < 0 || recOf(i).stars >= 1 || recOf(i).open === 1;      // stage i (0-based) is cleared
 const unlocked = item => cleared(item.stage - 1);
-const stageOpen = i => cleared(i - 1);
-
+const stageOpen = i => cleared(i - 1) || recOf(i - 1).skip === 1;
+const frontier = () => { let i = 0; while (i + 1 < STAGES.length && stageOpen(i + 1)) i++; return i; };   // the furthest open stage
 /* =====================================================================
    CHART BUILDERS. Beats count from the start; makeTime() turns beats into
    seconds, so a tempo that moves (stage 5) still has one exact answer.
@@ -491,7 +721,7 @@ function layBar(S, B0, lvl, free, o) {
   const step = (pat, fn) => { for (let i = 0; i < 16; i++) { const c = pat[i]; if (c !== '.' && c) fn(i / 4, c === 'X' ? 1 : c === 'x' ? .7 : .38); } };
   if (M.pad[1]) step(M.pad[1], (b, v) => put(b, 'stab', { m: tones, dur: .22, snd: M.pad[0], v }));
   if (bar % M.rate === 0) out.push({ b: B0, k: 'pad', m: tones, dur: 4 * M.rate, snd: M.pad[0], v: M.pad[1] ? .45 : 1 });
-  GROOVES[M.groove].forEach(([from, inst, pat]) => { if (lvl >= from) step(pat, (b, v) => put(b, 'dr', { inst, v })); });
+  GROOVES[M.groove].forEach(([from, inst, pat]) => { if (lvl >= from) step(pat, (b, v) => put(b, 'dr', { inst, v: v * drumLevel(S) })); });
   BASSLINES[M.bass[0]].forEach(([b, up, dur]) => put(b, 'bass', { m: base + degMidi(S, d + up) - degMidi(S, d), dur, snd: M.bass[1] }));
   if (!o || !o.thin) { const A = M.arp, n = 4 * A.rate; for (let i = 0; i < n; i++) { const p = A.pat[(i + bar * n) % A.pat.length]; if (p !== null) put(i / A.rate, 'arp', { m: tones[p % tones.length] + 12 + A.oct, snd: A.inst }); } }
   const R = M.riff; R.notes.forEach(([b, up, dur], i) => { const q = b - (bar % 2) * 4; if (q >= 0 && q < 4 && (free || q > 2.3)) put(q, 'riff', { m: degMidi(S, (R.key ? 0 : low(d)) + up) - 12 + R.oct, dur, snd: R.inst, v: free ? 1 : .7, pan: R.twin ? (i % 2 ? .5 : -.5) : .15 }); });
@@ -530,7 +760,7 @@ function buildSong(si, recipe) {
   return finish(ev.concat(settleBacking(back, targets, calls, M, (END - 1) * 4)), targets, END * 4, time);
 }
 function fillBar(S, B0, d) {   // the bar that leads into a new section
-  const M = S.song, dr = (b, inst, v) => ({ b: B0 + b, k: 'dr', inst, v }), T = tonesOf(S, d);
+  const M = S.song, dr = (b, inst, v) => ({ b: B0 + b, k: 'dr', inst, v: v * drumLevel(S) }), T = tonesOf(S, d);
   switch (M.fill) {
     case 'taiko': return [[0, 1], [.75, .7], [1.5, .8], [2, .55], [2.25, .55], [2.5, .65], [2.75, .7], [3, .8], [3.25, .85], [3.5, .95], [3.75, 1]].map(([b, v], i) => dr(b, i % 3 ? 'taikoH' : 'taiko', v)).concat([0, 1, 2, 3].map(b => dr(b, 'kane', .7)));
     case 'sparkle': return Array.from({ length: 12 }, (_, i) => ({ b: B0 + 1 + i / 4, k: 'riff', m: T[i % 4] + 12 * (1 + Math.floor(i / 4)), dur: .5, snd: M.arp.inst, v: .5 + i * .04, pan: (i % 2 ? .4 : -.4) })).concat([dr(0, 'kickS', 1), dr(2, 'shaker', .6), dr(3, 'shaker', .8)]);
@@ -539,14 +769,14 @@ function fillBar(S, B0, d) {   // the bar that leads into a new section
   }
 }
 function buildPractice(si, list, tail) {   // demo and practice: calls, answers and a soft backing. The backing runs `tail` beats past the end, so the next run can join without a gap.
-  const S = STAGES[si], ev = [], targets = [], slow = Math.min(112, S.song.tempo[0][1]);
-  let B = 0; list.forEach(tk => { token(S, tk, B, ev, targets, 1.25); B += tk === 'M' ? 8 : 4; });
+  const S = STAGES[si], ev = [], targets = [], slow = Math.min(112, S.song.tempo[0][1]), LEN = { M: 8, R: 12 };
+  let B = 0; list.forEach(tk => { token(S, tk, B, ev, targets, 1.25); B += LEN[tk] || 4; });
   if (list.includes('M')) ev.push({ b: B - 3, k: 'all' });
   const calls = ev.filter(e => e.k === 'pu'), end = B + tail, back = [];
   for (let b = 0; b < end; b += 4) back.push(...layBar(S, b, 0, b >= B, { thin: true }).filter(e => e.b < end));
   back.forEach(e => { if (e.k === 'pad') e.dur = Math.min(e.dur, end - e.b); });
   ev.push(...settleBacking(back, targets, calls, S.song, end));
-  const ch = finish(ev, targets, B, makeTime([[0, slow]])); ch.tail = tail; return ch;
+  const ch = finish(ev, targets, B, makeTime(S.dt || [[0, slow]])); ch.tail = tail; return ch;
 }
 function finish(events, targets, endBeat, time) {
   events.sort((x, y) => x.b - y.b); targets.sort((x, y) => x.b - y.b);
@@ -557,7 +787,33 @@ function finish(events, targets, endBeat, time) {
 /* the best score a stage can give (stars are measured against it) */
 const comboMul = c => 1 + Math.min(c, 30) * 0.02;         // up to +60%
 const PERF_BONUS = 3000, NOMISS_BONUS = 2000;
-const maxScore = STAGES.map((S, i) => { let s = PERF_BONUS + NOMISS_BONUS; buildSong(i).targets.forEach((t, k) => { s += Math.round(300 * comboMul(k + 1)); }); return s; });
+const maxMemo = [], maxOf = i => { if (maxMemo[i]) return maxMemo[i]; let s = PERF_BONUS + NOMISS_BONUS; buildSong(i).targets.forEach((t, k) => { s += Math.round(300 * comboMul(k + 1)); }); return maxMemo[i] = s; };   // worked out when a stage is first needed
+/* ---------- play record: the common form for ranking checks, ghosts and matches later. One entry per target:
+   [touch in ms from the target, second touch (twin) or release from the end (hold)]; null = none. Written in 1/20 ms steps, away from zero, so a value never slips into a better window.
+   order: the targets in the order their verdicts fell; believed only while it fits the touch times.
+   scoreOfRecord() reaches the same score from the record alone ---------- */
+const ms20 = s => s === undefined || s === null ? null : Math.sign(s) * Math.ceil(Math.abs(s) * 20000 - 1e-6) / 20;
+const makeRecord = (si, targets) => ({ stage: si + 1, rev: STAGES[si].rev, rules: RULES_VER, hits: targets.map(t => [ms20(t.d), ms20(t.d2)]), order: targets.map((t, i) => [t.o || 0, i]).sort((a, b) => a[0] - b[0]).map(x => x[1]) });
+function scoreOfRecord(rec) {
+  const T = buildSong(rec.stage - 1).targets, cnt = { great: 0, good: 0, bad: 0, miss: 0 }, T0 = buildSong(rec.stage - 1).time; let combo = 0, score = 0;
+  const done = T.map((t, i) => {
+    const [d, e] = rec.hits[i] || [null, null], cls = v => { const a = Math.abs(v) / 1000 - 1e-9; return a <= W_GREAT * t.w ? 'great' : a <= W_GOOD * t.w ? 'good' : a <= W_BAD * t.w ? 'bad' : 'miss'; };
+    let q = d === null ? 'miss' : cls(d);
+    if (t.type === 'feint') q = d === null ? 'great' : 'miss';
+    else if (t.type === 'twin' && d !== null) { const p = e === null ? null : cls(e), bads = (q === 'bad') + (p === 'bad'); q = p === null ? q === 'bad' ? 'bad' : 'good' : bads === 2 ? 'bad' : bads || q === 'good' || p === 'good' ? 'good' : 'great'; }
+    else if (t.type === 'hold' && (q === 'great' || q === 'good') && e !== null && e < -HOLD_SLACK * 1000 - 1e-6) q = 'miss';
+    // the combo runs in the order the verdicts fall: a missed target is only given up when its window has closed, after the next quick tap may already have counted
+    const at = T0(t.b), x = d / 1000, end = d === null ? t.type === 'feint' ? W_GOOD : W_BAD * t.w : t.type === 'twin' ? e === null ? Math.max(x + TWIN_WAIT, 0.1) : Math.max(x, e / 1000) : t.type === 'hold' && cls(d) !== 'bad' ? t.len + (q === 'miss' ? e / 1000 : 0) : x;
+    return [at + end, i, q];
+  });
+  const told = Array.isArray(rec.order) && rec.order.length === T.length && new Set(rec.order).size === T.length ? rec.order.map(i => done[i]) : null;
+  let seq = told; if (told) { let hi = -1; for (const x of told) { if (!x || x[0] < hi - 0.08) { seq = null; break; } hi = Math.max(hi, x[0]); } }
+  if (!seq) seq = done.slice().sort((a, b) => a[0] - b[0] || a[1] - b[1]);
+  seq.forEach(([, , q]) => {
+    cnt[q]++; if (q === 'great' || q === 'good') { combo++; score += Math.round((q === 'great' ? 300 : 120) * comboMul(combo)); } else combo = 0;
+  });
+  return { score: score + Math.round(PERF_BONUS * cnt.great / T.length / 10) * 10 + (cnt.bad + cnt.miss === 0 ? NOMISS_BONUS : 0), cnt };
+}
 
 /* =====================================================================
    AUDIO GRAPH + SYNTHS (all synthesized, no files)
@@ -651,9 +907,10 @@ function sPerc(G, t, inst, v) {
   if (P[0]) { const o = osc(G, P[0], P[1], t, t + P[3] + .05); o.frequency.exponentialRampToValueAtTime(P[2], t + P[3] * .5); o.connect(env(G, t, .002, P[4] * v, P[3], G.drum)); if (inst === 'kane') osc(G, 'square', P[1] * 1.51, t, t + .12).connect(env(G, t, .001, P[4] * v * .7, .08, G.drum)); }
   if (P[5]) noiseSrc(G, t, P[7] + .05).connect(filt(G, P[5], P[6], 1, env(G, t, .001, P[8] * v, P[7], G.drum)));
 }
-function sDuck(G, t) {   // the pad steps aside where the answer belongs
+const DUCK = 0.6;   // about -4.4 dB
+function sDuck(G, t) {   // the pad steps aside, a little, where the answer belongs
   const p = G.padDuck.gain;
-  p.setValueAtTime(1, Math.max(0, t - 0.12)); p.linearRampToValueAtTime(0.2, t - 0.02); p.setValueAtTime(0.2, t + 0.2); p.linearRampToValueAtTime(1, t + 0.4);
+  p.setValueAtTime(1, Math.max(0, t - 0.12)); p.linearRampToValueAtTime(DUCK, t - 0.02); p.setValueAtTime(DUCK, t + 0.1); p.linearRampToValueAtTime(1, t + 0.3);
 }
 function sArp(G, t, m, v) { const g = env(G, t, 0.003, v, 0.13, panTo(G, -0.3, G.music)); osc(G, 'triangle', mtof(m), t, t + 0.2).connect(g); }
 
@@ -765,14 +1022,23 @@ const audioOK = () => !!(A && A.ctx.state === 'running');
 ['pointerdown', 'touchend', 'keydown', 'click'].forEach(ev => document.addEventListener(ev, ensureAudio, { capture: true, passive: true }));
 
 /* audio clock <-> performance clock. outNow() = the audio time you are hearing right now. */
-let audioOff = 0, audioOffInit = false;
+let audioOff = 0, audioOffInit = false, syncAt = 0, driftAt = 0, driftDir = 0, settleTill = 0;
+const SYNC_STEP = 0.005;        // s: the most the clock may move in one update
+const SYNC_NOISE = 0.02;        // s: a difference larger than this must last before it is believed
+const SYNC_LAST = 0.3;          // s: this long, always in the same direction
+function latencyNow(ctx) { return ctx.outputLatency > 0 ? ctx.outputLatency : ctx.baseLatency || 0; }   // only what the device reports, nothing added on a guess
 function syncClock() {
-  if (!audioOK()) return;
+  if (!audioOK()) { audioOffInit = false; return; }   // asleep: the audio time stood still, so measure afresh on waking
+  const w = perf(); if (audioOffInit && w - syncAt < 0.012) return; syncAt = w;
   let off;
   try { const ts = A.ctx.getOutputTimestamp && A.ctx.getOutputTimestamp();
     if (ts && ts.performanceTime > 0 && ts.contextTime > 0) off = ts.contextTime - ts.performanceTime / 1000; } catch (e) {}
-  if (off === undefined) off = A.ctx.currentTime - perf() - (A.ctx.outputLatency > 0 ? A.ctx.outputLatency : (A.ctx.baseLatency || 0) + 0.03);
-  if (!audioOffInit || Math.abs(off - audioOff) > 0.05) { audioOff = off; audioOffInit = true; } else audioOff += (off - audioOff) * 0.05;
+  if (off === undefined) off = A.ctx.currentTime - perf() - latencyNow(A.ctx);
+  if (!audioOffInit) { audioOff = off; audioOffInit = true; driftDir = 0; settleTill = w + 0.5; return; }
+  const d = off - audioOff, dir = Math.sign(d);
+  if (Math.abs(d) <= SYNC_NOISE) driftDir = 0;
+  else { if (dir !== driftDir) { driftDir = dir; driftAt = w; } if (w - driftAt < SYNC_LAST && w > settleTill) return; }   // a single wild reading is ignored; only a lasting one is followed
+  audioOff += clamp(d * 0.08, -SYNC_STEP, SYNC_STEP);
 }
 const outNow = () => perf() + audioOff;
 const heardNow = () => outNow() - SAVE.offset / 1000;   // ring, hops, judging all use this
@@ -969,7 +1235,7 @@ function startRun(kind, at) {   // at: audio time to join on (the previous run's
   G.ei = 0; G.vis = []; G.hold = null; G.resultShown = false; G.banner = null;
   G.giant = G.targets.filter(t => t.type === 'mash');
   $('hud').classList.toggle('hide', kind === 'demo'); $('score').style.visibility = $('gauge').style.visibility = kind === 'song' ? '' : 'hidden';
-  if (kind === 'song') { G.score = 0; G.combo = 0; G.maxCombo = 0; G.nori = 50; G.cnt = newCnt(); G.diffs = []; }
+  if (kind === 'song') { G.seq = 0; G.score = 0; G.combo = 0; G.maxCombo = 0; G.nori = 50; G.cnt = newCnt(); G.diffs = []; }
   else if (kind === 'practice') { G.practiceHits = 0; G.practiceTotal = G.targets.length; G.banner = { en: 'PRACTICE', jp: 'れんしゅう', t0: heardNow(), dur: 2.4 }; }
   else {   // the demo plays itself, with sound, for as long as it is on screen
     G.targets.forEach(t => { if (t.type !== 'feint') G.events.push({ t: t.t, b: t.b, k: 'demoRun', tg: t }); }); G.events.sort((a, b) => a.t - b.t);
@@ -1026,9 +1292,9 @@ function onTap(tsMs, side, pid) {
   const now = A.ctx.currentTime, st = now + 0.002;   // the answer sounds the instant you touch
   if (best && Math.abs(bd) <= W_BAD * best.w) {
     const k = best.w, ad = Math.abs(bd), q = ad <= W_GREAT * k ? 'great' : ad <= W_GOOD * k ? 'good' : 'bad';
-    if (best.type === 'feint') { best.state = 4; best.hitAt = j; sRun(A, st, best.m, 'bad'); onMiss(best); return; }
-    if (best.state === 6) { sRun(A, st, best.m + 4, q); settleTwin(best, q, bd); return; }
-    best.hitAt = j; G.diffs.push(bd); sRun(A, st, best.m, q);
+    if (best.type === 'feint') { best.d = bd; best.state = 4; best.hitAt = j; sRun(A, st, best.m, 'bad'); onMiss(best); return; }
+    if (best.state === 6) { best.d2 = bd; sRun(A, st, best.m + 4, q); settleTwin(best, q, bd); return; }
+    best.d = bd; best.hitAt = j; G.diffs.push(bd); sRun(A, st, best.m, q);
     if (best.type === 'twin') { best.state = 6; best.q = q; best.bd = bd; best.side = side; G.vis.push({ t: -1, i: side ? ME : 0, kind: 'poke' }); return; }
     if (best.type === 'hold' && q !== 'bad') {
       best.state = 5; best.q = q; best.bd = bd; const len = best.t + best.len - j;
@@ -1041,7 +1307,7 @@ function onTap(tsMs, side, pid) {
 function onRelease(tsMs, pid) {
   const h = G.hold; if (!h || h.pid !== pid || G.paused) return;
   const j = tsMs / 1000 + audioOff - SAVE.offset / 1000;
-  endHold(h.tg, j >= h.tg.t + h.tg.len - HOLD_SLACK);
+  h.tg.d2 = Math.min(0, j - h.tg.t - h.tg.len); endHold(h.tg, j >= h.tg.t + h.tg.len - HOLD_SLACK);
 }
 function endHold(tg, full) {
   if (tg.state !== 5) return;
@@ -1066,6 +1332,7 @@ function judge(q, bd, tg, kept) {
   const ok = q === 'great' || q === 'good';
   if (G.mode === 'practice' && ok) G.practiceHits++;
   if (G.mode !== 'song') return;
+  if (tg) tg.o = ++G.seq;
   if (ok) {
     G.combo++; G.maxCombo = Math.max(G.maxCombo, G.combo);
     G.score += Math.round((q === 'great' ? 300 : 120) * comboMul(G.combo));
@@ -1080,7 +1347,7 @@ function onMiss(tg, early) {
   G.vis.push({ t: -1, i: ME, kind: tg.type === 'feint' ? 'trap' : 'miss', tg, early });
   if (tg.type === 'feint') G.vis.push({ t: -1, shockOthers: true });
   if (G.mode !== 'song') return;
-  G.combo = 0; G.nori = clamp(G.nori - (tg.type === 'feint' ? 8 : 4), 0, 100); G.cnt.miss++; updateHud();
+  tg.o = ++G.seq; G.combo = 0; G.nori = clamp(G.nori - (tg.type === 'feint' ? 8 : 4), 0, 100); G.cnt.miss++; updateHud();
 }
 function updateHud() {
   $('scoreV').textContent = num(G.score);
@@ -1098,6 +1365,7 @@ function endPractice() {
 
 /* ---------- result: rank from accuracy (v2's rule), stars from PERFECT rate + score ---------- */
 const RANKS = [[90, 'S', 'COSMIC GROOVE', '銀河までノリノリ'], [75, 'A', 'IN THE POCKET', 'しっかり はまった'], [55, 'B', 'NICE WOBBLE', 'いいかんじに ぷるぷる'], [35, 'C', 'WOBBLY', 'ちょっと ぐらぐら'], [-1, 'D', 'LOST IN ORBIT', 'ノリが まいご']];
+const NUDGE = 15;               // ms: from this median on, a correction is offered
 const STAR3 = { perf: 70, score: 0.65 }, STAR2 = { perf: 40, score: 0.35 };
 function grade(cnt, score, total, mx) {
   const acc = (cnt.great + 0.75 * cnt.good) / total * 100, perf = Math.round(cnt.great / total * 100);
@@ -1107,10 +1375,11 @@ function grade(cnt, score, total, mx) {
 const starHtml = n => [0, 1, 2].map(i => i < n ? `<span style="animation-delay:${0.15 + i * 0.18}s">★</span>` : '<s>★</s>').join('');
 function showResult() {
   G.resultShown = true; G.mode = 'result'; G.run++; $('hud').classList.add('hide');
-  const si = G.stage, total = G.targets.length, c = G.cnt, mx = maxScore[si], S = SAVE.stages[si];
+  const si = G.stage, total = G.targets.length, c = G.cnt, mx = maxOf(si), S = recFor(si), had = stageOpen(si + 1);
   const perfB = Math.round(PERF_BONUS * c.great / total / 10) * 10, noMiss = c.bad + c.miss === 0 ? NOMISS_BONUS : 0;
   G.score += perfB + noMiss;
-  const r = grade(c, G.score, total, mx), was = S.stars >= 1;
+  const r = grade(c, G.score, total, mx), was = cleared(si);
+  G.record = makeRecord(si, G.targets);
   $('rStage').textContent = 'ステージ' + (si + 1) + '　' + STAGES[si].name;
   $('rStars').innerHTML = starHtml(r.stars); $('rStars').setAttribute('aria-label', '星' + r.stars + 'つ');
   $('rank').textContent = r.rank[1];
@@ -1120,7 +1389,12 @@ function showResult() {
   const nb = G.score > S.best && G.score > 0;
   if (nb) { S.best = G.score; S.rank = r.rank[1]; }
   S.stars = Math.max(S.stars, r.stars); S.perf = Math.max(S.perf, r.perf); S.combo = Math.max(S.combo, G.maxCombo); SAVE.best = Math.max(SAVE.best, G.score);
-  writeSave();
+  const last = si === STAGES.length - 1; let help = '';                                                    // the helping hand: three starless runs and the way on opens anyway
+  if (r.stars >= 1) { S.fails = 0; S.skip = 0; }
+  else if (!cleared(si) && !last) { S.fails = Math.min(99, S.fails + 1); if (S.fails >= RESCUE) S.skip = 1; help = S.skip ? had ? 'つぎのステージは もう ひらいています。' : 'つぎのステージが ひらいたよ！ ここには いつでも もどれます。' : 'あと' + (RESCUE - S.fails) + '回 あそぶと、★がなくても つぎが ひらきます。'; }
+  SAVE.last = si; writeSave();
+  $('rescue').textContent = help;
+  $('gradu').textContent = STAGES[si].grad && r.stars >= 1 ? GALAXIES[Math.floor(si / GAL)] + ' そつぎょう！\n' + (last ? 'つづきの銀河は じゅんび中' : 'つぎは ' + GALAXIES[Math.floor(si / GAL) + 1]) : '';
   $('newBest').textContent = nb ? 'NEW BEST! ベスト更新' : '';
   const fresh = !was && r.stars >= 1 ? [...SKINS.filter(x => x.stage === si + 1).map(x => x.name + 'のスライム'), ...NEB.filter(x => x.stage === si + 1).map(x => '背景「' + x.name + '」')] : [];
   $('unlock').textContent = fresh.length ? 'きせかえ ゲット！ ' + fresh.join('・') : '';
@@ -1128,15 +1402,20 @@ function showResult() {
   $('cPerf').textContent = r.perf + '%'; $('cCombo').textContent = G.maxCombo;
   const g = r.stars === 0 ? null : r.stars === 1 ? STAR2 : r.stars === 2 ? STAR3 : null;
   $('rGoal').textContent = r.stars === 0 ? '★1つ（クリア）まで: ぴったり度35%' : g ? '★' + (r.stars + 1) + 'つまで: PERFECT率' + g.perf + '%と ' + num(Math.ceil(mx * g.score / 10) * 10) + '点' : c.stray ? 'からぶり ' + c.stray + '回' : '★3つ達成！';
-  $('btnNext').style.display = si < 4 && stageOpen(si + 1) ? '' : 'none';
-  $('btnAgain').classList.toggle('main', !(si < 4 && stageOpen(si + 1)));
+  $('btnNext').style.display = !last && stageOpen(si + 1) ? '' : 'none';
+  $('btnAgain').classList.toggle('main', !(!last && stageOpen(si + 1)));
   // how far off were you on average? offer to fix it in one tap
   const d = G.diffs.slice().sort((a, b) => a - b), ap = $('btnApply');
   ap.style.display = 'none'; G.suggest = 0;
   if (d.length >= 5) {
     const med = Math.round(d[Math.floor(d.length / 2)] * 1000);
-    $('timing').textContent = 'タップのずれ（まんなか）: ' + fmtOff(med) + (Math.abs(med) < 25 ? '　ぴったり' : med > 0 ? '　おそめ' : '　はやめ');
-    if (Math.abs(med) >= 25) { G.suggest = clamp(Math.round((SAVE.offset + med) / 5) * 5, -250, 250); $('applyEn').textContent = 'OFFSET → ' + fmtOff(G.suggest); ap.style.display = ''; }
+    const next = clamp(Math.round((SAVE.offset + med) / 5) * 5, -250, 250), big = Math.abs(med) >= NUDGE && next !== SAVE.offset;
+    $('timing').textContent = 'タップのずれ（まんなか）: ' + fmtOff(med) + (Math.abs(med) < NUDGE ? '　ぴったり' : med > 0 ? '　おそめ' : '　はやめ');
+    if (big && !SAVE.tuned) {   // the first song that can be measured: set it right away, and leave a way back
+      const was = SAVE.offset; SAVE.offset = next; showOffset(); G.suggest = was;
+      $('timing').textContent += '\n→ ずれ補正を ' + fmtOff(next) + ' に じどうで あわせました'; $('applyEn').textContent = 'OFFSET → ' + fmtOff(was); $('applyJp').textContent = 'もとに もどす'; ap.style.display = '';
+    } else if (big) { G.suggest = next; $('applyEn').textContent = 'OFFSET → ' + fmtOff(next); $('applyJp').textContent = 'このずれ補正をつかう'; ap.style.display = ''; }
+    if (!SAVE.tuned) { SAVE.tuned = 1; writeSave(); }
   } else $('timing').textContent = '';
   show('result'); $('result').scrollTop = 0;
 }
@@ -1238,7 +1517,8 @@ const rgba = (h, a) => `rgba(${rgb(h).join(',')},${a})`;
 /* dithered nebulae: each pattern returns [strength 0..1, colour mix 0..1] */
 const vh = (x, y) => (Math.imul(hash(x, y), 2654435761) >>> 0) / 4294967296;
 function vnoise(x, y) { const xi = Math.floor(x), yi = Math.floor(y), u = ease(x - xi), v = ease(y - yi); return lerp(lerp(vh(xi, yi), vh(xi + 1, yi), u), lerp(vh(xi, yi + 1), vh(xi + 1, yi + 1), u), v); }
-const fbm = (x, y) => vnoise(x, y) * 0.55 + vnoise(x * 2.1 + 9, y * 2.1) * 0.28 + vnoise(x * 4.3, y * 4.3 + 5) * 0.17;
+let NSH = 0;   // moves the clouds along, so stages under the same sky do not share one picture. Stages 1-5: 0
+const fbm = (x, y) => (x += NSH, vnoise(x, y) * 0.55 + vnoise(x * 2.1 + 9, y * 2.1) * 0.28 + vnoise(x * 4.3, y * 4.3 + 5) * 0.17);
 const blob = (x, y, cx, cy, r) => Math.exp(-((x - cx) ** 2 + (y - cy) ** 2) / (r * r));
 const NEBF = {   // x: 0..asp, y: 0..1
   cloud: (x, y, a) => { const n = fbm(x * 4 + 3, y * 4); return [Math.max(0, n - 0.42) * 2.1 * (1.1 - y * 0.5), vnoise(x * 3, y * 3 + 7)]; },
@@ -1270,19 +1550,20 @@ const NEON = [
 // the sky, nebula and neon stage only change on resize or with the stage, so they are painted once
 function paintBg(L) {
   const S = STAGES[onStage() ? G.stage : 0], pick = NEB[SAVE.neb], neb = pick.nc ? pick.id : S.neb, nc = pick.nc || S.nc;
-  const key = W + 'x' + H + '@' + DPR + ':' + L.gy + ':' + L.S.toFixed(3) + S.name + neb + (G.mode === 'title');
+  const key = W + 'x' + H + '@' + DPR + ':' + L.gy + ':' + L.S.toFixed(3) + S.no + neb + (G.mode === 'title');
   if (bg && bgKey === key) return bg;
   bgKey = key; bg = backs.get(key); if (bg) { backs.delete(key); backs.set(key, bg); return bg; }   // the last few places are kept, so going back and forth costs nothing
   if (backs.size >= 3) backs.delete(backs.keys().next().value);
+  NSH = S.gen ? S.no * 0.731 : 0;
   bg = document.createElement('canvas'); backs.set(key, bg); bg.width = cv.width; bg.height = cv.height;
   const c = bg.getContext('2d'); c.setTransform(DPR, 0, 0, DPR, 0, 0);
   // sky and ground are painted in coarse dots with an ordered dither: a little more pixel grain, still painted only once
   const px = Math.max(4, Math.round(H / 158)), gw = Math.ceil(W / px), gh = Math.ceil(H / px); c.imageSmoothingEnabled = false;
   const dots = (fn) => { const o = document.createElement('canvas'); o.width = gw; o.height = gh; const q = o.getContext('2d'), im = q.createImageData(gw, gh); for (let y = 0; y < gh; y++) for (let x = 0; x < gw; x++) { const v = fn(x, y); if (!v) continue; const k = (y * gw + x) * 4; im.data[k] = v[0]; im.data[k + 1] = v[1]; im.data[k + 2] = v[2]; im.data[k + 3] = v[3] === undefined ? 255 : v[3]; } q.putImageData(im, 0, 0); c.drawImage(o, 0, 0, gw * px, gh * px); };
   const ramp = (cols, N) => { const q = cols.map(rgb), T = []; for (let i = 0; i <= N; i++) { const t = i / N * (q.length - 1), a = Math.min(q.length - 2, Math.floor(t)); T.push([0, 1, 2].map(k => lerp(q[a][k], q[a + 1][k], t - a))); } return (t, by) => T[clamp(Math.floor(t * N + by + 0.5), 0, N)]; };
-  const hz = L.gy / px, si = STAGES.indexOf(S), neon = NEON[si], sky = ramp(neon[0], 11), gasA = rgb(neon[1][0]), gasB = rgb(neon[1][1]), front = G.mode === 'title';
+  const hz = L.gy / px, si = S.no - 1, neon = S.neon || NEON[si], sky = ramp(neon[0], 11), gasA = rgb(neon[1][0]), gasB = rgb(neon[1][1]), front = G.mode === 'title';
   dots((x, y) => {   // space goes on below the stage; two neon gases drift through all of it
-    const by = bay(x, y), c0 = sky(y < hz ? (y / hz) ** 1.15 : Math.max(0, 0.72 - (y - hz) / (gh - hz) * 0.8), by), sx = x / gh, sy = y / gh, u = sx * 0.8 + sy * 0.6, v = sy * 0.8 - sx * 0.6 + 3;
+    const by = bay(x, y), c0 = sky(y < hz ? (y / hz) ** 1.15 : Math.max(0, 0.72 - (y - hz) / (gh - hz) * 0.8), by), sx = x / gh, sy = y / gh, u = sx * 0.8 + sy * 0.6, v = sy * 0.8 - sx * 0.6 + 3 + NSH;
     const n = vnoise(u * 5 + 2, v * 5) * 0.65 + vnoise(u * 13, v * 13 + 4) * 0.35, m = vnoise(u * 4 + 20, v * 4 + 9) * 0.65 + vnoise(u * 11 + 7, v * 11) * 0.35;
     const a = clamp(Math.floor((n - 0.5) * 17 + by + 0.5), 0, 6) * 0.1, b = clamp(Math.floor((m - 0.52) * 17 + by + 0.5), 0, 6) * 0.095, dim = y < hz ? 1 : front ? 0.6 : 0.85;
     // two rivers of neon light winding through the space: a soft glow with a bright thread in the middle
@@ -1497,7 +1778,8 @@ function processVis(now, L) {
     const v = G.vis[k]; if (v.t > now && v.t !== -1) continue; G.vis.splice(k, 1); if (v.t === -1) v.t = now;
     if (v.label) { G.banner = { en: v.label.en, jp: v.label.jp, t0: now, dur: 2.2 }; continue; }
     if (v.shockOthers) { [0, 1, 2, 3].forEach(i => { slimes[i].face = 'shock'; slimes[i].faceUntil = now + 0.55; }); continue; }
-    if (v.kind === 'all') { react('all'); slimes.forEach(s => { if (s.i !== ME) s.anim = { kind: 'all', t0: v.t, dir: s.i % 2 ? 1 : -1 }; }); addSpark(L.cx, L.gy - L.S * 30, 44, ['#5ff2ff', '#ff58d8', '#ffffff', '#ffe27a'], L.S * 60); addSpark(L.cx, L.gy - L.S * 20, 16, [PALS[me()].body, PALS[me()].hi], L.S * 50, 'goo'); continue; }
+    if (v.kind === 'fire') { addSpark(W * v.x, H * v.y, 22, v.c, L.S * 70); twinkle(W * v.x, H * v.y + 20, 46, 46, 8); continue; }
+    if (v.kind === 'all') { if (STAGES[G.stage].grad && G.mode === 'song') for (let q = 0; q < 7; q++) G.vis.push({ t: v.t + 0.15 + q * 0.24, kind: 'fire', x: 0.2 + 0.6 * frac(q * 0.618), y: 0.17 + 0.16 * frac(q * 0.37), c: [['#ffe27a', '#ffffff'], ['#ff58d8', '#ffc0f0'], ['#5ff2ff', '#ffffff']][q % 3] }); react('all'); slimes.forEach(s => { if (s.i !== ME) s.anim = { kind: 'all', t0: v.t, dir: s.i % 2 ? 1 : -1 }; }); addSpark(L.cx, L.gy - L.S * 30, 44, ['#5ff2ff', '#ff58d8', '#ffffff', '#ffe27a'], L.S * 60); addSpark(L.cx, L.gy - L.S * 20, 16, [PALS[me()].body, PALS[me()].hi], L.S * 50, 'goo'); continue; }
     const tg = v.tg, type = tg ? tg.type : '', sl = slimes[gi ? ME : v.i], twin = type === 'twin', x = gi || twin ? L.cx : v.i === ME ? L.me : L.xs[v.i], y = L.gy - (gi ? L.B * 66 : L.S * 40), K = PALS[me()];
     let kind = v.kind;
     if (kind === 'great' && type === 'hold') kind = 'snap'; else if (type === 'mash' && (kind === 'great' || kind === 'good')) kind = 'mash';
@@ -1653,7 +1935,7 @@ function domSizes(intro) {   // reading sizes makes the browser lay the page out
 function btnBox(L) {   // below the rings and captions; if there is no room there (phone held sideways), the lower right corner
   const intro = introUp(); if (!intro && !playing() && G.mode !== 'between') return null;
   domSizes(intro);
-  const bottom = intro ? domBottom - 14 : H - 14 - domSab, free = bottom - (L.gy + (G.stage === 4 ? L.B * 48 : L.S * (intro ? 41 : 38)));
+  const bottom = intro ? domBottom - 14 : H - 14 - domSab, free = bottom - (L.gy + (STAGES[G.stage].giant ? L.B * 48 : L.S * (intro ? 41 : 38)));
   if (intro && free < 90) return null;               // the demo screen of a small phone has no space left: there you play with the slime itself
   const side = free < 96 && !intro, h = side ? Math.min(bottom - L.gy - L.S * 10, 150) : free, k = Math.min(h / 50, W * (side ? 0.2 : 0.6) / 54, 5.2), kk = dotK(k * 0.98);   // k: css px per sprite dot, whole screen pixels so every dot is the same size
   return { k: kk, side, x: side ? W - kk * 40 - 6 : L.cx, y: bottom - kk * 1.5 };
@@ -1820,6 +2102,15 @@ document.addEventListener('keyup', e => btnRelease(e.code));
 addEventListener('blur', () => [...BTN.pids.keys(), ...TWIN.pids.keys()].forEach(btnRelease));
 
 let lastT = perf(), lastNow = 0, L0 = { S: 2 };
+/* what is drawn now is seen about one frame later. Rings (and only rings) are drawn for that moment; judging keeps using heardNow().
+   frameAt: the time requestAnimationFrame hands over; frameLen: the usual distance between two of them */
+let frameAt = 0, frameLen = 1 / 60;
+const gaps = [];
+function frameTime(ts) {
+  const t = ts / 1000, g = t - frameAt; frameAt = t;
+  if (g > 0.003 && g < 0.06) { gaps.push(g); if (gaps.length > 31) gaps.shift(); if (gaps.length > 8) frameLen = clamp(gaps.slice().sort((a, b) => a - b)[gaps.length >> 1], 1 / 240, 1 / 30); }
+}
+function ringLead() { const late = perf() - frameAt; return late >= 0 && late < 0.1 ? frameLen - late : frameLen; }   // from "now" to the next picture on the screen
 function draw() {
   frameNo++;
   const now = G.paused ? lastNow : audioOK() ? heardNow() : perf(), wall = perf(), dt = Math.min(0.05, wall - lastT); lastT = wall; lastNow = now;
@@ -1864,7 +2155,7 @@ function draw() {
   }
   drawn.forEach(fn => fn()); drawGlints(dt);
   // approach ring: shrinks onto the dotted circle exactly when the answer is due (same clock as the sound)
-  if (running() && audioOK()) drawRings(L, now);
+  if (running() && audioOK()) drawRings(L, G.paused ? now : now + ringLead());
   if (G.mode === 'demo' && audioOK()) drawHands(L, now);
   // "YOU" tag
   if (playing() || G.mode === 'between') for (const x of gk > 0 ? [L.cx] : tw >= 1 ? [xs[0], xs[last]] : [xs[last]]) putText(textStamp('YOU' + S, [['YOU', Math.max(12, S * 4.4), `700 $px ${F_EN}`, 'rgba(160,248,255,.95)', 0]]), x, L.gy + S * 11);
@@ -1911,8 +2202,8 @@ function wakeAudio() {
   const p = A.ctx.resume(); if (p && p.catch) p.catch(() => {}); if (soundOn) startSilentLoop();
 }
 setInterval(wakeAudio, 700);
-function frame() {
-  requestAnimationFrame(frame);
+function frame(ts) {
+  requestAnimationFrame(frame); frameTime(ts);
   syncClock(); tick(); calibCheck();
   if ((G.paused || G.mode === 'select' || G.mode === 'howto') && (still = !still)) return;   // behind a dark menu 30 pictures a second are enough
   const d0 = performance.now(); try { draw(); } catch (e) { console.error(e); } drawMs += (performance.now() - d0 - drawMs) * 0.05;
@@ -1944,23 +2235,47 @@ const ICON = (() => {
 function whenAudio(fn) { ensureAudio(); if (!audioOK()) { later(60, () => whenAudio(fn)); return; } fn(); }   // waits until the audio is up, or until the player moves on
 function leave() { G.run++; G.hold = null; if (G.paused) { G.paused = false; audioOffInit = false; } if (A) { A.fresh(); if (A.ctx.state !== 'running') { const p = A.ctx.resume(); if (p && p.catch) p.catch(() => {}); } } $('hud').classList.add('hide'); G.events = []; G.ei = 0; G.targets = []; G.vis = []; G.giant = []; G.banner = null; }
 function goTitle() { leave(); G.mode = 'title'; showTotals(); show('title'); }
+let mapGal = 0, mapFil = false;
 function goSelect() {
   leave(); G.mode = 'select';
-  const next = STAGES.findIndex((S, i) => stageOpen(i) && !cleared(i));
-  $('cards').innerHTML = STAGES.map((S, i) => { const s = SAVE.stages[i], open = stageOpen(i);
-    return `<button type="button" class="card${i === next ? ' next' : ''}" data-i="${i}" style="--c:${S.col}" ${open ? '' : 'disabled'}>${ICON(open ? S.icon : 'lock')}<span><strong>${i + 1}. ${S.name}</strong><span class="meta">${open ? S.n + '匹・' + S.sub + '・♪' + bpmText(S) : 'ステージ' + i + 'クリアで ひらく'}</span></span><span class="r"><span class="stars" aria-label="星${s.stars}つ">${[1, 2, 3].map(k => k <= s.stars ? '★' : '<s>★</s>').join('')}</span><br><span class="rk">${s.best ? s.rank + '　' + num(s.best) : open ? 'まだ' : ''}</span></span></button>`; }).join('');
-  show('select');
+  const at = G.seen ? G.stage : SAVE.last || frontier(), f = frontier();
+  $('selContT').textContent = 'ステージ' + (f + 1) + '　' + STAGES[f].name; $('selCont').dataset.i = f; $('selMsg').textContent = '';
+  mapGal = Math.floor(at / GAL); drawMap(); show('select');
+  const t = $('cards').querySelector('[data-i="' + at + '"]'); $('select').scrollTop = 0; if (t && at % GAL > 9) t.scrollIntoView({ block: 'center' });
 }
-$('cards').addEventListener('click', e => { const b = e.target.closest('.card'); if (b && !b.disabled) openStage(+b.dataset.i); });
+function drawMap() {   // one galaxy at a time: 50 tiles, ten to a sky
+  const a = mapGal * GAL, list = STAGES.slice(a, a + GAL), f = frontier(), sum = list.reduce((q, S) => q + recOf(S.no - 1).stars, 0);
+  $('galT').innerHTML = `<strong>${GALAXIES[mapGal]}</strong><span>${a + 1}〜${a + list.length}　<b>★ ${sum}/${list.length * 3}</b></span>`;
+  $('galP').disabled = mapGal === 0; $('galN').disabled = mapGal === GALAXIES.length - 1; $('selFil').setAttribute('aria-pressed', mapFil);
+  let h = '';
+  for (let r = 0; r < list.length; r += 10) {
+    const part = list.slice(r, r + 10), K = REGIONS[(a + r) / 10];
+    h += `<div class="reg"><b>${K.name}</b><span>${a + r + 1}〜${a + r + part.length}</span></div><div class="tiles">` + part.map(S => {
+      const i = S.no - 1, s = recOf(i), open = stageOpen(i), dim = mapFil && (s.stars === 3 || !open), boss = S.no % 10 === 0, note = !open ? ICON('lock') : S.grad ? 'そつぎょう' : S.mix ? 'NEW' : boss ? 'でかぷる' : s.skip && !s.stars ? 'あとで' : s.rank || (s.open ? 'クリア済' : 'まだ');
+      return `<button type="button" class="tile${S.grad ? ' big50' : boss ? ' big10' : ''}${i === f ? ' next' : ''}${dim ? ' dim' : ''}" data-i="${i}" style="--c:${S.col}" ${open ? '' : 'disabled'} aria-label="ステージ${S.no}${open ? ' 星' + s.stars + 'つ' : ' まだ ひらいていません'}"><span class="n">${S.no}</span><span class="stars">${[1, 2, 3].map(k => k <= s.stars ? '★' : '<s>★</s>').join('')}</span><span class="k">${s.rank && open && (S.grad || S.mix || boss) ? s.rank : note}</span></button>`; }).join('') + '</div>';
+  }
+  $('cards').innerHTML = h;
+}
+const turnMap = d => { const g = clamp(mapGal + d, 0, GALAXIES.length - 1); if (g !== mapGal) { mapGal = g; drawMap(); } };
+$('cards').addEventListener('click', e => { const b = e.target.closest('.tile'); if (b && !b.disabled) openStage(+b.dataset.i); });
+$('selCont').addEventListener('click', () => openStage(+$('selCont').dataset.i));
+$('galP').addEventListener('click', () => turnMap(-1)); $('galN').addEventListener('click', () => turnMap(1));
+$('selFil').addEventListener('click', () => { mapFil = !mapFil; drawMap(); });
+$('selGo').addEventListener('submit', e => { e.preventDefault(); const no = parseInt($('selNo').value.replace(/[０-９]/g, c => String.fromCharCode(c.charCodeAt(0) - 0xFEE0)), 10); $('selNo').blur();
+  if (!(no >= 1 && no <= STAGES.length)) { $('selMsg').textContent = '1〜' + STAGES.length + ' の番号を 入れてね'; return; }
+  mapGal = Math.floor((no - 1) / GAL); drawMap(); if (stageOpen(no - 1)) { openStage(no - 1); return; }
+  $('selMsg').textContent = 'ステージ' + no + 'は まだ ひらいていません'; $('cards').querySelector('[data-i="' + (no - 1) + '"]').scrollIntoView({ block: 'center' }); });
+{ let sx = 0, sy = 0; $('cards').addEventListener('touchstart', e => { sx = e.touches[0].clientX; sy = e.touches[0].clientY; }, { passive: true });
+  $('cards').addEventListener('touchend', e => { const q = e.changedTouches[0], dx = q.clientX - sx, dy = q.clientY - sy; if (Math.abs(dx) > 70 && Math.abs(dx) > Math.abs(dy) * 2) turnMap(dx < 0 ? 1 : -1); }, { passive: true }); }   // swipe sideways = next galaxy
 function openStage(i) {      // the demo plays on the canvas behind this screen until you choose
-  leave(); G.stage = i; G.mode = 'intro'; const S = STAGES[i], first = !SAVE.stages[i].best;
-  $('inNo').textContent = 'STAGE ' + (i + 1) + ' · BPM ' + bpmText(S, true); $('inName').textContent = S.name;
+  leave(); G.stage = i; G.mode = 'intro'; G.seen = true; const S = STAGES[i], first = !recOf(i).best && (!S.gen || !!S.mix);   // practice comes first only where something is new
+  $('inNo').textContent = 'STAGE ' + (i + 1) + ' · BPM ' + bpmText(S, true); $('inName').textContent = S.name; $('inBadge').textContent = S.mix ? 'あたらしい くみあわせ：' + S.mix : S.grad ? GALAXIES[Math.floor(i / GAL)] + ' そつぎょうの曲' : S.gen ? S.sub : 'みほん';
   $('steps').innerHTML = S.steps.map(([k, t]) => `<div${t ? '' : ' class="pic"'}>${ICON(k)}${t}</div>`).join('');
   $('inPrac').classList.toggle('main', first); $('inGo').classList.toggle('main', !first);
   show('intro'); whenAudio(() => { if (G.mode === 'intro') startRun('demo'); });
 }
 function play(kind) { whenAudio(() => { leave(); show(null); G.mode = 'between'; later(kind === 'practice' ? 450 : 250, () => startRun(kind)); }); }
-function showTotals() { $('bestV').textContent = num(SAVE.best); $('starSum').textContent = SAVE.stages.reduce((a, s) => a + s.stars, 0) + '/15'; }
+function showTotals() { $('bestV').textContent = num(SAVE.best); $('starSum').textContent = STAGES.reduce((a, S, i) => a + recOf(i).stars, 0) + '/' + STAGES.length * 3; }
 
 function openDress() {
   G.mode = 'dress'; show('dress');
@@ -1968,7 +2283,7 @@ function openDress() {
   $('skinSw').innerHTML = SKINS.map((x, i) => item(x, i, i === SAVE.skin, `<canvas width="${CW}" height="${CH - 12}"></canvas>`)).join('');
   $('bgSw').innerHTML = NEB.map((x, i) => item(x, i, i === SAVE.neb, `<canvas class="bgsw" width="110" height="34"></canvas>`)).join('');
   [...$('skinSw').querySelectorAll('canvas')].forEach((c, i) => { const x = c.getContext('2d'); x.drawImage(sprite('s' + i, 'happy', 0), 0, -9); x.drawImage(gloss('s' + i), 0, -9); });
-  [...$('bgSw').querySelectorAll('canvas')].forEach((c, i) => { const x = c.getContext('2d'), n = NEB[i]; x.fillStyle = '#0a0f30'; x.fillRect(0, 0, 110, 34); if (i) x.drawImage(nebCanvas(n.id, n.nc, 110, 68), 0, 0); else STAGES.forEach((S, k) => { x.fillStyle = S.col; x.fillRect(k * 22, 0, 22, 34); }); });
+  [...$('bgSw').querySelectorAll('canvas')].forEach((c, i) => { const x = c.getContext('2d'), n = NEB[i]; x.fillStyle = '#0a0f30'; x.fillRect(0, 0, 110, 34); if (i) x.drawImage(nebCanvas(n.id, n.nc, 110, 68), 0, 0); else STAGES.slice(0, 5).forEach((S, k) => { x.fillStyle = S.col; x.fillRect(k * 22, 0, 22, 34); }); });
 }
 $('skinSw').addEventListener('click', e => { const b = e.target.closest('button'); if (!b || b.disabled) return; SAVE.skin = +b.dataset.i; writeSave(); react('great'); openDress(); });
 $('bgSw').addEventListener('click', e => { const b = e.target.closest('button'); if (!b || b.disabled) return; SAVE.neb = +b.dataset.i; writeSave(); openDress(); });
@@ -2013,7 +2328,7 @@ on('btnGot', () => { SAVE.howto = true; writeSave(); begin(); });
 on('btnDress', openDress); on('dressBack', goTitle); on('selBack', goTitle);
 on('inPrac', () => play('practice')); on('inGo', () => play('song')); on('inBack', goSelect);
 $('btnApply').addEventListener('click', () => { if (!G.suggest && G.suggest !== 0) return; SAVE.offset = G.suggest; writeSave(); showOffset(); $('btnApply').style.display = 'none'; $('timing').textContent = 'OFFSET を ' + fmtOff(SAVE.offset) + ' にしました。'; });
-on('btnNext', () => openStage(Math.min(4, G.stage + 1)));
+on('btnNext', () => openStage(Math.min(STAGES.length - 1, G.stage + 1)));
 on('btnAgain', () => play('song')); on('btnStages', goSelect); on('btnTitle', goTitle);
 on('btnSnd', e => { setSound(!soundOn); $('btnSnd').blur(); }); on('btnSnd2', () => setSound(!soundOn));
 on('btnPause', () => { $('btnPause').blur(); doPause(); });
@@ -2036,10 +2351,10 @@ $('btnResume').addEventListener('click', () => {
 /* self-check hook: render a stage offline, with or without the player's answers */
 window.__slymeTapDebug = {
   button: () => ({ split: SPL.p, live: SPL.live, twin: TWIN.box && { box: TWIN.box, y: TWIN.y, down: TWIN.down, face: TWIN.face }, glints: glints.n, box: BTN.box, y: BTN.y, t: BTN.t, down: BTN.down, presses: BTN.n, face: BTN.face, dy: BTN.dy, pal: me(), evil: BTN.evil }),
-  state: () => ({ nvis: G.vis.length, nparts: parts.n, npops: pops.length, drawMs, shots, shooting: !!shoot, mode: G.mode, stage: G.stage, heads: heads(), scale: L0.S, xs: L0.xs, T0: G.T0, nextAt: G.nextAt, score: G.score, cnt: Object.assign({}, G.cnt), nori: G.nori, combo: G.combo, maxCombo: G.maxCombo, targets: G.targets.map(t => t.t), ttype: G.targets.map(t => t.type), tlen: G.targets.map(t => t.len), tstate: G.targets.map(t => t.state), lastTap, audioOff, ctx: A ? A.ctx.currentTime : -1, out: A ? outNow() : -1, heard: A ? heardNow() : -1, diffs: G.diffs.slice(), paused: G.paused }),
+  state: () => ({ nvis: G.vis.length, nparts: parts.n, npops: pops.length, drawMs, frameLen, ringLead: ringLead(), shots, shooting: !!shoot, mode: G.mode, stage: G.stage, heads: heads(), scale: L0.S, xs: L0.xs, T0: G.T0, nextAt: G.nextAt, score: G.score, cnt: Object.assign({}, G.cnt), nori: G.nori, combo: G.combo, maxCombo: G.maxCombo, targets: G.targets.map(t => t.t), ttype: G.targets.map(t => t.type), tlen: G.targets.map(t => t.len), tstate: G.targets.map(t => t.state), lastTap, audioOff, ctx: A ? A.ctx.currentTime : -1, out: A ? outNow() : -1, heard: A ? heardNow() : -1, diffs: G.diffs.slice(), paused: G.paused }),
   chart: (i, seed) => buildSong(i || 0, seed === undefined ? undefined : recipeFromSeed(seed)),
-  recipe: recipeFromSeed, songs: SONGS,
-  maxScore,
+  recipe: recipeFromSeed, songs: SONGS, stages: STAGES, save: SAVE, regions: REGIONS, maxOf, scoreOfRecord, record: () => G.record, frontier, stageOpen, nameText, rollName, practice: i => ['demo', 'prac'].map(k => buildPractice(i, STAGES[i][k].split(' '), 2)),
+  get maxScore() { return STAGES.map((S, i) => maxOf(i)); },
   render: async (withRun, nori, i, seed) => {
     const sr = 22050, ch = buildSong(i || 0, seed === undefined ? undefined : recipeFromSeed(seed)), T0 = 0.1, end = ch.time(ch.endBeat), len = Math.ceil((end + 3) * sr);
     const oc = new OfflineAudioContext(1, len, sr), OG = makeGraph(oc, true);
