@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
-<title>SLYME TAP GALAXY VER.5.3</title>
+<title>SLYME TAP GALAXY VER.5.4</title>
 <meta name="claude:search" content="SLYME TAP GALAXY: a pixel-art one-tap music game in Japanese. Three to five jelly slimes stand on a starry stage; the callers sing puh, puh and the player taps anywhere when a shrinking ring meets the dotted circle. A hundred stages in two galaxies: two-finger twin taps, long holds, purple trick slimes, tempo changes and a five-tap giant slime finish every tenth stage. Has a stage map with stars and ranks, unlockable slime colours and nebula backgrounds, practice, an auto demo and timing offset calibration. Similar to call-and-response clapping games.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=DotGothic16&family=M+PLUS+Rounded+1c:wght@500;800&display=swap" rel="stylesheet">
@@ -221,7 +221,7 @@ h1,h2,.card strong,#rStage,#inBadge,#newBest,#title .tag,#best b{font-family:"Do
 <section class="screen on" id="title">
   <div class="logo">
     <h1 class="en">SLYME TAP<br>GALAXY</h1>
-    <div class="sub">スライム・タップ・ギャラクシー <span class="en">VER.5.3</span></div>
+    <div class="sub">スライム・タップ・ギャラクシー <span class="en">VER.5.4</span></div>
     <div class="tag">ぷ、ぷ、のつぎは きみの「るん」。<small>輪が重なったら、どこでもタップ</small></div>
   </div>
   <div class="ctrl">
@@ -247,14 +247,14 @@ h1,h2,.card strong,#rStage,#inBadge,#newBest,#title .tag,#best b{font-family:"Do
   <h2>あそびかた</h2>
   <svg id="howSvg" viewBox="0 0 330 150" role="img" aria-label="左の子たちがぷ、ぷと跳ね、いちばん右の子のまわりで輪が縮んで重なった時にタップする図">
     <g id="howS"></g>
-    <circle cx="275" cy="92" r="44" fill="none" stroke="rgba(255,255,255,.55)" stroke-width="2" stroke-dasharray="5 5"/>
+    <circle cx="275" cy="92" r="44" fill="none" stroke="#ffffff" stroke-width="4"/>
     <circle class="hr" cx="275" cy="92" r="44" fill="none" stroke="#5ff2ff" stroke-width="4"/>
     <text x="55" y="40" class="hs">① ぷ</text><text x="165" y="40" class="hs">② ぷ</text><text x="275" y="30" class="hs hk">③ タップ！</text>
   </svg>
   <ol class="how">
     <li>左の子たちが「ぷ、ぷ」と歌う</li>
     <li>いちばん右の子（あなた）のまわりで、輪が縮んでくる</li>
-    <li>点線の輪に<b>ピッタリ重なって 金色に光った瞬間</b>、画面のどこでもタップ</li>
+    <li>白い輪に<b>ピッタリ重なって 金色に光る「JUST!」の瞬間</b>に、画面のどこでもタップ</li>
   </ol>
   <div class="note">あたらしい わざは、ステージのはじめに「みほん」が出ます。ステージが進むと、なかまも ふえます。失敗しても最後まで進むので、音を出して気楽にどうぞ。</div>
   <button class="main" id="btnGot" type="button"><span class="en">GOT IT</span><span class="jp">わかった</span></button>
@@ -355,7 +355,8 @@ h1,h2,.card strong,#rStage,#inBadge,#newBest,#title .tag,#best b{font-family:"Do
    a shallower duck, and the timing offset set by itself after the first song.
    v5.2: kinder windows, a gentler second galaxy (charts 52-99), a heavier PERFECT hit, a rising accent every ten combo, rings that warm up
    with a run of PERFECTs, a frame that turns gold while a touch is PERFECT and flares at the exact moment, a guard on the output level, and a result screen that leads with rank and score.
-   v5.3: a record made on an older chart whose top score was higher than today's is cleared on loading (settleRecords); nothing else changed.
+   v5.3: a record made on an older chart whose top score was higher than today's is cleared on loading (settleRecords).
+   v5.4: two new bars, C (tan-taka-tan, copied from the callers) and B (a burst of five), from stage 12 on; one shrinking ring onto one solid frame, and a JUST! at the moment.
    ===================================================================== */
 const TAU = Math.PI * 2;
 const clamp = (v, a, b) => v < a ? a : v > b ? b : v;
@@ -475,36 +476,62 @@ const STAGES = [
 /* =====================================================================
    PHASE 1A — STAGES 6 TO 100, AS FIXED DATA.
    The charts and tunes below were made by a rule-based tool on the desk and frozen. Nothing is generated while playing,
-   so a chart can never change under a score. To repair one stage, edit its row and add its number to CHART_REV.
-   row: chart (one letter per bar, R fills three) | bpm, or bpm/ramp from bar/to bar/bpm there | slimes | theme |
+   so a chart can never change under a score. To repair one stage, edit its row and add the old chart to PAST_CHARTS.
+   row: chart (one letter per bar, R fills three, C and B two) | bpm, or bpm/ramp from bar/to bar/bpm there | slimes | theme |
         picks (chords, groove, bass, swing) | arpeggio: notes per beat + chord notes | riff: half beat (hex) + scale step
    ===================================================================== */
 const RULES_VER = 2;            // judging and scoring rules. Raise when windows or points change
-const CHART_REV = Object.fromEntries(Array.from({ length: 48 }, (v, i) => [i + 52, 2]));   // 52-99 were eased in v5.2.           // { 37: 2 } = stage 37 has been repaired once; records keep the number they were played on
 /* drum levels at the output, for patterns where two deep drums fall on the same beat and the mix would pass full scale.
    Songs and charts stay as written: this only turns the drum fader. By pattern for stages 6-100, by number for single stages */
-const DRUM_LEVEL = { march: .56, creep: .66, matsuri: .78, disco: .88 }, DRUM_TRIM = { 4: .72, 80: .5, 85: .7 };
+const DRUM_LEVEL = { march: .56, creep: .66, matsuri: .78, disco: .88 }, DRUM_TRIM = { 4: .72, 80: .5, 85: .7, 20: .55, 60: .48, 90: .5 };
 const drumLevel = S => DRUM_TRIM[S.no] || (S.gen && DRUM_LEVEL[S.song.groove]) || 1;
-/* the charts that were replaced: stage -> { its CHART_REV then: chart }. When a chart is changed, raise its CHART_REV and add the old one here.
-   Which records can stay is worked out from these on loading, never from a list of stages */
+/* the charts that were replaced: stage -> [chart of rev 1, chart of rev 2, ...]. To change a chart, edit its row and add the old one at the end here:
+   its CHART_REV goes up by itself, and which records can stay is worked out from these on loading, never from a list of stages */
 const PAST_CHARTS = {
-  52: { 1: '-SDHSO-SFOSSDD-OSWLTTSE' }, 53: { 1: '-RDD-SOSWLH-OTTSFDE' }, 54: { 1: '-SSSTSF-WLSTHFS-RDFFSE' },
-  55: { 1: '-HWLDS-HTHTWLS-SHTGLDOE' }, 56: { 1: '-HTWLT-RDSTO-FSDSOSFE' }, 57: { 1: '-STSDS-GLWLSO-FSWLFDSE' },
-  58: { 1: '-SHSHT-HOOR-GLHDHTE' }, 59: { 1: '-OSFTS-FDOOR-OFSSOODE' }, 60: { 1: '-GLDF-THOOT-THFDGL-ME' },
-  61: { 1: '-DSSSD-DFOFDS-FOSSHFSE' }, 62: { 1: '-DTSGLS-WLHSHWL-DFSDFFSE' }, 63: { 1: '-HDWL-FOWLDS-FOHOFFE' },
-  64: { 1: '-TWLDT-TFSHHT-TRRE' }, 65: { 1: '-SSSHFT-OFRHS-OHDDHFFE' }, 66: { 1: '-SDOWL-OFDDOF-SOOFOFOE' },
-  67: { 1: '-DDWLO-SSWLFOD-WLSWLFOE' }, 68: { 1: '-DSOFS-TORF-OTTOOTFE' }, 69: { 1: '-TWLHD-RGLD-THHTFWLE' },
-  70: { 1: '-OTSD-HTHTD-HTHTDO-ME' }, 71: { 1: '-SSOSO-SDTDTT-DDTOSDHE' }, 72: { 1: '-TDSGL-WLGLFST-ODTHGLSE' },
-  73: { 1: '-SHWLHT-DGLHFSO-DOGLOSDE' }, 74: { 1: '-OSFOS-DRTO-RFTOTE' }, 75: { 1: '-DOTDF-HODOHFS-OFGLRE' },
-  76: { 1: '-SWLTHT-HTSHTWL-ODHTTHTE' }, 77: { 1: '-DWLGL-HWLTODS-RROE' }, 78: { 1: '-OTRO-OTOTTDT-DTOTTOFE' },
-  79: { 1: '-WLDFOO-GLHDGLHT-OSHDHWLE' }, 80: { 1: '-THTDT-OFDFOT-WLFOFO-ME' }, 81: { 1: '-OSSDT-RTOH-STOHTOSE' },
-  82: { 1: '-WLFSTD-GLSTFDF-TTWLHOFE' }, 83: { 1: '-SWLTTS-DDWLFOT-DTFOFOFE' }, 84: { 1: '-DSTFS-OTSSTOT-DOTOTODE' },
-  85: { 1: '-TSTR-HTHTHTO-HTHTSHTE' }, 86: { 1: '-HGLDD-THTHHTT-HTHTHTTE' }, 87: { 1: '-TWLTGL-FTDTFDO-WLOHSSOE' },
-  88: { 1: '-RSHO-FOFOOFOT-FOTGLDFE' }, 89: { 1: '-OOFFSF-GLHHTHT-DHDGLHTE' }, 90: { 1: '-HTDFH-OTOTOTO-OTFDOTO-ME' },
-  91: { 1: '-THSDF-OOFHSTF-HSFOWLTE' }, 92: { 1: '-TTDWLF-DTWLHOTD-TTHOTSTE' }, 93: { 1: '-OOFDH-DHOTOH-FHOTOTFE' },
-  94: { 1: '-DDOHSO-HTDDTHT-HTHTDOHE' }, 95: { 1: '-RTOF-HTHDTOD-HFDHTHTE' }, 96: { 1: '-STTODF-ODDHTHTF-FOHTFHHTE' },
-  97: { 1: '-HSWLOD-TWLSHTOT-DWLHTHTE' }, 98: { 1: '-DGLOF-OTDTOH-TOFOTOTE' }, 99: { 1: '-TGLOST-TOFFOOFT-DTHFOTOTE' }
+  12: ['-SSTS-SDSFWL-SSSSFFE'], 14: ['-OSSS-SDOSSH-WLSHSSE'],
+  16: ['-HSSSS-SSSSGL-SHGLHDE'], 17: ['-SSSS-SWLTSS-GLWLSSE'],
+  18: ['-DRS-OSOSSH-SSSWLSE'], 19: ['-SDSO-SSDSWL-FSFFHSE'],
+  20: ['-DSSS-DSTFSF-TSSSDS-ME'], 22: ['-SSDT-STTSSS-OWLSSTE'],
+  23: ['-DHSWL-SSHSSS-DHSHWLSE'], 24: ['-SSSO-ORTS-DOSDSOE'],
+  25: ['-DRF-FSGLSD-TSSSDSSE'], 26: ['-SHSDS-SFSDSS-TFSFDTE'],
+  27: ['-SSDWL-FFDSSS-SSWLDFE'], 28: ['-TSSOO-SSSTFHS-SHGLHFSE'],
+  29: ['-TGLSS-HGLTSF-SWLDTTE'], 30: ['-TOSF-SSFSS-TDDTWL-ME'],
+  32: ['-HDR-SSWLDS-WLSHFSE'], 33: ['-DODSD-DSSHFO-SSSFWLFE'],
+  34: ['-SWLSH-SWLOGLD-STFOSSHE'], 35: ['-SHR-WLRWL-SDGLWLHE'],
+  36: ['-SWLSS-TSTHTT-RHTTSE'], 37: ['-SHWLF-WLDSDT-SSGLWLSE'],
+  38: ['-SSR-WLFOSOD-SOFOFSOE'], 39: ['-TSSTSO-HDOFOSH-RSFSOE'],
+  40: ['-DSDS-GLOTGL-OTHWLT-ME'], 42: ['-SSSFS-HTOHSS-HTHTSSDE'],
+  43: ['-HTSFD-STHSTO-DDWLSSTE'], 44: ['-GLHWL-HHODHH-DHHSGLE'],
+  45: ['-OHWLOS-OTSOTOS-TOFSOOSE'], 46: ['-TOSOH-DRWLD-TOTFHSSE'],
+  47: ['-HOSGL-FHSWLDT-WLOSTSSE'], 48: ['-SWLSOT-FOWLOFS-FRTODE'],
+  49: ['-HTFSF-TOHTOF-SDDTOTSE'], 50: ['-TOTSO-HTDHT-OFOHT-R-ME'],
+  52: ['-SDHSO-SFOSSDD-OSWLTTSE', '-OOSTD-HOHSOS-HTSSSDE'], 53: ['-RDD-SOSWLH-OTTSFDE', '-WLDSO-TODHSSH-DRSSHE'],
+  54: ['-SSSTSF-WLSTHFS-RDFFSE', '-SDSSF-FFHWLO-HFOHHSE'], 55: ['-HWLDS-HTHTWLS-SHTGLDOE', '-SOSOS-TODHOWL-WLOGLWLE'],
+  56: ['-HTWLT-RDSTO-FSDSOSFE', '-STHSFT-SWLGLSS-GLHHTDHE'], 57: ['-STSDS-GLWLSO-FSWLFDSE', '-SSHSTS-SWLOHWL-DSWLRE'],
+  58: ['-SHSHT-HOOR-GLHDHTE', '-SSDT-GLTOHD-HGLOTDE'], 59: ['-OSFTS-FDOOR-OFSSOODE', '-SSGLS-FSTSOHD-GLOODOHE'],
+  60: ['-GLDF-THOOT-THFDGL-ME', '-SSTS-TOTTO-DTOHFF-ME'], 61: ['-DSSSD-DFOFDS-FOSSHFSE', '-SOSTF-FFSSOS-DHFOSDE'],
+  62: ['-DTSGLS-WLHSHWL-DFSDFFSE', '-WLSGLO-DSTWLST-SDTTWLTE'], 63: ['-HDWL-FOWLDS-FOHOFFE', '-WLTSS-RRH-OGLHTHSE'],
+  64: ['-TWLDT-TFSHHT-TRRE', '-OTOSS-THDDSH-OTTDSTSE'], 65: ['-SSSHFT-OFRHS-OHDDHFFE', '-DSHHD-OFGLOOF-OFSSGLSE'],
+  66: ['-SDOWL-OFDDOF-SOOFOFOE', '-RR-OGLSOGL-OFFOTTDE'], 67: ['-DDWLO-SSWLFOD-WLSWLFOE', '-OWLTS-SOFOWL-HWLGLSE'],
+  68: ['-DSOFS-TORF-OTTOOTFE', '-SSTFH-THDFTO-GLDWLFSE'], 69: ['-TWLHD-RGLD-THHTFWLE', '-DSFHO-OFGLHF-WLFWLOE'],
+  70: ['-OTSD-HTHTD-HTHTDO-ME', '-GLSSF-THTWLF-HTHTDH-ME'], 71: ['-SSOSO-SDTDTT-DDTOSDHE', '-DSSOO-TSSHTT-TSHTTOE'],
+  72: ['-TDSGL-WLGLFST-ODTHGLSE', '-HTHHFS-SHSHWLF-SFWLHHSE'], 73: ['-SHWLHT-DGLHFSO-DOGLOSDE', '-GLSOS-DSFOTS-OFOTGLE'],
+  74: ['-OSFOS-DRTO-RFTOTE', '-SSFFS-RFOD-WLTFOTE'], 75: ['-DOTDF-HODOHFS-OFGLRE', '-HRH-FOSTGL-OFGLSFOE'],
+  76: ['-SWLTHT-HTSHTWL-ODHTTHTE', '-GLSWLD-DTHTSHT-HTHTTWLE'], 77: ['-DWLGL-HWLTODS-RROE', '-OSSWL-TTOWLO-SHTTWLTE'],
+  78: ['-OTRO-OTOTTDT-DTOTTOFE', '-TOTSH-TFOFOT-SSOFRE'], 79: ['-WLDFOO-GLHDGLHT-OSHDHWLE', '-SRS-HTDHTS-SHTHTHE'],
+  80: ['-THTDT-OFDFOT-WLFOFO-ME', '-DSHS-OTTOTO-HTOTHT-ME'], 81: ['-OSSDT-RTOH-STOHTOSE', '-SDSGL-TRTO-WLFSDTE'],
+  82: ['-WLFSTD-GLSTFDF-TTWLHOFE', '-STSFS-FSFFHS-HSTHTDTE'], 83: ['-SWLTTS-DDWLFOT-DTFOFOFE', '-WLHHT-FHGLWL-GLFHTSHE'],
+  84: ['-DSTFS-OTSSTOT-DOTOTODE', '-TSSWL-FOFOFO-WLRSFE'], 85: ['-TSTR-HTHTHTO-HTHTSHTE', '-HGLTS-WLHTHT-HTTHTHE'],
+  86: ['-HGLDD-THTHHTT-HTHTHTTE', '-HHDHS-RHTD-GLHHTHE'], 87: ['-TWLTGL-FTDTFDO-WLOHSSOE', '-TTSGLS-OSFWLSO-FFDWLTDE'],
+  88: ['-RSHO-FOFOOFOT-FOTGLDFE', '-OTTSSD-OGLHFOFO-FOTRHE'], 89: ['-OOFFSF-GLHHTHT-DHDGLHTE', '-SRO-FTOSTOO-SFOTWLFE'],
+  90: ['-HTDFH-OTOTOTO-OTFDOTO-ME', '-OR-FOFOTT-FOFOHT-ME'], 91: ['-THSDF-OOFHSTF-HSFOWLTE', '-SHDSS-HHTGLH-HOTTRE'],
+  92: ['-TTDWLF-DTWLHOTD-TTHOTSTE', '-DSFTST-FSSTSTDT-TSTTDFOE'], 93: ['-OOFDH-DHOTOH-FHOTOTFE', '-OHGLO-DHODFH-FHHDGLOE'],
+  94: ['-DDOHSO-HTDDTHT-HTHTDOHE', '-OSOTWL-FOOFWLOH-FDDSTODE'], 95: ['-RTOF-HTHDTOD-HFDHTHTE', '-SDTFDS-OTHTRF-HTHTFHSE'],
+  96: ['-STTODF-ODDHTHTF-FOHTFHHTE', '-TOSOH-THTDFF-TDDFWLHE'], 97: ['-HSWLOD-TWLSHTOT-DWLHTHTE', '-THWLS-TOWLDWL-HDFRHE'],
+  98: ['-DGLOF-OTDTOH-TOFOTOTE', '-DSGLSF-HTHTHTGL-HTGLHTOE'], 99: ['-TGLOST-TOFFOOFT-DTHFOTOTE', '-TSTOTD-TDHTOSTT-GLSHOSTE'],
+  100: ['-DOFHTO-THTOF-TOFHT-R-ME']
 };
+const CHART_REV = Object.fromEntries(Object.entries(PAST_CHARTS).map(([no, l]) => [no, l.length + 1]));   // 1 = never changed
 const GAL = 50;                 // stages per galaxy
 const GALAXIES = ['しずくの銀河', 'ふたごの銀河'];
 /* ten stages share a sky, a key and an instrument set. Neighbours always differ in key and in chords */
@@ -537,101 +564,104 @@ const ROWS = [   // stage 6, 7, 8 ...
   '-HSSS-SHHGLS-DSSHSSE|102|4|1|2110|3300.03|00305170a0d2f4',
   '-TWLT-SDSSS-SSSSH-ME|101|5|6|0211|400.00.0.|00105160a1e3f5',
   '-SSSS-SSSST-TTOTTOE|101|3|0|1000|22132|1655637182a0e2f4',
-  '-SSTS-SDSFWL-SSSSFFE|101|3|2|2110|4121.1.22|0523355371a3d2f3',
+  '-SSSS-SDSFWL-CSSCE|101|3|2|2110|4121.1.22|0523355371a3d2f3',
   '-STSSS-WLSWLS-SSSWLOSE|102|4|5|0200|422000.02|00206090a0d0e0f1',
-  '-OSSS-SDOSSH-WLSHSSE|103|3|6|1111|420....32|0153657486d4e3',
+  '-OSSS-SDOSSS-WLSHCE|103|3|6|1111|420....32|0153657486d4e3',
   '-DDSS-STSTST-SSSTSSE|102|4|0|2200|40.3310.1|3250607090d0e2f3',
-  '-HSSSS-SSSSGL-SHGLHDE|103|4|1|0011|3003101|14263466778898d8f8',
-  '-SSSS-SWLTSS-GLWLSSE|102|3|5|1100|4.33.121.|042351607280d1',
-  '-DRS-OSOSSH-SSSWLSE|103|4|4|2210|21100|001220305291d2e4f5',
-  '-SDSO-SSDSWL-FSFFHSE|103|4|2|0000|4220.2223|022355637183a2d4e3',
-  '-DSSS-DSTFSF-TSSSDS-ME|104|5|6|1101|42.110011|01206172d4e3f5',
+  '-HSSB-SSSSB-SHGLSDE|103|4|1|0011|3003101|14263466778898d8f8',
+  '-SSSS-SCHSS-GLWLSSE|102|3|5|1100|4.33.121.|042351607280d1',
+  '-DRS-OSOSSD-SSSBSE|103|4|4|2210|21100|001220305291d2e4f5',
+  '-SDSO-SSHSWL-FSCHSE|103|4|2|0000|4220.2223|022355637183a2d4e3',
+  '-DSSS-DSDFSF-CSSDS-ME|104|5|6|1101|42.110011|01206172d4e3f5',
   '-SSHHS-SSHTSH-SSHTSSSE|102|3|1|2010|421120313|3150607193d4e3f2',
-  '-SSDT-STTSSS-OWLSSTE|104|3|0|0100|3.2.131|06142361738291a3d2f4',
-  '-DHSWL-SSHSSS-DHSHWLSE|103|4|1|1210|433100021|125160d1e3',
-  '-SSSO-ORTS-DOSDSOE|103|3|3|2000|3.13023|00122050627394a2d3e1f2',
-  '-DRF-FSGLSD-TSSSDSSE|103|4|4|0110|3320223|335495a4d6e7f5',
-  '-SHSDS-SFSDSS-TFSFDTE|103|4|2|1201|40.21.3.2|2534557381d0e0f0',
-  '-SSDWL-FFDSSS-SSWLDFE|103|3|5|2010|41.113233|2254667492a3d1e0',
-  '-TSSOO-SSSTFHS-SHGLHFSE|105|4|6|0201|4.1.0.302|03142260708193a5',
-  '-TGLSS-HGLTSF-SWLDTTE|104|4|0|1011|2010.|10223081d0e0f2',
-  '-TOSF-SSFSS-TDDTWL-ME|104|5|6|2111|403122003|0051607280a2',
+  '-SSDT-CDSSS-OWLSSTE|104|3|0|0100|3.2.131|06142361738291a3d2f4',
+  '-DDSWL-SSBSS-DHSHWLSE|103|4|1|1210|433100021|125160d1e3',
+  '-SSSD-ORTS-CSDSOE|103|3|3|2000|3.13023|00122050627394a2d3e1f2',
+  '-ORF-FSCSD-BSSDSSE|103|4|4|0110|3320223|335495a4d6e7f5',
+  '-SHSDS-SFSBS-SFSFDTE|103|4|2|1201|40.21.3.2|2534557381d0e0f0',
+  '-SSDC-FFDSSS-SSWLHFE|103|3|5|2010|41.113233|2254667492a3d1e0',
+  '-TSSOO-SCSFHS-SHGLBSE|105|4|6|0201|4.1.0.302|03142260708193a5',
+  '-TGLSS-HGLTSF-SCDCE|104|4|0|1011|2010.|10223081d0e0f2',
+  '-TOSF-SSFSS-TDDHC-ME|104|5|6|2111|403122003|0051607280a2',
   '-SSSH-HOFSSS-SFOOFSE|104|3|2|0200|413.1.011|50617091d3f4',
-  '-HDR-SSWLDS-WLSHFSE|105|3|4|1010|3312...|00123452617091d0e1f0',
-  '-DODSD-DSSHFO-SSSFWLFE|104|4|2|2101|4.2210231|012051637583d4e6f4',
-  '-SWLSH-SWLOGLD-STFOSSHE|105|3|5|0210|2.01.|0231536473d2e1',
-  '-SHR-WLRWL-SDGLWLHE|104|4|6|1100|43212.030|0312546274d6e7f8',
-  '-SWLSS-TSTHTT-RHTTSE|105|4|0|2210|4...12000|115060718391e3f1',
-  '-SHWLF-WLDSDT-SSGLWLSE|104|3|5|0001|4.2003022|112354627193d4f6',
-  '-SSR-WLFOSOD-SOFOFSOE|105|4|3|1110|31.3303|005061708091a0e2f3',
-  '-TSSTSO-HDOFOSH-RSFSOE|106|4|4|2200|3320303|015062708290d2e1f3',
-  '-DSDS-GLOTGL-OTHWLT-ME|106|5|6|0000|423.23121|13516372a3f2',
+  '-HDR-CWLDS-WLSSFSE|105|3|4|1010|3312...|00123452617091d0e1f0',
+  '-DOSB-DSSHFO-SSSFWLFE|104|4|2|2101|4.2210231|012051637583d4e6f4',
+  '-SWLC-SWLOGLD-STFOSSHE|105|3|5|0210|2.01.|0231536473d2e1',
+  '-SHR-WLRWL-SDGLCHE|104|4|6|1100|43212.030|0312546274d6e7f8',
+  '-SWLB-TSSHTT-RHTTSE|105|4|0|2210|4...12000|115060718391e3f1',
+  '-SHWLF-WLDSHT-SSCWLSE|104|3|5|0001|4.2003022|112354627193d4f6',
+  '-SSR-WLFOSB-SOFOCDE|105|4|3|1110|31.3303|005061708091a0e2f3',
+  '-TSSTSO-HDOFOC-RSCHE|106|4|4|2200|3320303|015062708290d2e1f3',
+  '-DSDS-GLOTGL-OTHCH-ME|106|5|6|0000|423.23121|13516372a3f2',
   '-ODSSS-OHOGLS-RRSE|106|3|4|1110|43.21..01|5371a0f1',
-  '-SSSFS-HTOHSS-HTHTSSDE|106|3|6|2001|303..2.|16276876a7d6e5f7',
-  '-HTSFD-STHSTO-DDWLSSTE|107|4|0|0110|41.0210.0|142331607092a4d5f6',
-  '-GLHWL-HHODHH-DHHSGLE|106|3|1|1201|402.23303|035162718091a2e4f2',
-  '-OHWLOS-OTSOTOS-TOFSOOSE|106|4|3|2010|30.131.|06172868788695a7e8f8',
-  '-TOSOH-DRWLD-TOTFHSSE|107|4|4|0101|2.21.|001052607080a1',
-  '-HOSGL-FHSWLDT-WLOSTSSE|106|3|5|1211|40202.1.1|0220607190a2d0',
-  '-SWLSOT-FOWLOFS-FRTODE|108|4|5|2000|410201011|2553657486e7f5',
-  '-HTFSF-TOHTOF-SDDTOTSE|106|4|6|0210|43200.333|01506172e3f5',
-  '-TOTSO-HTDHT-OFOHT-R-ME|108|5|6|1011|40121133.|3050607291a3d5e6f7',
+  '-SSSFS-HTOHSS-HTHCSDE|106|3|6|2001|303..2.|16276876a7d6e5f7',
+  '-HTSFH-STHSTO-DSBSSTE|107|4|0|0110|41.0210.0|142331607092a4d5f6',
+  '-GLHWL-HCDHH-DDHSGLE|106|3|1|1201|402.23303|035162718091a2e4f2',
+  '-OHWLB-STSOTOS-TOFSOCE|106|4|3|2010|30.131.|06172868788695a7e8f8',
+  '-TOSB-DRWLH-TOTFHSSE|107|4|4|0101|2.21.|001052607080a1',
+  '-HOSGL-FHSWLDT-CDSTSSE|106|3|5|1211|40202.1.1|0220607190a2d0',
+  '-SBSOT-FOWLOC-FRTODE|108|4|5|2000|410201011|2553657486e7f5',
+  '-HTFSF-DOHTOF-CDTOCE|106|4|6|0210|43200.333|01506172e3f5',
+  '-TOCD-HTDHT-OFOHT-R-ME|108|5|6|1011|40121133.|3050607291a3d5e6f7',
   '-WLSSS-SSTDSD-THFGLSSE|105/6/13/113|3|6|2100|420320320|253456658697a8d8e7f8',
-  '-OOSTD-HOHSOS-HTSSSDE|106|3|3|0210|431111.02|54638190d1e2f1',
-  '-WLDSO-TODHSSH-DRSSHE|104|4|4|1000|432131312|12213260708190a2d0e1f2',
-  '-SDSSF-FFHWLO-HFOHHSE|106/6/13/98|3|2|2110|3202030|05163758677583d2e4',
-  '-SOSOS-TODHOWL-WLOGLWLE|106|4|5|0200|432130220|115263a5e4',
-  '-STHSFT-SWLGLSS-GLHHTDHE|106|4|6|1110|43.112233|2352647593d4e6',
-  '-SSHSTS-SWLOHWL-DSWLRE|107|3|5|2201|3.003.3|06142251608193d5e6f7',
-  '-SSDT-GLTOHD-HGLOTDE|105|4|1|0010|3..1322|13213052617080d0f0',
-  '-SSGLS-FSTSOHD-GLOODOHE|105/6/14/113|4|3|1100|43202.322|0123526072a4d5e4',
-  '-SSTS-TOTTO-DTOHFF-ME|107|5|6|2201|420..22.1|12233455637192a1d2e0f2',
-  '-SOSTF-FFSSOS-DHFOSDE|105|3|2|0010|2.3.1|52647596a8d6e4',
-  '-WLSGLO-DSTWLST-SDTTWLTE|107|3|5|1100|410111111|3351607082d1e0f1',
-  '-WLTSS-RRH-OGLHTHSE|106|4|6|2010|3233031|708092a1d3e1f3',
-  '-OTOSS-THDDSH-OTTDSTSE|107/6/13/98|3|0|0100|300.002|02637183d1e0f1',
-  '-DSHHD-OFGLOOF-OFSSGLSE|107|4|1|1211|210.0|01135261d0f0',
-  '-RR-OGLSOGL-OFFOTTDE|106|4|3|2000|43.30312.|0214253354728391a2d3',
-  '-OWLTS-SOFOWL-HWLGLSE|107|3|5|0110|4...1302.|315365768597d8e6f8',
-  '-SSTFH-THDFTO-GLDWLFSE|108|4|2|1201|4330..10.|123150628190a1d0e0',
-  '-DSFHO-OFGLHF-WLFWLOE|106/6/13/114|4|5|2011|431..3130|02346586a5d6',
-  '-GLSSF-THTWLF-HTHTDH-ME|108|5|6|0210|41113.13.|001022637482f1',
-  '-DSSOO-TSSHTT-TSHTTOE|107|3|0|1001|4.1311.00|06387896d5f3',
-  '-HTHHFS-SHSHWLF-SFWLHHSE|108|3|1|2111|430211002|0314557482d0e1f0',
-  '-GLSOS-DSFOTS-OFOTGLE|108|4|3|0200|311.00.|001234566495d6e4',
-  '-SSFFS-RFOD-WLTFOTE|107/6/13/98|3|4|1010|3012.32|0516657482a4d2f0',
-  '-HRH-FOSTGL-OFGLSFOE|107|4|2|2100|310233.|265566788898d6',
-  '-GLSWLD-DTHTSHT-HTHTTWLE|108|4|5|0210|4322..111|03255466758493d5e6f8',
-  '-OSSWL-TTOWLO-SHTTWLTE|108|3|5|1100|21020|1150617090d0e1f0',
-  '-TOTSH-TFOFOT-SSOFRE|107|4|0|2210|3102.00|001020306080d2e0f0',
-  '-SRS-HTDHTS-SHTHTHE|108/6/13/117|4|1|0001|421111230|223051637597d8e8f6',
-  '-DSHS-OTTOTO-HTOTHT-ME|109|5|6|1100|41300301.|133253617391a0d2e0f1',
-  '-SDSGL-TRTO-WLFSDTE|108|3|4|2211|40.002220|132453617385a4d6f5',
-  '-STSFS-FSFFHS-HSTHTDTE|108|3|2|0001|431.01122|16355667758394a6e7f8',
-  '-WLHHT-FHGLWL-GLFHTSHE|109|4|5|1110|42231.1.3|1020305170a0d1',
-  '-TSSWL-FOFOFO-WLRSFE|110/6/13/101|3|6|2000|4.3121131|06183658687697a8d8e8f8',
-  '-HGLTS-WLHTHT-HTTHTHE|110|4|0|0110|22003|005080d2e3f1',
-  '-HHDHS-RHTD-GLHHTHE|110/6/13/101|4|1|1200|403031212|0120305263d1e3f1',
-  '-TTSGLS-OSFWLSO-FFDWLTDE|109|3|5|2010|3..2123|0514253755647583a5d7e6f8',
-  '-OTTSSD-OGLHFOFO-FOTRHE|109|4|4|0100|32.3331|051627385664d3e1f0',
-  '-SRO-FTOSTOO-SFOTWLFE|110/6/14/119|4|2|1210|4.32..2.3|13243354667486d4e5f3',
-  '-OR-FOFOTT-FOFOHT-ME|110|5|6|2011|4..21.331|021123325492d3',
-  '-SHDSS-HHTGLH-HOTTRE|110|3|6|0200|21312|2251607294a3d1e2f4',
-  '-DSFTST-FSSTSTDT-TSTTDFOE|110|3|0|1011|43.2.1113|14526483a4d5e3',
-  '-OHGLO-DHODFH-FHHDGLOE|109|4|1|2101|4.2233003|023150617090a2d4e2f4',
-  '-OSOTWL-FOOFWLOH-FDDSTODE|110/7/16/101|3|3|0210|3...321|03253758667896a5d6e5f6',
-  '-SDTFDS-OTHTRF-HTHTFHSE|110|4|4|1000|2010.|1361728090a0d0e0f0',
-  '-TOSOH-THTDFF-TDDFWLHE|110/6/13/101|4|2|2111|42.300130|10507180e2',
-  '-THWLS-TOWLDWL-HDFRHE|110|3|5|0200|22203|5061a0e2f3',
-  '-DSGLSF-HTHTHTGL-HTGLHTOE|111|4|6|1111|300.233|0032516072a0e1f2',
-  '-TSTOTD-TDHTOSTT-GLSHOSTE|111/7/16/120|4|0|2201|30..233|1564728495a6d4e2f3',
-  '-DOFHTO-THTOF-TOFHT-R-ME|111|5|6|0000|3.13132|0312233557788695a3d2e1f0'
+  '-OOSTD-CHSOS-HSBSDE|106|3|3|0210|431111.02|54638190d1e2f1',
+  '-WLDSH-CDHCH-DRSSHE|104|4|4|1000|432131312|12213260708190a2d0e1f2',
+  '-SDSB-FFHWLO-HFOCSE|106/6/13/98|3|2|2110|3202030|05163758677583d2e4',
+  '-SOSB-THDHOC-WLOGLWLE|106|4|5|0200|432130220|115263a5e4',
+  '-STHSB-SWLGLB-GLHHTSHE|106|4|6|1110|43.112233|2352647593d4e6',
+  '-SSDSTS-SWLOHC-DSWLRE|107|3|5|2201|3.003.3|06142251608193d5e6f7',
+  '-SBS-GLTOHD-HCHTDE|105|4|1|0010|3..1322|13213052617080d0f0',
+  '-SSBS-HCSOHD-GLCDOHE|105/6/14/113|4|3|1100|43202.322|0123526072a4d5e4',
+  '-SSC-TOTTO-DTOHFF-ME|107|5|6|2201|420..22.1|12233455637192a1d2e0f2',
+  '-SOSTF-FFSSC-HHFOSDE|105|3|2|0010|2.3.1|52647596a8d6e4',
+  '-WLSGLO-DSTWLB-SDCWLTE|107|3|5|1100|410111111|3351607082d1e0f1',
+  '-WLOC-RRH-OCHTHSE|106|4|6|2010|3233031|708092a1d3e1f3',
+  '-OTOSS-THDDC-OTTSBSE|107/6/13/98|3|0|0100|300.002|02637183d1e0f1',
+  '-DCHD-OFGLHOF-BSSGLSE|107|4|1|1211|210.0|01135261d0f0',
+  '-RR-SBSSB-OFFOTODE|106|4|3|2000|43.30312.|0214253354728391a2d3',
+  '-OCHS-SOFOWL-HWLGLSE|107|3|5|0110|4...1302.|315365768597d8e6f8',
+  '-SBSH-THDFTO-GLHWLCE|108|4|2|1201|4330..10.|123150628190a1d0e0',
+  '-DSFDO-OFGLB-CDCHE|106/6/13/114|4|5|2011|431..3130|02346586a5d6',
+  '-GLSC-THTWLF-OTHTDH-ME|108|5|6|0210|41113.13.|001022637482f1',
+  '-DSSOO-CSHTT-TSHTTOE|107|3|0|1001|4.1311.00|06387896d5f3',
+  '-HTHHFS-SHCWLF-BWLHHSE|108|3|1|2111|430211002|0314557482d0e1f0',
+  '-GLSC-OSFOC-OFOTGLE|108|4|3|0200|311.00.|001234566495d6e4',
+  '-SSBS-RFOD-CDFOTE|107/6/13/98|3|4|1010|3012.32|0516657482a4d2f0',
+  '-HRH-BSTGL-OFGLCDE|107|4|2|2100|310233.|265566788898d6',
+  '-GLSBS-DTHTSB-HTHTOWLE|108|4|5|0210|4322..111|03255466758493d5e6f8',
+  '-OSSC-TTOWLO-SHDTWLTE|108|3|5|1100|21020|1150617090d0e1f0',
+  '-TOCH-TFOFHT-BSFRE|107|4|0|2210|3102.00|001020306080d2e0f0',
+  '-SRS-CDHC-BSHTOE|108/6/13/117|4|1|0001|421111230|223051637597d8e8f6',
+  '-DSC-OTTOTO-HTOTHT-ME|109|5|6|1100|41300301.|133253617391a0d2e0f1',
+  '-SDSGL-ORTO-WLCDTE|108|3|4|2211|40.002220|132453617385a4d6f5',
+  '-STSB-FSFFHS-HCHTOTE|108|3|2|0001|431.01122|16355667758394a6e7f8',
+  '-WLOHT-FHGLC-GLFHCHE|109|4|5|1110|42231.1.3|1020305170a0d1',
+  '-SBWL-FOFOC-WLRSFE|110/6/13/101|3|6|2000|4.3121131|06183658687697a8d8e8f8',
+  '-HGLB-CHTHT-HTTHTHE|110|4|0|0110|22003|005080d2e3f1',
+  '-DHSB-RHTD-BSHTHE|110/6/13/101|4|1|1200|403031212|0120305263d1e3f1',
+  '-TTSGLS-CHWLSO-FFDWLTDE|109|3|5|2010|3..2123|0514253755647583a5d7e6f8',
+  '-OCSB-OGLHFOFO-FHTRHE|109|4|4|0100|32.3331|051627385664d3e1f0',
+  '-SRO-FTOCC-BSTWLFE|110/6/14/119|4|2|1210|4.32..2.3|13243354667486d4e5f3',
+  '-DR-FOFOTO-FOFOC-ME|110|5|6|2011|4..21.331|021123325492d3',
+  '-SHDSS-HHTGLH-CDTRE|110|3|6|0200|21312|2251607294a3d1e2f4',
+  '-DSFTST-FSBSTDT-TSCDFOE|110|3|0|1011|43.2.1113|14526483a4d5e3',
+  '-OHCH-DHODFD-CHDGLHE|109|4|1|2101|4.2233003|023150617090a2d4e2f4',
+  '-OCDWL-FHOFWLB-FDDSTODE|110/7/16/101|3|3|0210|3...321|03253758667896a5d6e5f6',
+  '-SDTSB-OTHTRF-HTHTDCE|110|4|4|1000|2010.|1361728090a0d0e0f0',
+  '-TOSB-THTDFO-TSBWLHE|110/6/13/101|4|2|2111|42.300130|10507180e2',
+  '-THWLS-TOWLDC-HDFROE|110|3|5|0200|22203|5061a0e2f3',
+  '-DSGLB-HTHTHTGL-HDCHTOE|111|4|6|1111|300.233|0032516072a0e1f2',
+  '-TSTOTD-TOHTOSB-GLCCDE|111/7/16/120|4|0|2201|30..233|1564728495a6d4e2f3',
+  '-DCHTO-THTOF-TOFOT-R-ME|111|5|6|0000|3.13132|0312233557788695a3d2e1f0'
 ];
 const THEMES = [['ふたごの ばん', 'TWIN TIME'], ['のび〜る ばん', 'STREEETCH'], ['おきゃくさんの ばん', 'NEW GUEST'], ['ウラで るん', 'OFF BEAT'], ['ぐるぐる まわる', 'ROUND & ROUND'], ['ゆっくり ゆらゆら', 'EASY NOW'], ['いろいろ まぜて', 'MIX UP']];
 const FEAT = {   // what a letter looks like on the intro screen: [demo bars, icon, words]
-  T: ['T', 'twinhit', '2本の指で<br>同時タップ'], H: ['H', 'hold', 'おしたまま<br>のび〜る'], F: ['F', 'feint', ''], O: ['O', 'tap', '半拍 おくれて<br>タップ'], R: ['R', 'tempo', '3つで<br>ぐるぐる'], W: ['W L', 'pu', 'よびかけが<br>ゆっくり'], G: ['G L', 'full', 'なが〜く<br>おしたまま'], D: ['D', 'hit', '2回 つづけて<br>タップ'], M: ['M', 'mash', 'さいごは<br>5れんだ！'], S: ['S', 'hit', 'ピッタリで<br>タップ！']
+  T: ['T', 'twinhit', '2本の指で<br>同時タップ'], H: ['H', 'hold', 'おしたまま<br>のび〜る'], F: ['F', 'feint', ''], O: ['O', 'tap', '半拍 おくれて<br>タップ'], R: ['R', 'tempo', '3つで<br>ぐるぐる'], W: ['W L', 'pu', 'よびかけが<br>ゆっくり'], G: ['G L', 'full', 'なが〜く<br>おしたまま'], D: ['D', 'hit', '2回 つづけて<br>タップ'], M: ['M', 'mash', 'さいごは<br>5れんだ！'], S: ['S', 'hit', 'ピッタリで<br>タップ！'],
+  C: ['C', 'pu', 'まねして<br>タンタカタン'], B: ['B', 'hit', 'みじかい<br>5れんだ']
 };
-const NEW_MIX = {   // stages where two known moves meet for the first time: demo, practice, song
+const NEW_MIX = {   // stages where two known moves meet for the first time: demo, practice, song. The last entry 1 = a new move, not a mix
+  12: ['タンタカタン', 'C', [['pu', 'なかまが<br>タンタカタン'], ['tempo', 'よくきいて<br>おぼえる'], ['hit', 'まねして<br>4回 タップ']], 1],
+  16: ['みじかい れんだ', 'B', [['pu', '「ぷ、ぷ」の<br>あとに'], ['hit', 'おなじ 間隔で<br>5回 タップ'], ['full', 'おわったら<br>ひとやすみ']], 1],
   11: ['ふたご → ウラ', 'T O', [['twinhit', 'ふたごの<br>すぐ あとに'], ['pu', '半拍 おくれて<br>ぷ、ぷ'], ['hit', 'ウラで<br>タップ！']]],
   21: ['のび〜る → ふたご', 'H T', [['hold', 'のび〜るを<br>はなしたら'], ['split', 'すぐ<br>わかれる'], ['twinhit', '2本の指で<br>同時タップ']]],
   31: ['おきゃくさん → ウラ', 'F O', [['feint', ''], ['nohand', ''], ['hit', 'つぎは ウラで<br>タップ！']]],
@@ -639,21 +669,22 @@ const NEW_MIX = {   // stages where two known moves meet for the first time: dem
   51: ['ゆれる テンポ', 'S S S S S S', [['tempo', 'とちゅうで<br>はやくなる'], ['pu', '「ぷ、ぷ」を<br>よくきく'], ['hit', '輪に<br>ついていく']]]
 };
 const GRAD_SONG = { 50: 1, 100: 1 };
+const barsOf = ch => [...ch].flatMap(c => c === 'R' ? ['R', '.', '.'] : c === 'C' || c === 'B' ? [c, '.'] : [c]);
 ROWS.forEach((row, i) => {
   const no = i + 6, [ch, bpm, heads, th, pk, arp, riff] = row.split('|'), ri = Math.floor((no - 1) / 10), K = REGIONS[ri], [cp, gp, bp, sw] = [...pk].map(Number), grad = GRAD_SONG[no], boss = no % 10 === 0;
-  const bars = [...ch].flatMap(c => c === 'R' ? ['R', '.', '.'] : [c]), rests = bars.map((c, b) => c === '-' ? b : -1).filter(b => b > 0), v = String(bpm).split('/').map(Number);
+  const bars = barsOf(ch), rests = bars.map((c, b) => c === '-' ? b : -1).filter(b => b > 0), v = String(bpm).split('/').map(Number);
   const tempo = v.length < 2 ? [[0, v[0]]] : [[0, v[0]], [v[1] * 4, v[0]], [v[2] * 4, v[3]], [(v[2] + 1) * 4, v[3]], [(bars.length - 2) * 4, v[0]]];
   // a graduation song walks once more through the chords of the five skies behind it
   const prog = grad ? REGIONS.slice(ri - 4, ri + 1).flatMap(k => k.prog[0].concat(k.prog[0].slice(0, 1))) : K.prog[cp];
   const song = { tempo, root: K.root, scale: K.scale, prog, rate: 1, chord: K.chord, swing: sw ? .08 : 0, groove: grad ? 'matsuri' : K.groove[gp], build: [0, 1, 1 + (no % 10 > 3 || boss ? 1 : 0), 2], bass: [grad ? 'festival' : K.bass[bp], K.bs], pad: K.pad,
     arp: { inst: K.inst, rate: +arp[0], oct: no % 2 ? 24 : 12, pat: [...arp.slice(1)].map(c => c === '.' ? null : +c) },
     riff: { inst: K.lead, oct: K.lead === 'musicbox' || K.lead === 'bell' ? 12 : 0, notes: riff.match(/../g).map(q => [parseInt(q[0], 16) / 2, +q[1], .45]) }, fill: grad ? 'taiko' : K.fill };
-  const has = c => bars.includes(c), lead = [['T'], ['H', 'G'], ['F'], ['O'], ['R'], ['W'], []][th], order = [...lead, 'F', 'T', 'G', 'R', 'H', 'O', 'W', 'D', 'S'].filter((c, k, l) => has(c) && l.indexOf(c) === k), feats = boss ? order.slice(0, 2).concat('M') : order.slice(0, 3), mix = NEW_MIX[no];
+  const has = c => bars.includes(c), lead = [['T'], ['H', 'G'], ['F'], ['O'], ['R'], ['W'], []][th], order = [...lead, 'C', 'B', 'F', 'T', 'G', 'R', 'H', 'O', 'W', 'D', 'S'].filter((c, k, l) => has(c) && l.indexOf(c) === k), feats = boss ? order.slice(0, 2).concat('M') : order.slice(0, 3), mix = NEW_MIX[no];
   while (feats.length < 3) feats.push('S');
   const d2 = feats.slice(0, 2).map(c => FEAT[c][0]).join(' ');
   const S = { no, name: K.name, region: ri, n: +heads, sub: THEMES[th][0], icon: 'tap', col: K.col, song, wide: 1.2, easyBars: 4, chart: bars.join(' '), sky: K.sky, line: K.line, neon: K.neon, neb: grad ? 'festival' : K.neb, nc: K.neon[2], gen: true, grad, giant: has('M'), hint: '',
     sec: [[1, THEMES[th][1], THEMES[th][0]]].concat(rests.map((b, k) => k === rests.length - 1 ? boss ? [b, 'GIANT!', 'がったい！ 5れんだ'] : [b, 'FINALE', 'さいごの ひとおどり'] : [b, ['KEEP GOING', 'DEEPER', 'ALMOST THERE'][k % 3], ['そのちょうし', 'もっと おくへ', 'もうすこし'][k % 3]])),
-    demo: mix ? mix[1] : boss ? feats[0] === 'S' ? 'S M' : FEAT[feats[0]][0] + ' M' : d2, prac: mix ? no === 51 ? mix[1] : mix[1] + ' ' + mix[1] : boss ? d2 + ' M' : d2 + ' ' + d2, steps: mix ? mix[2] : feats.map(c => FEAT[c].slice(1)), mix: mix && mix[0] };
+    demo: mix ? mix[1] : boss ? feats[0] === 'S' ? 'S M' : FEAT[feats[0]][0] + ' M' : d2, prac: mix ? no === 51 ? mix[1] : mix[1] + ' ' + mix[1] : boss ? d2 + ' M' : d2 + ' ' + d2, steps: mix ? mix[2] : feats.map(c => FEAT[c].slice(1)), mix: mix && mix[0], fresh: !!(mix && mix[3]) };
   if (no === 51) S.dt = [[0, v[0]], [8, v[0]], [16, v[3]]];   // its demo leans too
   STAGES.push(S);
 });
@@ -767,6 +798,10 @@ function token(S, tk, B, ev, targets, wide) {
     case 'H': pu(0, 1, 0); tg(2, { type: 'hold', dur: 1.5 }); break;
     case 'G': pu(0, 1, 0); tg(2, { type: 'hold', dur: 3 }); break;
     case 'F': pu(0, 1, 0, true); tg(2, { type: 'feint', noDuck: true }); break;
+    /* tan-taka-tan: the callers sing the figure, one bar later you give it back. A burst: five quick taps landing on the next bar, then rest */
+    case 'C': [0, 1, 1.5, 2].forEach((o, i) => { const b = B + o, w = i % Math.max(1, S.n - 1); ev.push({ b, k: 'pu', who: w, pan: lerp(-0.5, 0.1, w / Math.max(1, S.n - 2)), m: degMidi(S, low(chordAt(S, b)) + [4, 5, 5, 6][i]) }); });
+      [4, 5, 5.5, 6].forEach((o, i) => tg(o, { m: degMidi(S, low(chordAt(S, B + o)) + [9, 8, 8, 7][i]), ph: 'C', n: i, of: 4, pb: B + 4, noDuck: i === 2 })); break;
+    case 'B': pu(0, 1, 0); for (let i = 0; i < 5; i++) tg(2 + i / 2, { m: degMidi(S, low(chordAt(S, B + 2)) + [5, 5, 6, 6, 7][i]), ph: 'B', n: i, of: 5, pb: B + 2, w: Math.max(1.2, wide), noDuck: i > 0 }); break;
     case 'M': pu(0, 1, 0); for (let i = 0; i < 5; i++) tg(2 + i / 2, { type: 'mash', n: i, m: degMidi(S, [2, 3, 4, 6, 7][i]), w: 1.2, noDuck: i > 0 }); break;
   }
 }
@@ -791,10 +826,26 @@ function settleBacking(ev, targets, calls, M, until) {
   if (sw) out.forEach(e => { if (e.sw) { const f = e.b - Math.floor(e.b); e.b += f <= .5 ? f / .5 * sw : (1 - f) / .5 * sw; } });
   return out;
 }
+/* a burst never runs faster than BURST_GAP, whatever the tempo. Where half a beat is shorter than that, only the burst's own taps move apart:
+   the first stays on its beat, unless the rest after the burst would drop under BURST_REST; then the burst starts earlier by just that much */
+const BURST_GAP = 0.2801, BURST_REST = 3.0005;   // s: 0.28 and 3.0, a hair over so rounding never falls below
+function spaceBursts(ev, targets, time) {
+  const beatAt = (sec, near) => { let a = near - 4, z = near + 8; for (let i = 0; i < 48; i++) { const m = (a + z) / 2; if (time(m) < sec) a = m; else z = m; } return z; };
+  const lay = (g, b0) => g.reduce((l, t, i) => { if (!i) return [b0]; const p = l[i - 1], half = p + g[i].b - g[i - 1].b; l.push(time(half) - time(p) >= 0.28 ? half : beatAt(time(p) + BURST_GAP, p)); return l; }, []);
+  for (const first of targets.filter(t => t.ph === 'B' && t.n === 0)) {
+    const g = targets.filter(t => t.ph === 'B' && t.pb === first.pb), from = first.b; let l = lay(g, from);
+    if (l[4] === g[4].b) continue;   // slow enough as written
+    const next = Math.min(...targets.filter(t => t.b > g[4].b).map(t => t.b)), short = Number.isFinite(next) ? BURST_REST - (time(next) - time(l[4])) : 0;
+    if (short > 0) l = lay(g, beatAt(time(from) - short, from));
+    ev.forEach(e => { if (e.k === 'duck' && e.b === from) e.b = l[0]; });
+    g.forEach((t, i) => { t.b = l[i]; });
+  }
+}
 function buildSong(si, recipe) {
   const S0 = STAGES[si === undefined ? G.stage : si], S = recipe ? Object.assign({}, S0, { song: recipe }) : S0, M = S.song, bars = S.chart.split(' '), time = makeTime(S.song.tempo);
   const ev = [], targets = [];
   bars.forEach((tk, bar) => token(S, tk, bar * 4, ev, targets, bar <= S.easyBars ? S.wide : 1));
+  spaceBursts(ev, targets, time);
   const END = bars.length, fills = S.sec.slice(1).map(s => s[0]);
   const calls = ev.filter(e => e.k === 'pu'), back = [];
   const secIdx = bar => { let s = -1; S.sec.forEach((x, i) => { if (bar >= x[0]) s = i; }); return s; };
@@ -825,8 +876,9 @@ function fillBar(S, B0, d) {   // the bar that leads into a new section
   }
 }
 function buildPractice(si, list, tail) {   // demo and practice: calls, answers and a soft backing. The backing runs `tail` beats past the end, so the next run can join without a gap.
-  const S = STAGES[si], ev = [], targets = [], slow = Math.min(112, S.song.tempo[0][1]), LEN = { M: 8, R: 12 };
+  const S = STAGES[si], ev = [], targets = [], slow = Math.min(112, S.song.tempo[0][1]), LEN = { M: 8, R: 12, C: 8, B: 8 };
   let B = 0; list.forEach(tk => { token(S, tk, B, ev, targets, 1.25); B += LEN[tk] || 4; });
+  spaceBursts(ev, targets, makeTime(S.dt || [[0, slow]]));
   if (list.includes('M')) ev.push({ b: B - 3, k: 'all' });
   const calls = ev.filter(e => e.k === 'pu'), end = B + tail, back = [];
   for (let b = 0; b < end; b += 4) back.push(...layBar(S, b, 0, b >= B, { thin: true }).filter(e => e.b < end));
@@ -849,13 +901,13 @@ const maxMemo = [], maxOf = i => { if (maxMemo[i]) return maxMemo[i]; let s = PE
    2. did the top score fall? both tops are counted from the charts themselves
    Both yes: best, rank and stars go back to "not played", since that best could never be beaten. The stage beyond stays open.
    Otherwise the record stays as it is ---------- */
-const chartText = ch => [...ch.replace(/[ .]/g, '')].flatMap(c => c === 'R' ? ['R', '.', '.'] : [c]).join(' ');
+const chartText = ch => barsOf(ch.replace(/[ .]/g, '')).join(' ');
 function topOf(no, chart) {   // the best possible score of any chart of a stage; the same sum as maxOf()
   const T = []; chart.split(' ').forEach((tk, bar) => token(STAGES[no - 1], tk, bar * 4, [], T, 1));
   return T.reduce((s, t, k) => s + Math.round(300 * comboMul(k + 1)), PERF_BONUS + NOMISS_BONUS);
 }
 function chartChange(no, rev) {
-  const S = STAGES[no - 1], was = PAST_CHARTS[no] && PAST_CHARTS[no][rev]; if (!was || rev === S.rev) return { changed: false, lower: false };
+  const S = STAGES[no - 1], was = PAST_CHARTS[no] && PAST_CHARTS[no][rev - 1]; if (!was || rev === S.rev) return { changed: false, lower: false };
   const a = chartText(was), b = chartText(S.chart), from = topOf(no, a), to = topOf(no, b); return { changed: a !== b, lower: a !== b && to < from, from, to };
 }
 function settleRecords() {
@@ -1012,7 +1064,7 @@ function sPu(G, t, m, who, pan) {
 }
 /* "run" — the player's answer. It is the melody's resolution AND the backbeat clap. */
 function sRun(G, t, m, q, power) {   // power: weight of the hit, 1 = full
-  const dest = panTo(G, power === 0 ? 0.05 : 0.42, G.voice);
+  let dest = panTo(G, power === 0 ? 0.05 : 0.42, G.voice); if (power === 0) { const c = G.ctx.createGain(); c.gain.value = 0.68; c.connect(dest); dest = c; }   // the last quick tap shares its moment with the final chord
   let f = mtof(m);
   if (q === 'bad') { const offs = [6, -5, 1, -1, 8, -3]; f = mtof(m + offs[Math.floor(Math.random() * offs.length)] + (Math.random() - 0.5) * 0.6); }
   const dur = q === 'great' ? 0.5 : q === 'good' ? 0.38 : 0.55;
@@ -1030,13 +1082,13 @@ function sRun(G, t, m, q, power) {   // power: weight of the hit, 1 = full
   const bg = env(G, t, 0.003, q === 'great' ? 0.2 : 0.1, 0.34, dest), bo = osc(G, 'sine', f * 2, t, t + 0.45);
   const mo = osc(G, 'sine', f * 4, t, t + 0.45), mg = G.ctx.createGain(); mg.gain.setValueAtTime(f * 2.5, t); mg.gain.exponentialRampToValueAtTime(1, t + 0.3); mo.connect(mg); mg.connect(bo.frequency); bo.connect(bg);
   // clap: the backbeat that the backing left out
-  const cv = q === 'great' ? power < 0.5 ? 0.42 : 0.55 : 0.36;
+  const cv = q === 'great' ? power === 0 ? 0.26 : power < 0.5 ? 0.42 : 0.55 : 0.36;
   [0, 0.009, 0.021].forEach((dt, i) => { const cg = env(G, t + dt, 0.001, cv * (i === 2 ? 1 : 0.6), i === 2 ? 0.13 : 0.012, G.drum); noiseSrc(G, t + dt, 0.2).connect(filt(G, 'bandpass', 1350, 1.1, cg)); });
   // a little body thump
   const tg = env(G, t, 0.002, q === 'great' ? power === undefined ? 0.45 : 0.1 + 0.35 * power : 0.3, 0.1, G.drum), to = osc(G, 'sine', 120, t, t + 0.16); to.frequency.exponentialRampToValueAtTime(55, t + 0.1); to.connect(tg);
   if (q === 'great' && power !== 0) sWeight(G, t, f, power === undefined ? 1 : power);
 }
-const weightOf = tg => tg.type !== 'mash' ? 1 : tg.n === 4 ? 0 : .3;   // quick taps stay light, and the last one lands together with the big final drum
+const weightOf = tg => tg.ph ? tg.n === tg.of - 1 ? .8 : tg.ph === 'B' ? .3 : tg.n ? .5 : .8 : tg.type !== 'mash' ? 1 : tg.n === 4 ? 0 : .3;   // quick taps stay light, and the last one lands together with the big final drum
 /* what makes a PERFECT land: a deep drop, the note two octaves down, and a short knock under the finger */
 function sWeight(G, t, f, p) {
   const low = f / 4 < 90 ? f / 2 : f / 4;
@@ -1889,13 +1941,13 @@ function processVis(now, L) {
     if (v.kind === 'all') { if (STAGES[G.stage].grad && G.mode === 'song') for (let q = 0; q < 7; q++) G.vis.push({ t: v.t + 0.15 + q * 0.24, kind: 'fire', x: 0.2 + 0.6 * frac(q * 0.618), y: 0.17 + 0.16 * frac(q * 0.37), c: [['#ffe27a', '#ffffff'], ['#ff58d8', '#ffc0f0'], ['#5ff2ff', '#ffffff']][q % 3] }); react('all'); slimes.forEach(s => { if (s.i !== ME) s.anim = { kind: 'all', t0: v.t, dir: s.i % 2 ? 1 : -1 }; }); addSpark(L.cx, L.gy - L.S * 30, 44, ['#5ff2ff', '#ff58d8', '#ffffff', '#ffe27a'], L.S * 60); addSpark(L.cx, L.gy - L.S * 20, 16, [PALS[me()].body, PALS[me()].hi], L.S * 50, 'goo'); continue; }
     const tg = v.tg, type = tg ? tg.type : '', sl = slimes[gi ? ME : v.i], twin = type === 'twin', x = gi || twin ? L.cx : v.i === ME ? L.me : L.xs[v.i], y = L.gy - (gi ? L.B * 66 : L.S * 40), K = PALS[me()];
     let kind = v.kind;
-    if (kind === 'great' && type === 'hold') kind = 'snap'; else if (type === 'mash' && (kind === 'great' || kind === 'good')) kind = 'mash';
+    if (kind === 'great' && type === 'hold') kind = 'snap'; else if ((type === 'mash' || tg && tg.ph) && (kind === 'great' || kind === 'good')) kind = 'mash';
     const an = { kind, t0: v.t, v: Math.floor(Math.random() * 3), dir: Math.random() < 0.5 ? -1 : 1, len: v.len };
     if (sl === slimes[ME] || v.kind === 'poke') react(kind, Object.assign(an, { kept: v.kept }, v.kind === 'poke' ? { left: v.i !== ME } : twin && tg.both === false ? { left: !tg.side } : {})); else sl.anim = an;
     const when = v.side === 'early' ? '・はやい' : v.side === 'late' ? '・おそい' : '', goos = n => { for (const q of twin ? [L.xs[0], L.me] : [x]) addSpark(q, L.gy - L.S * 10, n, [K.body, K.lite, K.hi], L.S * 38, 'goo'); };
     if (v.kind === 'pu') pop(x, y - (gi ? L.B * 34 : L.S * (L.n > 3 ? 12 : 4)), 'ぷ', '', PALS[CREW[v.i]].hi, 0.9);
     else if (v.kind === 'poke' || v.kind === 'hold') { goos(5); if (v.kind === 'hold') pop(x, y - L.S * 14, 'のび〜る', '', '#c8ffe8', 0.95); }
-    else if (v.kind === 'great') { pop(x, y - L.S * 28, 'PERFECT', v.kept ? 'ナイス！' : twin ? 'ふたり いっしょ！' : type === 'mash' ? 'れんだ ' + (tg.n + 1) + '/5' : 'ぴったり', '#5ff2ff', gi ? 1.2 : 1); addSpark(x, y + L.S * 6, 16, ['#5ff2ff', '#ff58d8', '#ffffff'], L.S * 45); goos(8); for (const q of twin ? [L.xs[0], L.me] : [x]) twinkle(q, L.gy - L.S * 8, L.S * (gi ? 60 : 30), L.S * (gi ? 70 : 40), twin ? 4 : 6); }
+    else if (v.kind === 'great') { pop(x, y - L.S * 28, 'PERFECT', v.kept ? 'ナイス！' : twin ? 'ふたり いっしょ！' : type === 'mash' || tg.ph === 'B' ? 'れんだ ' + (tg.n + 1) + '/5' : tg.ph ? ['タン', 'タ', 'カ', 'タン！'][tg.n] : 'ぴったり', '#5ff2ff', gi ? 1.2 : 1); addSpark(x, y + L.S * 6, 16, ['#5ff2ff', '#ff58d8', '#ffffff'], L.S * 45); goos(8); for (const q of twin ? [L.xs[0], L.me] : [x]) twinkle(q, L.gy - L.S * 8, L.S * (gi ? 60 : 30), L.S * (gi ? 70 : 40), twin ? 4 : 6); }
     else if (v.kind === 'good') { pop(x, y - L.S * 24, 'GOOD', twin && !tg.both ? 'かたほう だけ' : 'まあまあ' + when, '#d3c4ff', 0.9); goos(3); }
     else if (v.kind === 'bad') { pop(x, y - L.S * 26, v.stray ? 'OOPS' : 'BAD', v.stray ? 'からぶり' : 'はずれる' + when, '#ff8fb8', 0.9); addSpark(x, L.gy - L.S * 4, 6, ['#6c7aa6', '#9aa6c8'], L.S * 25); }
     else { pop(x, y - L.S * (v.kind === 'trap' ? 40 : 18), 'MISS', v.early ? 'はなすのが はやい' : 'しょぼん…', v.kind === 'trap' ? '#ff6ac0' : '#a9bde3', 0.9); setPart(x + L.S * 14, y + L.S * 12, 0, L.S * 12, 0.9, '#8fd8ff', 'drop'); }
@@ -1952,39 +2004,69 @@ let warmKey = '', warmRing = [];
 function warmRings(L) {   // the ring pictures of a stage are painted one per frame while the intro bars play, not in the middle of a beat
   const key = G.mode + G.stage + '|' + L.S + '|' + DPR + '|' + G.T0;
   if (key !== warmKey) { warmKey = key; warmRing = []; const T = new Set(G.targets.map(t => t.type));
-    for (const t of T) { const S = t === 'mash' ? L.B : L.S, R0 = S * (t === 'mash' ? 45 : t === 'feint' ? 28 : 24), g = t === 'mash' ? 0.75 : 1.25; for (const p of KIND_COL[t] ? [1, 0] : [1, .5, .4375, .375, .3125, .25, .1875, .125, .0625, 0]) warmRing.push(() => ringStamp(t, S, R0, g, p)); if (t === 'hold') ['', '#5affb4', '#ffe27a'].forEach(c => warmRing.push(() => gaugeStamp(S, R0 + S * 5, c))); } }
+    for (const t of T) { const S = t === 'mash' ? L.B : L.S, R0 = S * (t === 'mash' ? 45 : t === 'feint' ? 28 : 24), g = growOf(t); for (const p of KIND_COL[t] ? [1, 0] : [1, .5, .4375, .375, .3125, .25, .1875, .125, .0625, 0]) warmRing.push(() => ringStamp(t, S, R0, g, p)); if (t !== 'feint') warmRing.push(() => frameStamp(S, R0, 0), () => frameStamp(S, R0, 1), () => flashStamp(S, R0)); if (t === 'hold') ['', '#5affb4', '#ffe27a'].forEach(c => warmRing.push(() => gaugeStamp(S, R0 + S * 5, c))); } }
   if (warmRing.length) warmRing.shift()();
 }
-/* the frame tells the moment by itself, before any verdict: a pale gold band is the way in, the frame is gold for exactly as long as a touch
-   would be PERFECT (W_GREAT), and it flares once at the very instant the ring sits on it. Quick taps only flare; the trick slime gets nothing */
-const JUST = '255,214,96';
-function drawJust(cx, cy, R0, S, dtt, span, grow, win, warm) {
-  const ad = Math.abs(dtt), on = win ? clamp((win - ad) / 0.03, 0, 1) : 0, fl = Math.pow(dtt >= 0 ? clamp(1 - dtt / 0.075, 0, 1) : clamp(1 + dtt / 0.13, 0, 1), 1.6) * (reduced ? 0.55 : 1);
-  const arc = (r, w, c, a) => { if (a < 0.01) return; ctx.strokeStyle = `rgba(${c},${Math.min(1, a).toFixed(3)})`; ctx.lineWidth = w; ctx.beginPath(); ctx.arc(cx, cy, r, 0, TAU); ctx.stroke(); };
-  if (win && dtt > 0) { const w = R0 * grow * win / span; arc(R0 + w / 2, w, JUST, 0.2 * clamp((1 - dtt / span) * 2.2, 0, 1) * (1 - 0.5 * on)); }
-  if (on > 0) { arc(R0, S * 6, JUST, 0.24 * on); arc(R0, S * 2, JUST, 0.95 * on); }
-  if (fl > 0.02) {
-    const k = 1 + 0.25 * warm;
-    ctx.fillStyle = `rgba(${JUST},${(0.16 * fl).toFixed(3)})`; ctx.beginPath(); ctx.arc(cx, cy, R0, 0, TAU); ctx.fill();
-    arc(R0, S * 11 * k, JUST, 0.26 * fl); arc(R0, S * 6 * k, JUST, 0.75 * fl); arc(R0, S * 2.2, '255,250,232', fl);
-    ctx.fillStyle = `rgba(255,246,214,${fl.toFixed(3)})`; const q = Math.max(2, Math.round(S * 1.8)); for (let i = 0; i < 4; i++) { const c = Math.round(Math.cos(i * TAU / 4)), n = Math.round(Math.sin(i * TAU / 4)), r0 = R0 + S * 4, len = S * 5 * fl; ctx.fillRect(Math.round(cx + c * (r0 + len / 2) - (c ? len : q) / 2), Math.round(cy + n * (r0 + len / 2) - (n ? len : q) / 2), Math.round(c ? len : q), Math.round(n ? len : q)); }
+/* THE MOMENT, told by one picture: a ring shrinks onto a solid frame of its own thickness. The gap between them is tinted, so what you watch is a gap closing.
+   Closed = now: the frame flares gold and JUST! stands on it. The frame is gold for exactly as long as a touch would be PERFECT (W_GREAT).
+   Frame, gold frame and flare are pictures painted once; each costs one drawImage */
+const growOf = type => type === 'mash' ? 0.75 : type === 'feint' ? 1.25 : 1.5;      // how much wider than the frame a ring starts
+const JUST_GOLD = '#ffd660', JUST_HOLD = 0.34;                                       // s: how long JUST! stays
+function frameStamp(S, R, gold) {
+  const h = Math.ceil(R + S * 6);
+  return stamp('frame|' + S + '|' + R + '|' + gold, h, h, h * 2, h * 2, x => { const ring = (w, c) => { x.lineWidth = w; x.strokeStyle = c; x.beginPath(); x.arc(0, 0, R, 0, TAU); x.stroke(); };
+    if (gold) { ring(S * 8, 'rgba(255,200,70,.22)'); ring(S * 4.6, 'rgba(90,50,0,.55)'); ring(S * 3.4, JUST_GOLD); } else { ring(S * 4, 'rgba(5,7,25,.6)'); ring(S * 2, '#ffffff'); } });
+}
+function flashStamp(S, R) {
+  const h = Math.ceil(R + S * 19);
+  return stamp('flash|' + S + '|' + R, h, h, h * 2, h * 2, x => { const ring = (w, c) => { x.lineWidth = w; x.strokeStyle = c; x.beginPath(); x.arc(0, 0, R, 0, TAU); x.stroke(); };
+    x.fillStyle = 'rgba(255,214,96,.2)'; x.beginPath(); x.arc(0, 0, R, 0, TAU); x.fill();
+    ring(S * 17, 'rgba(255,190,60,.2)'); ring(S * 11, 'rgba(255,200,70,.4)'); ring(S * 6, JUST_GOLD); ring(S * 3, '#fffbe8');
+    x.fillStyle = '#fff3c0'; for (let i = 0; i < 8; i++) { x.save(); x.rotate(i * TAU / 8); const q = Math.max(2, S * (i & 1 ? 1.4 : 2.2)); x.fillRect(R + S * 7, -q / 2, S * (i & 1 ? 5 : 10), q); x.restore(); } });
+}
+const cleanHit = tg => tg.state === 0 || tg.state === 6 || (tg.state === 1 || tg.state === 5) && (tg.q ? tg.q === 'great' : true);   // untouched so far, or touched right
+function drawMoment(tg, xs, cy, R0, S, dtt) {
+  const win = W_GREAT * tg.w, on = tg.type === 'mash' || tg.ph === 'B' ? 0 : (tg.state === 0 || tg.state === 6) ? clamp((win - Math.abs(dtt)) / 0.025, 0, 1) : 0;
+  const fl = !cleanHit(tg) ? 0 : (dtt > 0 ? Math.pow(clamp(1 - dtt / 0.05, 0, 1), 1.5) : clamp(1 + dtt / 0.2, 0, 1)) * (reduced ? 0.6 : 1), out = clamp(-dtt / 0.2, 0, 1);
+  const word = dtt <= 0 && dtt > -JUST_HOLD && cleanHit(tg) && tg.type !== 'mash' && (!tg.ph || tg.n === 0 || tg.n === tg.of - 1);
+  for (const cx of xs) {
+    if (on > 0) { ctx.globalAlpha = on; put(frameStamp(S, R0, 1), cx, cy); }
+    if (fl > 0.02) { ctx.globalAlpha = fl; put(flashStamp(S, R0), cx, cy, 1 + 0.16 * out); }
+    if (word) { const e = -dtt; ctx.globalAlpha = clamp((JUST_HOLD - e) / 0.12, 0, 1); const fs = Math.max(20, S * 10.5); putText(textStamp('JUST' + S, [['JUST!', fs, `700 $px ${F_EN}`, JUST_GOLD, 0, 'rgba(40,16,0,.92)']]), cx, cy - R0 - S * 5, e < 0.05 ? 0.75 + e * 9 : e < 0.12 ? 1.2 - (e - 0.05) * 2.857 : 1); ctx.imageSmoothingEnabled = true; }
+  }
+  ctx.globalAlpha = 1;
+}
+/* the beat of a phrase, written out under you: one stone per tap, set apart as far as they are in time. The callers' round lights them once, then it is your turn */
+function drawPhrase(list, L, now) {
+  const a = list[0], S = L.S, step = 15, q = Math.round(S * 4.2), span = list[list.length - 1].b - a.b, x0 = clamp(L.me, S * (span * step / 2 + 5), W - S * (span * step / 2 + 5)) - S * span * step / 2, y = Math.round(L.gy + S * 17);
+  const call = a.ph === 'C' ? 4 * a.spb : 0;
+  for (const t of list) {
+    const x = Math.round(x0 + (t.b - a.b) * step * S), d = now - t.t, sung = call && d > -call && d < -call + 0.2, c = t.state === 1 ? JUST_GOLD : t.state === 2 ? '#cbb6ff' : t.state >= 3 && t.state < 5 ? '#56608c' : sung ? '#ffffff' : '#7f93c8', k = sung || t.state === 1 && now - t.hitAt < 0.12 ? 1.5 : 1, w = Math.round(q * k);
+    ctx.fillStyle = 'rgba(5,7,25,.75)'; ctx.fillRect(x - w / 2 - 2, y - w / 2 - 2, w + 4, w + 4); ctx.fillStyle = c; ctx.fillRect(x - w / 2, y - w / 2, w, w);
   }
 }
 function drawRings(L, now) {
-  const dots = new Map(), just = []; warmRings(L);
+  const dots = new Map(), moments = []; warmRings(L);
   const warm = G.warm += (Math.min(1, G.hot / 12) - G.warm) * 0.07;   // 0 .. 1 over twelve PERFECTs in a row; one slip cools it down
+  let first = null, busy = false, phrase = null;
+  for (const tg of G.targets) { const d = tg.t - now;
+    if (tg.ph && !phrase && d < tg.spb * (tg.ph === 'C' ? 4.2 : 2.2) && now < tg.t + (tg.of - 1 - tg.n) * tg.spb + 0.5) phrase = tg.list || (tg.list = G.targets.filter(t => t.pb === tg.pb && t.ph));
+    if (d <= tg.appr && d > -0.3) { if (tg.type === 'feint' || tg.type === 'mash') busy = true; if (!first && tg.state === 0 && d > -0.12 && tg.type !== 'feint') first = tg; } }
   ctx.save(); ctx.imageSmoothingEnabled = true;
+  if (giantK(now) < 1 && (first ? first.type !== 'mash' : playing() && !busy)) { ctx.globalAlpha = first ? 1 : 0.35; put(frameStamp(L.S, L.S * 24, 0), L.me, L.gy - L.S * 16); ctx.globalAlpha = 1; }   // the frame never leaves your place: the eye can rest on it
   for (const tg of G.targets) {
-    const span = tg.appr, dtt = tg.t - now, type = tg.type, S = type === 'mash' ? L.B : L.S, cy = L.gy - S * (type === 'mash' ? 31 : type === 'feint' ? 24 : 16), R0 = S * (type === 'mash' ? 45 : type === 'feint' ? 28 : 24), grow = type === 'mash' ? 0.75 : 1.25;
+    const span = tg.appr, dtt = tg.t - now, type = tg.type, S = type === 'mash' ? L.B : L.S, cy = L.gy - S * (type === 'mash' ? 31 : type === 'feint' ? 24 : 16), R0 = S * (type === 'mash' ? 45 : type === 'feint' ? 28 : 24), grow = growOf(type);
     const xs = type === 'twin' ? [L.xs[0], L.me] : [type === 'mash' ? L.cx : L.me];
+    if (type !== 'feint' && dtt < 0.16 && dtt > -JUST_HOLD) moments.push([tg, xs, cy, R0, S, dtt]);
     if ((tg.state === 0 || tg.state === 6) && dtt <= span && dtt > -0.12) {
-      const p = Math.max(0, dtt / span), near = p < 0.15, base = ringCol(p), kc = KIND_COL[type], [r, g, b] = !kc ? base : near && type !== 'feint' ? [255, 255, 255] : kc, a = Math.min(1, (1 - p) * 3) * (dtt < 0 ? 1 + dtt / 0.12 : 1);
+      const p = Math.max(0, dtt / span), near = p < NEAR, lead = tg === first || type === 'feint', base = ringCol(p), kc = KIND_COL[type], [r, g, b] = !kc ? base : near && type !== 'feint' ? [255, 255, 255] : kc, a = Math.min(1, (1 - p) * 3) * (dtt < 0 ? 1 + dtt / 0.12 : 1) * (lead ? 1 : 0.5);
       const R = R0 * (1 + grow * p);
-      ctx.strokeStyle = `rgba(${r},${g},${b},${a.toFixed(3)})`; ctx.lineWidth = Math.max(2, S * (near ? 1.7 : 1.2)) * (type === 'feint' ? 1 : 1 + 0.25 * warm);
-      const halo = ringStamp(type, S, R0, grow, p);
+      ctx.strokeStyle = `rgba(${r},${g},${b},${a.toFixed(3)})`; ctx.lineWidth = Math.max(2, S * (type === 'feint' ? near ? 1.7 : 1.2 : lead ? 2.2 : 1.3)) * (type === 'feint' ? 1 : 1 + 0.2 * warm);
+      const halo = lead ? ringStamp(type, S, R0, grow, p) : null;
       xs.forEach(cx => {
-        dots.set(cx + type, [cx, cy, R0, type]); if (type !== 'feint') just.push([cx, cy, R0, S, dtt, span, grow, type === 'mash' ? 0 : W_GREAT * tg.w]);
-        ctx.globalAlpha = a * (type === 'feint' ? 0.7 : 1); put(halo, cx, cy, R / halo.R); if (warm > 0.03 && type !== 'feint') { ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = a * 0.65 * warm; put(halo, cx, cy, R / halo.R * (1 + 0.04 * warm)); ctx.globalCompositeOperation = 'source-over'; } ctx.globalAlpha = 1;      // the light around the ring, painted once
+        if (type !== 'feint' && !(cx === L.me && type !== 'mash')) dots.set(cx, [cx, cy, R0, S]); if (type === 'feint') dots.set('feint', [cx, cy, R0, 0]);
+        if (lead && type !== 'feint' && p > 0.02) { const st = ctx.strokeStyle, lw = ctx.lineWidth; ctx.strokeStyle = `rgba(${r},${g},${b},${(0.2 * a).toFixed(3)})`; ctx.lineWidth = R - R0; ctx.beginPath(); ctx.arc(cx, cy, (R + R0) / 2, 0, TAU); ctx.stroke(); ctx.strokeStyle = st; ctx.lineWidth = lw; }   // the gap that closes
+        if (halo) { ctx.globalAlpha = a * (type === 'feint' ? 0.7 : Math.min(1, 0.75 + 0.5 * warm)); put(halo, cx, cy, R / halo.R * (1 + 0.03 * warm)); ctx.globalAlpha = 1; }      // the light around the ring, painted once
         if (type === 'feint') { ctx.setLineDash([S * 5, S * 2.4]); ctx.beginPath(); ctx.arc(cx, cy, R, 0, TAU); ctx.stroke(); ctx.setLineDash([]); return; }
         ctx.beginPath(); ctx.arc(cx, cy, R, 0, TAU); ctx.stroke();
       });
@@ -2003,16 +2085,18 @@ function drawRings(L, now) {
     }
     if (type === 'feint' && tg.state === 0 && dtt <= span && dtt > -0.17) { cross(L.me, cy - S * 34, S * 6, S * 2, '#ff3d9a', dtt / span < NEAR ? 16 : 6); }
   }
-  dots.forEach(([cx, cy, R0, type]) => {   // the dotted circle where the ring should land
-    const S = L.S, X = Math.floor(cx), Y = Math.floor(cy), h = Math.ceil(R0 + 6);
-    put(stamp('dots|' + type + '|' + R0 + '|' + cx + '|' + cy, h, h, h * 2, h * 2, c => { const q = Math.max(2, Math.round(S * 1.25)), n = Math.round(TAU * R0 / (S * 4.6)); c.fillStyle = type === 'feint' ? 'rgba(255,90,170,.85)' : 'rgba(255,255,255,.8)';
+  dots.forEach(([cx, cy, R0, fS]) => {
+    if (fS) { put(frameStamp(fS, R0, 0), cx, cy); return; }
+    const S = L.S, X = Math.floor(cx), Y = Math.floor(cy), h = Math.ceil(R0 + 6);   // the trick slime keeps its pink dots: another shape, not only another colour
+    put(stamp('dots|' + R0 + '|' + cx + '|' + cy, h, h, h * 2, h * 2, c => { const q = Math.max(2, Math.round(S * 1.25)), n = Math.round(TAU * R0 / (S * 4.6)); c.fillStyle = 'rgba(255,90,170,.85)';
       for (let i = 0; i < n; i++) c.fillRect(Math.round(cx + Math.cos(i / n * TAU) * R0 - q / 2) - X, Math.round(cy + Math.sin(i / n * TAU) * R0 - q / 2) - Y, q, q); }), X, Y);
   });
-  just.forEach(q => drawJust(...q, warm));
+  moments.forEach(q => drawMoment(...q));
+  if (phrase && phrase.length) drawPhrase(phrase, L, now);
   ctx.restore();
   if (G.mode === 'practice') {   // short reminder under the stage
-    const next = G.targets.find(t => t.state === 0 || t.state >= 5), si = !next || next.type === 'tap' ? 0 : { twin: 1, hold: 2, feint: 3 }[next.type];
-    label(si === undefined ? '輪に合わせて 5れんだ！' : STAGES[si].hint, L.cx, L.gy + L.S * 34, '#e8f6ff', 6);
+    const next = G.targets.find(t => t.state === 0 || t.state >= 5), si = !next || next.type === 'tap' && !next.ph ? 0 : { twin: 1, hold: 2, feint: 3 }[next.type];
+    label(si === undefined ? next.ph === 'C' ? 'まねして タンタカタン' : '輪に合わせて 5れんだ！' : STAGES[si].hint, L.cx, L.gy + L.S * 34, '#e8f6ff', 6);
   }
 }
 function label(txt, x, y, col, size) {
@@ -2394,7 +2478,7 @@ $('selGo').addEventListener('submit', e => { e.preventDefault(); const no = pars
   $('cards').addEventListener('touchend', e => { const q = e.changedTouches[0], dx = q.clientX - sx, dy = q.clientY - sy; if (Math.abs(dx) > 70 && Math.abs(dx) > Math.abs(dy) * 2) turnMap(dx < 0 ? 1 : -1); }, { passive: true }); }   // swipe sideways = next galaxy
 function openStage(i) {      // the demo plays on the canvas behind this screen until you choose
   leave(); G.stage = i; G.mode = 'intro'; G.seen = true; const S = STAGES[i], first = !recOf(i).best && (!S.gen || !!S.mix);   // practice comes first only where something is new
-  $('inNo').textContent = 'STAGE ' + (i + 1) + ' · BPM ' + bpmText(S, true); $('inName').textContent = S.name; $('inBadge').textContent = S.mix ? 'あたらしい くみあわせ：' + S.mix : S.grad ? GALAXIES[Math.floor(i / GAL)] + ' そつぎょうの曲' : S.gen ? S.sub : 'みほん';
+  $('inNo').textContent = 'STAGE ' + (i + 1) + ' · BPM ' + bpmText(S, true); $('inName').textContent = S.name; $('inBadge').textContent = S.mix ? (S.fresh ? 'あたらしい わざ：' : 'あたらしい くみあわせ：') + S.mix : S.grad ? GALAXIES[Math.floor(i / GAL)] + ' そつぎょうの曲' : S.gen ? S.sub : 'みほん';
   $('steps').innerHTML = S.steps.map(([k, t]) => `<div${t ? '' : ' class="pic"'}>${ICON(k)}${t}</div>`).join('');
   $('inPrac').classList.toggle('main', first); $('inGo').classList.toggle('main', !first);
   show('intro'); whenAudio(() => { if (G.mode === 'intro') startRun('demo'); });
