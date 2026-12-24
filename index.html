@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
-<title>SLYME TAP GALAXY VER.5.4</title>
+<title>SLYME TAP GALAXY VER.5.5</title>
 <meta name="claude:search" content="SLYME TAP GALAXY: a pixel-art one-tap music game in Japanese. Three to five jelly slimes stand on a starry stage; the callers sing puh, puh and the player taps anywhere when a shrinking ring meets the dotted circle. A hundred stages in two galaxies: two-finger twin taps, long holds, purple trick slimes, tempo changes and a five-tap giant slime finish every tenth stage. Has a stage map with stars and ranks, unlockable slime colours and nebula backgrounds, practice, an auto demo and timing offset calibration. Similar to call-and-response clapping games.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=DotGothic16&family=M+PLUS+Rounded+1c:wght@500;800&display=swap" rel="stylesheet">
@@ -205,6 +205,22 @@ h1,h2,.card strong,#rStage,#inBadge,#newBest,#title .tag,#best b{font-family:"Do
 @media (max-height:620px){#rank,#toy{}#rank{font-size:92px}#toy{top:92px;width:96px}#rScore{font-size:46px}#rBtns .main{min-height:62px}#rBtns button{min-height:46px}}
 @media (max-height:520px){#rBtns{grid-template-columns:repeat(5,minmax(0,1fr));max-width:680px}#rBtns button,#rBtns.solo #btnStages,#rBtns.solo #btnTitle{grid-column:span 1}#rBtns .main{grid-column:span 2;min-height:54px}#rBtns.solo .main{grid-column:span 3}}
 @media (prefers-reduced-motion:reduce){#newBest{animation:none}}
+/* v5.5 title: the stage is the picture, START is the one thing to press */
+#title{pointer-events:none}#title button{pointer-events:auto}
+#title .logo{margin-top:min(4.9vh,44px)}#title .sub{white-space:nowrap;font-size:clamp(12px,3.9vw,15px)}
+#title .tag{font-size:clamp(20px,5.9vw,28px);line-height:1.25;margin-top:9px;text-shadow:2px 2px 0 rgba(20,10,70,.9)}
+#title .tag small{display:block;font:500 14px/1.4 "M PLUS Rounded 1c","Hiragino Sans",sans-serif;color:#d5e2fb;margin-top:3px}
+#tagPop{display:inline-block;color:var(--gd);transform-origin:50% 100%;will-change:transform}
+#btnGear{position:absolute;z-index:2;top:calc(env(safe-area-inset-top) + 10px);right:calc(env(safe-area-inset-right) + 12px);width:44px;height:44px;padding:0;color:#c9d8ff;--bd:rgba(95,242,255,.35)}
+#title .ctrl{gap:13px}
+#btnStart{width:min(100%,360px);min-height:84px;will-change:transform;--bd:#fff;background:linear-gradient(#ff7ad8,#c22fa6 55%,#8a1f9a);text-shadow:2px 2px 0 rgba(60,0,70,.75);box-shadow:0 -3px var(--bd),0 3px var(--bd),-3px 0 var(--bd),3px 0 var(--bd),inset 0 4px rgba(255,255,255,.4),inset 0 -6px rgba(60,0,80,.45),0 0 34px rgba(255,88,216,.65)}
+#btnStart .en{font-size:clamp(26px,7.6vw,33px);color:#fff;line-height:1.1}#btnStart .jp{font-size:.82em;color:#ffe6f8;font-weight:800;margin-top:3px}
+.subs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:11px;width:min(100%,360px)}
+.subs button{font-size:.84em;min-height:44px;padding:4px 2px;white-space:nowrap;color:#d5e2fb;--bd:rgba(95,242,255,.38)}
+#settings{justify-content:safe center;gap:15px;background:rgba(5,7,24,.9)}
+#settings h3{margin:8px 0 -6px;font-size:1em}#settings .row{flex-wrap:nowrap}#offVal{min-width:84px;font-size:1.2em}
+@media (max-height:620px){#title .logo{margin-top:0}#title h1{font-size:clamp(30px,min(10.4vw,11vh),60px)}#btnStart{min-height:62px}#btnStart .en{font-size:24px}#title .ctrl{gap:9px}#title .tag{margin-top:4px}#title .tag small{display:none}}
+@media (max-height:520px){#title .logo{align-self:start}#title .ctrl{align-self:end}#title .sub{display:none}}
 </style>
 </head>
 <body>
@@ -219,28 +235,36 @@ h1,h2,.card strong,#rStage,#inBadge,#newBest,#title .tag,#best b{font-family:"Do
 </div>
 
 <section class="screen on" id="title">
+  <button id="btnGear" type="button" aria-label="せってい"><svg width="26" height="26" viewBox="0 0 13 13" shape-rendering="crispEdges" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd" d="M5 0h3v2h1v-1h2v1h1v2h-1v1h2v3h-2v1h1v2h-1v1h-2v-1h-1v2h-3v-2h-1v1h-2v-1h-1v-2h1v-1h-2v-3h2v-1h-1v-2h1v-1h2v1h1zM5 4v1h-1v3h1v1h3v-1h1v-3h-1v-1z"/></svg></button>
   <div class="logo">
     <h1 class="en">SLYME TAP<br>GALAXY</h1>
-    <div class="sub">スライム・タップ・ギャラクシー <span class="en">VER.5.4</span></div>
-    <div class="tag">ぷ、ぷ、のつぎは きみの「るん」。<small>輪が重なったら、どこでもタップ</small></div>
+    <div class="sub">スライム・タップ・ギャラクシー <span class="en">VER.5.5</span></div>
+    <div class="tag">音にぴったり、<span id="tagPop">ぷるんっ！</span><small>輪が かさなった瞬間に タップ</small></div>
   </div>
   <div class="ctrl">
-    <button class="main" id="btnStart" type="button"><span class="en">START</span><span class="jp">はじめる</span></button>
-    <div class="row">
-      <button id="btnHow" type="button"><span class="en">HOW TO</span><span class="jp">あそびかた</span></button>
-      <button id="btnDress" type="button"><span class="en">DRESS UP</span><span class="jp">きせかえ</span></button>
-      <div id="best"><div><i>★</i> <b id="starSum">0</b></div><span class="en">BEST</span> <b id="bestV">0</b></div>
+    <button class="main" id="btnStart" type="button"><span class="en">START GAME</span><span class="jp" id="startSub">はじめる</span></button>
+    <div class="subs">
+      <button id="btnMap" type="button">ステージ選択</button>
+      <button id="btnHow" type="button">あそびかた</button>
+      <button id="btnDress" type="button">きせかえ</button>
     </div>
-    <div class="row">
-      <button id="btnSnd2" type="button"><span class="en">SOUND ON</span><span class="jp">おと オン</span></button>
-      <button id="offM" type="button" aria-label="オフセットを10ミリ秒へらす">−</button>
-      <div id="offVal"><span class="en" id="offTxt">±0ms</span><div class="jp">OFFSET ずれ補正</div></div>
-      <button id="offP" type="button" aria-label="オフセットを10ミリ秒ふやす">+</button>
-      <button id="btnAuto" type="button"><span class="en">AUTO</span><span class="jp">はかる</span></button>
-    </div>
-    <div id="soundHint">合図は音でとどきます。SOUND ON がおすすめです。</div>
-    <div class="note">※ワイヤレスイヤホンだと、音がおくれて ずれることがあります。ずれる時は OFFSET の AUTO で はかってください。</div>
+    <div id="best"><i>★</i> <b id="starSum">0</b>　<span class="en">BEST</span> <b id="bestV">0</b></div>
   </div>
+</section>
+
+<section class="screen" id="settings">
+  <h2>せってい</h2>
+  <button id="btnSnd2" type="button"><span class="en">SOUND ON</span><span class="jp">おと オン</span></button>
+  <div id="soundHint">合図は音でとどきます。SOUND ON がおすすめです。</div>
+  <h3>ずれ補正（OFFSET）</h3>
+  <div class="row">
+    <button id="offM" type="button" aria-label="オフセットを10ミリ秒へらす">−</button>
+    <div id="offVal"><span class="en" id="offTxt">±0ms</span></div>
+    <button id="offP" type="button" aria-label="オフセットを10ミリ秒ふやす">+</button>
+    <button id="btnAuto" type="button"><span class="en">AUTO</span><span class="jp">はかる</span></button>
+  </div>
+  <div class="note">※ワイヤレスイヤホンだと、音がおくれて ずれることがあります。ずれる時は AUTO で はかってください。</div>
+  <button class="main" id="setBack" type="button"><span>これでOK</span></button>
 </section>
 
 <section class="screen" id="howto">
@@ -357,6 +381,7 @@ h1,h2,.card strong,#rStage,#inBadge,#newBest,#title .tag,#best b{font-family:"Do
    with a run of PERFECTs, a frame that turns gold while a touch is PERFECT and flares at the exact moment, a guard on the output level, and a result screen that leads with rank and score.
    v5.3: a record made on an older chart whose top score was higher than today's is cleared on loading (settleRecords).
    v5.4: two new bars, C (tan-taka-tan, copied from the callers) and B (a burst of five), from stage 12 on; one shrinking ring onto one solid frame, and a JUST! at the moment.
+   v5.5: the title screen plays itself (search "TITLE SHOW"). Settings moved behind the gear. Songs, charts, judging and saves are untouched.
    ===================================================================== */
 const TAU = Math.PI * 2;
 const clamp = (v, a, b) => v < a ? a : v > b ? b : v;
@@ -876,7 +901,7 @@ function fillBar(S, B0, d) {   // the bar that leads into a new section
   }
 }
 function buildPractice(si, list, tail) {   // demo and practice: calls, answers and a soft backing. The backing runs `tail` beats past the end, so the next run can join without a gap.
-  const S = STAGES[si], ev = [], targets = [], slow = Math.min(112, S.song.tempo[0][1]), LEN = { M: 8, R: 12, C: 8, B: 8 };
+  const S = typeof si === 'object' ? si : STAGES[si], ev = [], targets = [], slow = Math.min(112, S.song.tempo[0][1]), LEN = { M: 8, R: 12, C: 8, B: 8 };
   let B = 0; list.forEach(tk => { token(S, tk, B, ev, targets, 1.25); B += LEN[tk] || 4; });
   spaceBursts(ev, targets, makeTime(S.dt || [[0, slow]]));
   if (list.includes('M')) ev.push({ b: B - 3, k: 'all' });
@@ -1368,6 +1393,8 @@ const PARTS_MAX = 44, GLINTS_MAX = 26, DROPS_MAX = 16, LESS = 0.65;   // at most
 let pops = [];
 const playing = () => G.mode === 'practice' || G.mode === 'song';
 const running = () => playing() || G.mode === 'demo';
+/* TITLE SHOW: the title is a real run of the game that plays itself, on the same rings, bodies and sounds */
+const staged = () => running() || G.mode === 'title';
 const onStage = () => running() || ['between', 'result', 'intro'].includes(G.mode);
 const heads = () => onStage() ? STAGES[G.stage].n : 3;   // how many slimes stand there right now
 const row = n => [...slimes.slice(0, n - 1), slimes[ME]];
@@ -1425,6 +1452,53 @@ function tick() {
   else if (G.mode === 'practice' && heard > G.endT + 0.5) endPractice();
   else if (G.mode === 'demo' && heard > G.endT + 0.2) startRun('demo', G.nextAt);
 }
+/* The show starts by itself. A browser gives no sound before the first touch, so it runs on the picture clock until then;
+   when the audio wakes up, everything still to come is moved over to the audio clock and the music joins in where the picture is. */
+const SHOW = { on: false, live: false, seen: 0, next: 0, ch: null };
+const SHOW_BARS = ['D', 'T', 'C', 'B', 'M'], SHOW_VOL = 0.55;      // two taps, two of you, tan-taka-tan, a burst, the giant: 32 beats, then again
+const showStage = () => Object.assign({}, STAGES[0], { n: 3, song: Object.assign({}, SONGS.disco, { tempo: [[0, 112]], swing: 0 }) });
+const showLevel = k => { if (A) { A.music.gain.value = 0.6 * k; A.drum.gain.value = 0.75 * k; A.voice.gain.value = 0.95 * k; A.punch.gain.value = PUNCH * k; } };
+function showRound(now, at) {
+  const ch = SHOW.ch || (SHOW.ch = buildPractice(showStage(), SHOW_BARS, 2)), rest = at ? G.events.slice(G.ei).filter(e => e.t < at - 0.02) : [];
+  G.T0 = at ? Math.max(at, now + 0.05) : now + 0.2;
+  G.targets = ch.targets.map(e => Object.assign({}, e, { t: G.T0 + ch.time(e.b), state: 0, hitAt: 0 }));
+  G.events = rest.concat(ch.events.map(e => Object.assign({ t: G.T0 + ch.time(e.b) }, e)), G.targets.map(t => ({ t: t.t, b: t.b, k: 'demoRun', tg: t }))).sort((a, b) => a.t - b.t);
+  G.ei = 0; G.hold = null; G.hot = 0; G.giant = G.targets.filter(t => t.type === 'mash');
+  G.endT = G.T0 + ch.time(ch.endBeat); SHOW.next = G.T0 + ch.time(ch.endBeat + ch.tail);
+}
+function titleTick() {
+  if (G.mode !== 'title' || document.hidden) {
+    if (SHOW.on) { SHOW.on = false; showLevel(1); if (!running() && G.mode !== 'between') { G.targets = []; G.events = []; G.ei = 0; G.vis = []; G.giant = []; } }
+    return;
+  }
+  const live = audioOK(), now = live ? heardNow() : perf();
+  if (!SHOW.on || !(Math.abs(now - SHOW.seen) < 1) && live === SHOW.live) { G.vis = []; showRound(now); SHOW.on = true; SHOW.live = live; if (live) showLevel(SHOW_VOL); }
+  else if (live !== SHOW.live) {
+    const d = now - SHOW.seen; [G.targets, G.events].forEach(l => l.forEach(x => { x.t += d; if (x.hitAt) x.hitAt += d; })); G.vis.forEach(v => { if (v.t !== -1) v.t += d; });
+    G.T0 += d; G.endT += d; SHOW.next += d; SHOW.live = live; if (live) showLevel(SHOW_VOL);
+  }
+  SHOW.seen = now;
+  const clock = live ? A.ctx.currentTime : now;
+  while (G.ei < G.events.length && G.events[G.ei].t <= clock + 0.2) {
+    const e = G.events[G.ei++]; if (e.t < clock - 0.04 && e.k !== 'all') continue;
+    const t = Math.max(e.t, clock + 0.004);
+    if (live) { if (e.k === 'demoRun') sRun(A, t, e.tg.m, 'great', weightOf(e.tg)); else playEvent(A, e, t, 50); }
+    if (e.k === 'pu') G.vis.push({ t, i: e.who, kind: 'pu' }); else if (e.k === 'all') G.vis.push({ t, kind: 'all' });
+  }
+  for (const tg of G.targets) if (tg.state === 0 && now >= tg.t) demoHit(tg, now);
+  if (now > G.endT + 0.2) showRound(now, SHOW.next);
+}
+/* everybody rides the beat between the taps: a small hop, a soft landing. START and the catch phrase ride with them */
+let beatEls = null;
+function titleBeat(now) {
+  const p = frac((now - G.T0) / (60 / 112)), k = Math.exp(-6 * p), up = Math.sin(Math.PI * p);
+  if (SHOW.on && !reduced) { beatEls = beatEls || [$('btnStart'), $('tagPop')]; beatEls[0].style.transform = `scale(${(1 + 0.055 * k).toFixed(3)})`; beatEls[1].style.transform = `translateY(${(-up * 5).toFixed(1)}px) scale(${(1 + 0.12 * k).toFixed(3)},${(1 - 0.16 * k).toFixed(3)})`; }
+  return reduced ? { dy: 0, sy: 1 - 0.05 * k } : { dy: -0.2 * up, sy: 1 - 0.15 * k + 0.05 * up };
+}
+function titleTap() {   // touch the scene and your slime answers, at any time
+  react('great'); const L = L0; addSpark(L.me, L.gy - L.S * 16, 14, ['#ffe27a', '#ff58d8', '#ffffff'], L.S * 45);
+  if (audioOK()) sRun(A, A.ctx.currentTime + 0.002, 72 + SONGS.disco.root + 12, 'great', .6);
+}
 function chordBurst(t) { tonesOf(STAGES[G.stage], 0).forEach((m, k) => sArp(A, t + k * 0.03, m + 36, 0.06)); }
 function demoHit(tg, j) {
   tg.hitAt = j;
@@ -1436,6 +1510,7 @@ function curRunMidi() { const e = G.events[Math.max(0, Math.min(G.ei, G.events.l
 let lastTap = null;
 function onTap(tsMs, side, pid) {
   if (G.mode === 'calib') { calibTap(tsMs); return; }
+  if (G.mode === 'title') { titleTap(); return; }
   if (!playing() || G.paused || !audioOK()) return;
   // the tap is placed on the same clock as the ring and the song: "the audio time you were hearing when you touched"
   const tap = tsMs / 1000 + audioOff, j = tap - SAVE.offset / 1000;
@@ -1579,7 +1654,7 @@ function showResult() {
   show('result'); $('result').scrollTop = 0;
 }
 
-function show(id) { ['title', 'result', 'pause', 'calib', 'howto', 'select', 'intro', 'dress'].forEach(s => $(s).classList.toggle('on', s === id)); }
+function show(id) { ['title', 'result', 'pause', 'calib', 'howto', 'select', 'intro', 'dress', 'settings'].forEach(s => $(s).classList.toggle('on', s === id)); }
 
 /* ---------- timing check (AUTO offset) ---------- */
 const CAL = { ticks: [], diffs: [], end: 0 };
@@ -1819,7 +1894,7 @@ function layoutNow() {
     const [k, m] = n === 4 ? [48, 31] : [46, 29]; S = Math.min(B, W / ((n - 1) * k + 2 * m)); gap = Math.min((W - 2 * m * S) / (n - 1), S * 59);
   }
   const side = G.mode === 'title' && H <= 520;
-  const gy = Math.round(H * ({ title: side ? 0.94 : 0.56, demo: 0.5, intro: 0.5, dress: H <= 520 ? 0.6 : 0.34 }[G.mode] || 0.6));
+  const gy = Math.round(H * ({ title: side ? 0.8 : H < 620 ? 0.6 : 0.585, demo: 0.5, intro: 0.5, dress: H <= 520 ? 0.6 : 0.34 }[G.mode] || 0.6));
   const mid = side ? W * 0.25 : G.mode === 'dress' && H <= 520 ? W * 0.2 : W / 2, g2 = mid < W / 2 ? Math.min(gap, W * 0.13) : gap;
   const xs = Array.from({ length: n }, (_, i) => mid + (i - (n - 1) / 2) * g2);
   return { S, B, gy, n, xs, me: xs[n - 1], cx: mid };
@@ -1956,12 +2031,12 @@ function processVis(now, L) {
 
 /* ---------- where split / merge / wicked-slime moments stand right now ---------- */
 function giantK(now) {   // 0 three slimes .. 1 one giant
-  const m = running() || G.mode === 'result' ? G.giant : null; if (!m || !m.length) return 0;
+  const m = staged() || G.mode === 'result' ? G.giant : null; if (!m || !m.length) return 0;
   const u = (now - m[0].t) / m[0].spb, v = (now - m[4].t) / m[4].spb;
   return u < -5 ? 0 : v > 1.2 ? clamp(1 - (v - 1.2) / 0.7, 0, 0.999) : u < -3 ? (u + 5) / 2 : 1;
 }
 function twinK(now) {    // 0 one of you .. 1 the second you sits on the left
-  let k = 0; if (running()) for (const t of G.targets) if (t.type === 'twin') { const u = (now - t.t) / t.spb; if (u > -2.4 && u < 1.6) k = Math.max(k, u < -1.3 ? (u + 2.4) / 1.1 : u < 0.8 ? 1 : 1 - (u - 0.8) / 0.8); }
+  let k = 0; if (staged()) for (const t of G.targets) if (t.type === 'twin') { const u = (now - t.t) / t.spb; if (u > -2.4 && u < 1.6) k = Math.max(k, u < -1.3 ? (u + 2.4) / 1.1 : u < 0.8 ? 1 : 1 - (u - 0.8) / 0.8); }
   return clamp(k, 0, 1);
 }
 function drawEvil(L, now, f) {   // drops onto your head; stay still and you bounce it off
@@ -2171,7 +2246,7 @@ function react(kind, o) {   // o.left: true / false = only that half; otherwise 
   const one = o && o.left !== undefined; (isSplit() ? one ? [o.left ? TWIN : BTN] : [BTN, TWIN] : [BTN]).forEach(b => reactOne(b, kind, o));
 }
 function reactOne(b, kind, o) {
-  const w = perf(), mood = (face, d) => { b.mood = { face, until: w + d }; }, self = G.mode === 'demo' || G.mode === 'dress';   // here nobody presses, so the body presses itself
+  const w = perf(), mood = (face, d) => { b.mood = { face, until: w + d }; }, self = G.mode === 'demo' || G.mode === 'dress' || G.mode === 'title';   // here nobody presses, so the body presses itself
   const hop = (H0, air) => { b.hop = { H0, air, t0: 0, from: w + (b.down ? 0 : 0.07), till: w + 1 }; };
   if (self && !(o && o.kept) && ['great', 'good', 'mash', 'poke', 'hold'].includes(kind)) { bodyDown(b, 0); if (kind !== 'hold') b.upAt = w + 0.085; }
   switch (kind) {
@@ -2261,7 +2336,7 @@ function halo(pal) { let c = halos.get(pal); if (c) return c; c = document.creat
 
 const toy = $('toy'), toyX = toy.getContext('2d'); toy.width = BW; toy.height = BH;
 function splitStep(L, w, dt) {
-  const q = SPL, now = lastNow, want = running() && G.targets.some(t => t.type === 'twin' && now > t.t - 2.4 * t.spb && now < t.t + 0.8 * t.spb);
+  const q = SPL, now = lastNow, want = staged() && G.targets.some(t => t.type === 'twin' && now > t.t - 2.4 * t.spb && now < t.t + 0.8 * t.spb);
   if (want && !q.want) {   // one body swells and tears into two
     if (!q.live) for (const k of ['y', 'vy', 't', 'vt', 'lean', 'vl', 'fx', 'rip', 'pulse', 'heat', 'mood', 'dnAt', 'relAt', 'sx', 'face', 'sag']) TWIN[k] = BTN[k];
     if (!q.live) Object.assign(TWIN, { down: false, upAt: 0, hop: null, shake: null, slow: 0, evil: 0, dy: 0, rot: 0 });
@@ -2330,6 +2405,7 @@ function draw() {
   ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.imageSmoothingEnabled = false; ctx.drawImage(skyLayer(L, wall, glow), 0, 0); ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
   drawShooters(L, wall);
   drawTapBtn(L, wall, dt);   // moves the body, then paints the button: before the slimes and rings, so it can never cover them
+  const beat = G.mode === 'title' ? titleBeat(now) : null;
   const gk = giantK(now), tw = gk ? 0 : twinK(now), pal = me(), xs = L.xs.map(x => lerp(x, L.cx, ease(gk))), last = L.n - 1, GS = L.B, who = [...CREW.slice(0, last), pal];
   // halo behind you, brighter as the groove grows
   if (G.mode === 'song') for (const x3 of gk >= 1 ? [L.cx] : tw >= 1 ? [xs[0], xs[last]] : [xs[last]]) { const R = gk >= 1 ? GS * 70 : S * 38, y3 = L.gy - (gk >= 1 ? GS * 28 : S * 14); ctx.imageSmoothingEnabled = false; ctx.globalAlpha = 0.16 + glow * 0.34; ctx.drawImage(halo(pal), x3 - R, y3 - R, R * 2, R * 2); ctx.globalAlpha = 1; }
@@ -2340,18 +2416,19 @@ function draw() {
   if (gk > 0 && gk < 1) { for (let i = 0; i < last; i++) goo(xs[i], L.gy - S * 12, xs[i + 1], L.gy - S * 12, 1 - gk, who[i + (i === last - 1 ? 1 : 0)], S); }
   if (gk >= 1) {
     const sl = slimes[ME]; drawBody(BTN, L.cx, L.gy, GS * 2.1, { dy: BTN.dy * 0.8 });
-    if (!sl.big) { sl.big = 1; if (running()) { BTN.vy += 9; addSpark(L.cx, L.gy - GS * 30, 14 + L.n * 4, who.map(p => PALS[p].body), GS * 60, 'goo'); } }
+    if (!sl.big) { sl.big = 1; if (staged()) { BTN.vy += 9; addSpark(L.cx, L.gy - GS * 30, 14 + L.n * 4, who.map(p => PALS[p].body), GS * 60, 'goo'); } }
   } else {
     slimes[ME].big = 0;
     row(L.n).forEach((sl, i) => {
       const x = xs[i];
       if (i === last || (i === 0 && tw >= 1)) {                           // you, and your other half while you are split in two: each half its own body
         const q = i === last && tw > 0 && tw < 0.35 ? Math.sin(tw / 0.35 * Math.PI) : 0;                     // swells before it splits
-        drawBody(i === last ? BTN : TWIN, x, L.gy, S, { sx: (1 + 0.5 * q) * (1 + 0.25 * gk), sy: (1 - 0.2 * q) * (1 - 0.12 * gk) }); return;
+        drawBody(i === last ? BTN : TWIN, x, L.gy, S, { sx: (1 + 0.5 * q) * (1 + 0.25 * gk), sy: (1 - 0.2 * q) * (1 - 0.12 * gk) * (beat ? beat.sy : 1), ...(beat && !(i === last ? BTN : TWIN).dy ? { dy: beat.dy } : null) }); return;
       }
       const P = pose(sl, now), p = who[i], s = S; let face = P.face;
       if (sl.faceUntil > now && !sl.anim) face = sl.face;
       if (gk > 0) { P.sx *= 1 + 0.25 * gk; P.sy *= 1 - 0.12 * gk; }
+      if (beat) { P.sy *= beat.sy; P.sx *= 2 - beat.sy; if (P.dy > beat.dy) P.dy = beat.dy; if (face === 'grin') face = 'happy'; }
       drawJelly(p, face, f, x, L.gy, P, s, now, i, !sl.anim && gk === 0); idleGlint(x, L.gy + P.dy * S * 40, S * PXS, i * .23, 1 - P.sy);
     });
     if (tw > 0 && tw < 1) {   // the half that splits off, still tied by a strand at first
@@ -2363,8 +2440,8 @@ function draw() {
   }
   drawn.forEach(fn => fn()); drawGlints(dt);
   // approach ring: shrinks onto the dotted circle exactly when the answer is due (same clock as the sound)
-  if (running() && audioOK()) drawRings(L, G.paused ? now : now + ringLead());
-  if (G.mode === 'demo' && audioOK()) drawHands(L, now);
+  if (running() && audioOK() || SHOW.on && G.mode === 'title') drawRings(L, G.paused ? now : now + ringLead());
+  if (G.mode === 'demo' && audioOK() || SHOW.on && G.mode === 'title') drawHands(L, now);
   // "YOU" tag
   if (playing() || G.mode === 'between') for (const x of gk > 0 ? [L.cx] : tw >= 1 ? [xs[0], xs[last]] : [xs[last]]) putText(textStamp('YOU' + S, [['YOU', Math.max(12, S * 4.4), `700 $px ${F_EN}`, 'rgba(160,248,255,.95)', 0]]), x, L.gy + S * 11);
   // particles
@@ -2403,7 +2480,7 @@ function draw() {
 }
 
 let drawMs = 0, still = false;
-setInterval(() => { syncClock(); tick(); calibCheck(); }, 20);   // keeps the song going even if frames stutter
+setInterval(() => { syncClock(); tick(); titleTick(); calibCheck(); }, 20);   // keeps the song going even if frames stutter
 /* a phone can stop the AudioContext by itself (call, Siri, headphones, app switch): wake it whenever something should be sounding */
 function wakeAudio() {
   if (!A || document.hidden || G.paused || audioOK() || !(running() || G.mode === 'between')) return;
@@ -2412,7 +2489,7 @@ function wakeAudio() {
 setInterval(wakeAudio, 700);
 function frame(ts) {
   requestAnimationFrame(frame); frameTime(ts);
-  syncClock(); tick(); calibCheck();
+  syncClock(); tick(); titleTick(); calibCheck();
   if ((G.paused || G.mode === 'select' || G.mode === 'howto') && (still = !still)) return;   // behind a dark menu 30 pictures a second are enough
   const d0 = performance.now(); try { draw(); } catch (e) { console.error(e); } drawMs += (performance.now() - d0 - drawMs) * 0.05;
 }
@@ -2484,7 +2561,7 @@ function openStage(i) {      // the demo plays on the canvas behind this screen 
   show('intro'); whenAudio(() => { if (G.mode === 'intro') startRun('demo'); });
 }
 function play(kind) { whenAudio(() => { leave(); show(null); G.mode = 'between'; later(kind === 'practice' ? 450 : 250, () => startRun(kind)); }); }
-function showTotals() { $('bestV').textContent = num(SAVE.best); $('starSum').textContent = STAGES.reduce((a, S, i) => a + recOf(i).stars, 0) + '/' + STAGES.length * 3; }
+function showTotals() { const f = frontier(); $('startSub').textContent = f ? 'つづき：ステージ' + (f + 1) : 'はじめる'; $('bestV').textContent = num(SAVE.best); $('starSum').textContent = STAGES.reduce((a, S, i) => a + recOf(i).stars, 0) + '/' + STAGES.length * 3; }
 
 function openDress() {
   G.mode = 'dress'; show('dress');
@@ -2520,10 +2597,11 @@ document.addEventListener('keydown', e => {
 document.addEventListener('keyup', e => onRelease(evTime(e), e.code));
 addEventListener('blur', () => { if (G.hold && !G.paused) onRelease(performance.now(), G.hold.pid); });
 
-function begin() {           // START: how-to the first time, then the stages
+function openSettings() { G.mode = 'settings'; show('settings'); }
+function begin() {           // START: how-to the first time, then straight to the furthest open stage. The map has its own button
   ensureAudio();
   if (!SAVE.howto) { show('howto'); G.mode = 'howto'; return; }
-  goSelect();
+  openStage(frontier());
 }
 function doPause() {
   if (!playing() || G.paused || !A) return;
@@ -2531,7 +2609,7 @@ function doPause() {
   G.paused = true; try { A.ctx.suspend(); } catch (e) {} show('pause');
 }
 const on = (id, fn) => $(id).addEventListener('click', fn);
-on('btnStart', begin);
+on('btnStart', begin); on('btnMap', () => { ensureAudio(); goSelect(); }); on('btnGear', openSettings); on('setBack', goTitle);
 on('btnHow', () => { ensureAudio(); G.mode = 'howto'; show('howto'); });
 on('btnGot', () => { SAVE.howto = true; writeSave(); begin(); });
 on('btnDress', openDress); on('dressBack', goTitle); on('selBack', goTitle);
@@ -2545,7 +2623,7 @@ on('pRetry', () => play('song')); on('pStages', goSelect);
 $('offM').addEventListener('click', () => { SAVE.offset = clamp(SAVE.offset - 10, -250, 250); writeSave(); showOffset(); });
 $('offP').addEventListener('click', () => { SAVE.offset = clamp(SAVE.offset + 10, -250, 250); writeSave(); showOffset(); });
 $('btnAuto').addEventListener('click', startCalib);
-$('calibBack').addEventListener('click', () => { G.mode = 'title'; show('title'); });
+$('calibBack').addEventListener('click', openSettings);
 document.addEventListener('visibilitychange', () => {
   if (!document.hidden) { wakeAudio(); return; }
   doPause(); if (A && !G.paused) { const p = A.ctx.suspend(); if (p && p.catch) p.catch(() => {}); }   // the demo no longer goes quiet by itself, so stop it in the background
