@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
-<title>SLYME TAP GALAXY VER.5.5</title>
+<title>SLYME TAP GALAXY VER.5.7</title>
 <meta name="claude:search" content="SLYME TAP GALAXY: a pixel-art one-tap music game in Japanese. Three to five jelly slimes stand on a starry stage; the callers sing puh, puh and the player taps anywhere when a shrinking ring meets the dotted circle. A hundred stages in two galaxies: two-finger twin taps, long holds, purple trick slimes, tempo changes and a five-tap giant slime finish every tenth stage. Has a stage map with stars and ranks, unlockable slime colours and nebula backgrounds, practice, an auto demo and timing offset calibration. Similar to call-and-response clapping games.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=DotGothic16&family=M+PLUS+Rounded+1c:wght@500;800&display=swap" rel="stylesheet">
@@ -62,7 +62,7 @@ h2{margin:0;font-size:1.35em;line-height:1.2;font-weight:800}
 #howSvg .hs{fill:#e8f6ff;font:800 17px "M PLUS Rounded 1c",sans-serif;text-anchor:middle}
 #howSvg .hk{fill:#5ff2ff}
 #howSvg .hr{transform-origin:275px 92px;animation:shrink 1.6s cubic-bezier(.4,0,1,1) infinite}
-@keyframes shrink{0%{transform:scale(2.1);opacity:0;stroke:#a184ff}20%{opacity:1}85%{transform:scale(1);opacity:1;stroke:#ffffff}100%{transform:scale(1);opacity:0}}
+@keyframes shrink{0%{transform:scale(1.36);opacity:0;stroke:#a184ff}20%{opacity:1}85%{transform:scale(1);opacity:1;stroke:#ffffff}100%{transform:scale(1);opacity:0}}
 .how{margin:0;padding-left:1.4em;text-align:left;max-width:400px}
 .how li{margin:4px 0}
 .how b{color:#5ff2ff}
@@ -118,7 +118,7 @@ h2{margin:0;font-size:1.35em;line-height:1.2;font-weight:800}
 #rank{font-family:"DotGothic16",ui-sans-serif,sans-serif;font-size:clamp(56px,17vw,92px);line-height:.95;color:#fff;text-shadow:0 0 26px var(--pk),0 0 6px #fff}
 #rScore{font-family:"DotGothic16",ui-sans-serif,sans-serif;font-size:1.7em;line-height:1.1;color:var(--cy)}
 #newBest{color:var(--pk);font-weight:800}
-#newBest:empty,#unlock:empty,#timing:empty{display:none}
+#newBest:empty,#unlock:empty,#timing:empty,#freshNote:empty{display:none}
 #unlock{color:var(--gd);font-weight:800;border:1.5px dashed var(--gd);border-radius:12px;padding:5px 14px}
 .kv{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;width:100%;max-width:420px}
 .kv.two{grid-template-columns:repeat(2,minmax(0,1fr))}
@@ -221,6 +221,86 @@ h1,h2,.card strong,#rStage,#inBadge,#newBest,#title .tag,#best b{font-family:"Do
 #settings h3{margin:8px 0 -6px;font-size:1em}#settings .row{flex-wrap:nowrap}#offVal{min-width:84px;font-size:1.2em}
 @media (max-height:620px){#title .logo{margin-top:0}#title h1{font-size:clamp(30px,min(10.4vw,11vh),60px)}#btnStart{min-height:62px}#btnStart .en{font-size:24px}#title .ctrl{gap:9px}#title .tag{margin-top:4px}#title .tag small{display:none}}
 @media (max-height:520px){#title .logo{align-self:start}#title .ctrl{align-self:end}#title .sub{display:none}}
+/* v5.6 title: a 2.0 s entrance. SLYME 0.36 s, TAP 0.72 s, GALAXY and START 1.06 s (START can be pressed from there), the rest has landed by 2.0 s.
+   fill-mode backwards: hidden before its moment, and nothing held afterwards, so the beat can move START and the catch phrase again */
+#title h1 span{display:inline-block}
+#title .tag{letter-spacing:.02em}#title .tag .tg1{display:inline-block;color:#fff}
+#title.enter .w1,#title.enter .w2,#title.enter .w3{animation:tWord .34s cubic-bezier(.2,1.5,.4,1) backwards}
+#title.enter .w1{animation-delay:.36s}#title.enter .w2{animation-delay:.72s}#title.enter .w3{animation-delay:1.06s}
+#title.enter #btnStart{animation:tStart .34s cubic-bezier(.2,1.6,.4,1) 1.06s backwards}
+#title.enter .sub{animation:tFade .3s ease-out 1.3s backwards}
+#title.enter .tag{animation:tRise .35s cubic-bezier(.2,1.4,.4,1) 1.45s backwards}
+#title.enter .subs{animation:tRise .3s ease-out 1.6s backwards}
+#title.enter #best,#title.enter #btnGear{animation:tFade .3s ease-out 1.7s backwards}
+@keyframes tWord{0%{visibility:hidden;opacity:0;transform:translateY(-.5em) scale(1.7)}55%{visibility:visible;opacity:1;transform:translateY(.04em) scale(.9,1.08)}100%{visibility:visible;opacity:1;transform:none}}
+@keyframes tStart{0%{visibility:hidden;opacity:0;transform:scale(.4,.2)}50%{visibility:visible;opacity:1;transform:scale(1.12,.9)}100%{visibility:visible;opacity:1;transform:none}}
+@keyframes tFade{0%{visibility:hidden;opacity:0}100%{visibility:visible;opacity:1}}
+@keyframes tRise{0%{visibility:hidden;opacity:0;transform:translateY(14px)}100%{visibility:visible;opacity:1;transform:none}}
+/* graphics pass: one panel, one button, one dot font for everything that is a label; long sentences keep the round font */
+:root{--dot:"DotGothic16","M PLUS Rounded 1c","Hiragino Sans",sans-serif;--plate:rgba(9,10,42,.86);--edge:rgba(110,124,240,.7)}
+button,.jp,.lab,#combo,#steps div,.tile .k,.reg span,#galT span,.cnt span,.sum,#rPrev,#rankName,#inBadge,#selNo,#newBest small,#best,#title .sub,#howto li b{font-family:var(--dot)}
+button{font-weight:400;background:linear-gradient(#26307c,#131a50 55%,#0c1038);text-shadow:1px 1px 0 rgba(4,4,26,.9)}
+button .jp{color:#d4e0ff;font-size:.82em;margin-top:2px}button.main .jp{color:#e6faff}
+button.off{background:linear-gradient(#1a1e4a,#0c1030)}
+button.main{background:linear-gradient(#2f94d4,#1c5cae 55%,#143a86);--bd:#d8f8ff}
+h2{text-shadow:2px 2px 0 #6a2ab0,0 0 12px rgba(161,132,255,.6)}
+.box,#dress .panel,#rBrk,#steps div,#intro .top,#best{background:var(--plate);box-shadow:0 -2px var(--edge),0 2px var(--edge),-2px 0 var(--edge),2px 0 var(--edge),inset 0 2px rgba(255,255,255,.1),inset 0 -3px rgba(0,0,0,.3)}
+.box{display:flex;flex-direction:column;align-items:center;gap:15px;width:100%;max-width:420px;padding:22px 16px 24px}
+.box h2{margin-bottom:2px}.box .note{line-height:1.6;text-wrap:pretty}.how li{text-wrap:pretty;word-break:auto-phrase;line-height:1.5}button .jp{white-space:nowrap}
+#settings,#pause,#calib,#howto{background:rgba(5,6,28,.74)}#select{background:rgba(6,7,32,.82)}#result{background:rgba(6,6,32,.86)}
+/* play screen: score, groove and the two buttons are four plates of one height */
+#hud{gap:10px;align-items:stretch}
+#score,#gauge{position:relative;height:46px;padding:5px 9px 0;background:var(--plate);box-shadow:0 -2px var(--edge),0 2px var(--edge),-2px 0 var(--edge),2px 0 var(--edge),inset 0 2px rgba(255,255,255,.1)}
+#score{min-width:100px}#gauge{margin:0 auto}#hud button{height:46px;min-height:46px}#hud .lab{line-height:1.1;font-size:.78em;color:#c6d2f6}
+#score .v{font-size:1.36em;margin-top:1px;text-shadow:2px 2px 0 rgba(106,42,176,.9)}
+#combo{position:absolute;left:0;top:55px;font-size:.92em;font-weight:700;line-height:1.3;color:#a8f6ff}#combo:not(:empty){padding:2px 9px;background:var(--plate);box-shadow:0 -2px rgba(95,242,255,.5),0 2px rgba(95,242,255,.5),-2px 0 rgba(95,242,255,.5),2px 0 rgba(95,242,255,.5)}
+#gauge .bar{height:14px;margin-top:5px;background:#070820;border-color:#5a68d0}
+/* title: the same lit letters as SLYME SNAP GALAXY */
+#title h1{text-shadow:none}
+#title h1 span{padding:.03em .02em;color:transparent;-webkit-background-clip:text;background-clip:text;background-image:linear-gradient(#fff 32%,#ffb4ec 58%,#ff5fcc 82%);filter:drop-shadow(1px 1px 0 #12083a) drop-shadow(3px 3px 0 #8a1f9a) drop-shadow(1px 1px 0 #12083a)}
+#title h1 .w2{background-image:linear-gradient(#fff 32%,#94f2ff 58%,#2aa8f0 82%);filter:drop-shadow(1px 1px 0 #12083a) drop-shadow(3px 3px 0 #1a3aa8) drop-shadow(1px 1px 0 #12083a)}
+#title h1 .w3{background-image:linear-gradient(#fff 32%,#d0b4ff 58%,#8c60f8 82%);filter:drop-shadow(1px 1px 0 #12083a) drop-shadow(3px 3px 0 #3a1f9a) drop-shadow(1px 1px 0 #12083a)}
+#title .sub{color:#c8f8ff;text-shadow:0 1px 4px #070618,1px 1px 0 #070618}#title .tag small{text-shadow:0 1px 4px #070618,1px 1px 0 #070618}
+#best{padding:4px 14px;color:#c6d2f6;font-size:.94em}
+#title .subs button{color:#e8f2ff}
+#intro .top{padding:9px 18px 11px;text-shadow:none}#inNo{color:#a8f0ff}#inBadge{margin-top:5px;font-weight:400}
+#steps div{font-weight:400;font-size:.92em;font-family:"M PLUS Rounded 1c","Hiragino Sans",sans-serif}
+/* dress up: "auto" is a row of its own, the six nebulae fill two even rows */
+.sw.six button:first-child{grid-column:1/-1;flex-direction:row;justify-content:center;gap:14px;padding:6px 10px}.sw.six button:first-child .bgsw{width:56%}
+.sw.six button:disabled canvas{filter:grayscale(1);opacity:.28}
+#dress h3{font-family:var(--dot);color:#d8e4ff}
+/* map and result */
+.tile .stars{letter-spacing:.02em}.tile .k{font-size:.74em;color:#d0dcf8}.tile:disabled{background:#0b0e30}
+.reg b{text-shadow:1px 1px 0 #6a2ab0}.reg{border-bottom:2px solid rgba(110,124,240,.35);padding-bottom:4px}
+#rStage{color:#d0dcf8}#rank{color:transparent;text-shadow:none;-webkit-background-clip:text;background-clip:text;background-image:linear-gradient(#fff 30%,#ffc4f0 55%,#ff7ad8 84%);filter:drop-shadow(2px 2px 0 #12083a) drop-shadow(4px 4px 0 #8a1f9a)}#rBtns{background:linear-gradient(rgba(6,6,32,0),#07072a 18px)}#rBtns .main{background:linear-gradient(#2f94d4,#1c5cae 55%,#143a86);--bd:#d8f8ff}#rBtns .big{font-weight:700}
+#rStars{text-shadow:2px 2px 0 #8a4a10}.stars s{text-shadow:none}
+@media (max-width:360px){#hud{gap:8px}#hud .lab .jp{display:none}#score{min-width:84px}#hud button{padding:4px 6px}.box{padding:18px 10px 20px}#offVal{min-width:70px}#intro .row{gap:8px}#intro .row button{padding:8px 6px;font-size:.86em}#steps{gap:8px}#steps div{font-size:.78em;padding:6px 2px 8px}#rBonus{font-size:.74em}}
+@media (max-height:520px){#intro .top{display:flex;align-items:center;gap:14px;padding:5px 14px 7px}#inBadge{margin:0}}
+/* v5.7 result: four things up front (rank, score, NEW BEST, the buttons) and one line from your slime. Nothing overlaps; the rest behind くわしく */
+#result{gap:20px;justify-content:safe center;padding-top:28px}
+#rTop{display:flex;flex-direction:column;align-items:center;gap:16px;width:100%;max-width:420px}
+#result #rank{margin:0;line-height:.9}
+#result #rScore{margin:0;line-height:1}
+#result #newBest{width:auto;max-width:none;padding:6px 22px 8px;font-size:1.35em}
+#rSay{display:flex;align-items:center;justify-content:center;gap:12px;width:100%;margin-top:2px}
+#rSay #toy{position:static;transform:none;top:auto;left:auto;width:84px;height:auto;flex:none}
+#rLine{margin:0;max-width:260px;font:400 1em/1.45 var(--dot);color:#e8f6ff;text-align:left;text-wrap:pretty;padding:8px 12px;background:var(--plate);box-shadow:0 -2px var(--edge),0 2px var(--edge),-2px 0 var(--edge),2px 0 var(--edge)}
+#rLine:empty,#rSay:has(#rLine:empty){display:none}
+#btnMore{min-height:40px;padding:6px 22px;font-size:.92em;color:#c6d2f6;background:none;box-shadow:none;border:2px solid rgba(110,124,240,.55)}
+#btnMore[aria-expanded="true"]{color:#fff;border-color:var(--cy)}
+#btnMore.news::after{content:"●";margin-left:.45em;color:var(--gd);font-size:.8em}
+#rMore{display:flex;flex-direction:column;align-items:center;gap:12px;width:100%;max-width:420px;padding-bottom:6px}
+#rMore[hidden]{display:none}
+#rMore #rBar,#applyEn{display:none}
+#rMore #rBrk{margin:0}
+#rMore #rStars{font-size:1.7em}
+#btnTitle{min-height:42px;padding:6px 18px}
+#rBtns{grid-template-columns:repeat(2,minmax(0,1fr))}
+#rBtns button,#rBtns.solo #btnStages{grid-column:auto}
+#rBtns .main,#rBtns.solo #btnStages{grid-column:1/-1}
+#rBtns .big{font-size:1.1em}#rBtns .main .big{font-size:1.4em}#rBtns .sub{display:block;font-size:.68em;color:var(--sub);font-weight:700}
+@media (max-height:620px){#result{gap:14px;padding-top:16px}#rTop{gap:10px}#rSay #toy{width:64px}}
+@media (max-height:520px){#rBtns{grid-template-columns:repeat(3,minmax(0,1fr))}#rBtns button,#rBtns .main{grid-column:span 1}#rBtns.solo{grid-template-columns:repeat(2,minmax(0,1fr))}#rBtns.solo #btnStages{grid-column:span 1}}
 </style>
 </head>
 <body>
@@ -237,9 +317,9 @@ h1,h2,.card strong,#rStage,#inBadge,#newBest,#title .tag,#best b{font-family:"Do
 <section class="screen on" id="title">
   <button id="btnGear" type="button" aria-label="せってい"><svg width="26" height="26" viewBox="0 0 13 13" shape-rendering="crispEdges" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd" d="M5 0h3v2h1v-1h2v1h1v2h-1v1h2v3h-2v1h1v2h-1v1h-2v-1h-1v2h-3v-2h-1v1h-2v-1h-1v-2h1v-1h-2v-3h2v-1h-1v-2h1v-1h2v1h1zM5 4v1h-1v3h1v1h3v-1h1v-3h-1v-1z"/></svg></button>
   <div class="logo">
-    <h1 class="en">SLYME TAP<br>GALAXY</h1>
-    <div class="sub">スライム・タップ・ギャラクシー <span class="en">VER.5.5</span></div>
-    <div class="tag">音にぴったり、<span id="tagPop">ぷるんっ！</span><small>輪が かさなった瞬間に タップ</small></div>
+    <h1 class="en"><span class="w1">SLYME</span> <span class="w2">TAP</span><br><span class="w3">GALAXY</span></h1>
+    <div class="sub">スライム・タップ・ギャラクシー <span class="en">VER.5.7</span></div>
+    <div class="tag" lang="en"><span class="tg1">TAP THE BEAT,</span> <span id="tagPop">FEEL THE JELLY!</span><small lang="ja">輪が かさなった瞬間に タップ</small></div>
   </div>
   <div class="ctrl">
     <button class="main" id="btnStart" type="button"><span class="en">START GAME</span><span class="jp" id="startSub">はじめる</span></button>
@@ -249,10 +329,12 @@ h1,h2,.card strong,#rStage,#inBadge,#newBest,#title .tag,#best b{font-family:"Do
       <button id="btnDress" type="button">きせかえ</button>
     </div>
     <div id="best"><i>★</i> <b id="starSum">0</b>　<span class="en">BEST</span> <b id="bestV">0</b></div>
+    <div id="freshNote" class="note"></div>
   </div>
 </section>
 
 <section class="screen" id="settings">
+  <div class="box">
   <h2>せってい</h2>
   <button id="btnSnd2" type="button"><span class="en">SOUND ON</span><span class="jp">おと オン</span></button>
   <div id="soundHint">合図は音でとどきます。SOUND ON がおすすめです。</div>
@@ -265,15 +347,17 @@ h1,h2,.card strong,#rStage,#inBadge,#newBest,#title .tag,#best b{font-family:"Do
   </div>
   <div class="note">※ワイヤレスイヤホンだと、音がおくれて ずれることがあります。ずれる時は AUTO で はかってください。</div>
   <button class="main" id="setBack" type="button"><span>これでOK</span></button>
+  </div>
 </section>
 
 <section class="screen" id="howto">
+  <div class="box">
   <h2>あそびかた</h2>
-  <svg id="howSvg" viewBox="0 0 330 150" role="img" aria-label="左の子たちがぷ、ぷと跳ね、いちばん右の子のまわりで輪が縮んで重なった時にタップする図">
+  <svg id="howSvg" viewBox="0 -4 330 158" role="img" aria-label="左の子たちがぷ、ぷと跳ね、いちばん右の子のまわりで輪が縮んで重なった時にタップする図">
     <g id="howS"></g>
     <circle cx="275" cy="92" r="44" fill="none" stroke="#ffffff" stroke-width="4"/>
     <circle class="hr" cx="275" cy="92" r="44" fill="none" stroke="#5ff2ff" stroke-width="4"/>
-    <text x="55" y="40" class="hs">① ぷ</text><text x="165" y="40" class="hs">② ぷ</text><text x="275" y="30" class="hs hk">③ タップ！</text>
+    <text x="55" y="20" class="hs">① ぷ</text><text x="165" y="20" class="hs">② ぷ</text><text x="275" y="20" class="hs hk">③ タップ！</text>
   </svg>
   <ol class="how">
     <li>左の子たちが「ぷ、ぷ」と歌う</li>
@@ -282,6 +366,7 @@ h1,h2,.card strong,#rStage,#inBadge,#newBest,#title .tag,#best b{font-family:"Do
   </ol>
   <div class="note">あたらしい わざは、ステージのはじめに「みほん」が出ます。ステージが進むと、なかまも ふえます。失敗しても最後まで進むので、音を出して気楽にどうぞ。</div>
   <button class="main" id="btnGot" type="button"><span class="en">GOT IT</span><span class="jp">わかった</span></button>
+  </div>
 </section>
 
 <section class="screen" id="select">
@@ -316,52 +401,62 @@ h1,h2,.card strong,#rStage,#inBadge,#newBest,#title .tag,#best b{font-family:"Do
 </section>
 
 <section class="screen" id="calib">
+  <div class="box">
   <div class="en" style="font-size:1.3em">TIMING CHECK</div>
   <div>8回の「ポッ」に合わせて、どこでもタップ</div>
   <div id="calibDots"></div>
   <div id="calibMsg" class="note"></div>
   <button id="calibBack" type="button" style="display:none"><span class="en">OK</span><span class="jp">もどる</span></button>
+  </div>
 </section>
 
 <section class="screen" id="result">
-  <div id="rStage"></div>
-  <div id="toyWrap" aria-hidden="true"><canvas id="toy"></canvas></div>
-  <div id="rank">S</div>
-  <div id="rScore">0</div>
-  <div id="newBest"></div>
-  <div id="rPrev"></div>
-  <div id="rStars" class="stars"></div>
-  <div id="rankName"></div>
-  <div id="rBrk">
-    <div id="rBar" aria-hidden="true"><i class="q1"></i><i class="q2"></i><i class="q3"></i><i class="q4"></i></div>
-    <div class="cnt">
-      <div class="q1"><b id="cGreat">0</b><span>PERFECT</span></div>
-      <div class="q2"><b id="cGood">0</b><span>GOOD</span></div>
-      <div class="q3"><b id="cBad">0</b><span>BAD</span></div>
-      <div class="q4"><b id="cMiss">0</b><span>MISS</span></div>
-    </div>
-    <div class="sum"><div>PERFECT率<b id="cPerf">0%</b></div><div>最大コンボ<b id="cCombo">0</b></div></div>
+  <!-- v5.7: rank, score, NEW BEST, one line from your slime and the way on. The rest waits behind くわしく -->
+  <div id="rTop">
+    <div id="rank">S</div>
+    <div id="rScore">0</div>
+    <div id="newBest"></div>
+    <div id="rSay"><canvas id="toy" aria-hidden="true"></canvas><p id="rLine"></p></div>
   </div>
-  <div id="gradu"></div>
-  <div id="unlock"></div>
-  <div id="rescue"></div>
-  <div id="rGoal" class="note"></div>
-  <div id="rBonus" class="note"></div>
-  <div id="timing" class="note"></div>
-  <button id="btnApply" type="button" style="display:none"><span class="en" id="applyEn">APPLY</span><span class="jp" id="applyJp">このずれ補正をつかう</span></button>
+  <button id="btnMore" type="button" aria-expanded="false" aria-controls="rMore">くわしく</button>
+  <div id="rMore" hidden>
+    <div id="rStage"></div>
+    <div id="rStars" class="stars"></div>
+    <div id="rGoal" class="note"></div>
+    <div id="gradu"></div>
+    <div id="unlock"></div>
+    <div id="rescue"></div>
+    <div id="rBrk">
+      <div id="rBar" aria-hidden="true"><i class="q1"></i><i class="q2"></i><i class="q3"></i><i class="q4"></i></div>
+      <div class="cnt">
+        <div class="q1"><b id="cGreat">0</b><span>PERFECT</span></div>
+        <div class="q2"><b id="cGood">0</b><span>GOOD</span></div>
+        <div class="q3"><b id="cBad">0</b><span>BAD</span></div>
+        <div class="q4"><b id="cMiss">0</b><span>MISS</span></div>
+      </div>
+      <div class="sum"><div>PERFECT率<b id="cPerf">0%</b></div><div>最大コンボ<b id="cCombo">0</b></div></div>
+    </div>
+    <div id="rankName"></div>
+    <div id="rPrev"></div>
+    <div id="rBonus" class="note"></div>
+    <div id="timing" class="note"></div>
+    <button id="btnApply" type="button" style="display:none"><span class="en" id="applyEn">APPLY</span><span class="jp" id="applyJp">このずれ補正をつかう</span></button>
+    <button id="btnTitle" type="button"><span class="big">タイトルへ</span></button>
+  </div>
   <div id="rBtns">
-    <button class="main" id="btnNext" type="button"><span class="big">つぎのステージへ ▶</span><span class="en">NEXT</span></button>
-    <button id="btnAgain" type="button"><span class="big">もう一回</span><span class="en">ONE MORE</span></button>
-    <button id="btnStages" type="button"><span class="big">えらぶ</span><span class="en">STAGES</span></button>
-    <button id="btnTitle" type="button"><span class="big">タイトル</span><span class="en">TITLE</span></button>
+    <button class="main" id="btnNext" type="button"><span class="big">NEXT ▶</span><span class="sub">つぎの ステージへ</span></button>
+    <button id="btnAgain" type="button"><span class="big">RETRY</span><span class="sub">もういちど</span></button>
+    <button id="btnStages" type="button"><span class="big">ステージ選択</span></button>
   </div>
 </section>
 
 <section class="screen" id="pause">
+  <div class="box">
   <div class="en" style="font-size:1.4em">PAUSED</div>
   <div>ひとやすみ中</div>
   <button class="main" id="btnResume" type="button"><span class="en">RESUME</span><span class="jp">つづける</span></button>
   <div class="row"><button id="pRetry" type="button"><span class="en">RETRY</span><span class="jp">さいしょから</span></button><button id="pStages" type="button"><span class="en">STAGES</span><span class="jp">ステージをえらぶ</span></button></div>
+  </div>
 </section>
 
 <script>
@@ -382,6 +477,15 @@ h1,h2,.card strong,#rStage,#inBadge,#newBest,#title .tag,#best b{font-family:"Do
    v5.3: a record made on an older chart whose top score was higher than today's is cleared on loading (settleRecords).
    v5.4: two new bars, C (tan-taka-tan, copied from the callers) and B (a burst of five), from stage 12 on; one shrinking ring onto one solid frame, and a JUST! at the moment.
    v5.5: the title screen plays itself (search "TITLE SHOW"). Settings moved behind the gear. Songs, charts, judging and saves are untouched.
+   v5.6: a new title: a 2.0 s entrance, a 100 BPM show of TAP / HOLD / TWIN / MASH in 9.6 s, a crowd of 12 small slimes (24 with touches),
+   the catch phrase TAP THE BEAT, FEEL THE JELLY! A cue 1.2 s ahead of every five-tap run and a 12-step ring round the body that grows with
+   every tap of it (search "MASH CUE"). Caps on the charts: two at once at most, 132 BPM at most (search "CAPS"). Records start again once,
+   unlocks and settings stay (search "REC_GEN"). Stages 81-100 are busier: more twins and off-beats, faster (114-128 BPM, peaks of 130-132 in 89, 90, 99, 100;
+   the old charts are in PAST_CHARTS). Every other chart, the songs' sounds and the judging windows are v5.5's.
+   v5.7: free mash (search "FREE MASH"). A run of the giant's M or a burst B is no longer five timed taps: inside its window every touch counts one,
+   and the count alone is judged when the window closes. The rings, PERFECT / GOOD / MISS windows (115 / 215 / 310 ms) of every other target,
+   the charts, songs, title and pictures are v5.6's. Records of the stages with a run start again once; the others stay (search "MASH_KEY").
+   The result screen shows rank, score, NEW BEST and the buttons, with one line from your slime; the rest folds behind くわしく. Only the showing changed.
    ===================================================================== */
 const TAU = Math.PI * 2;
 const clamp = (v, a, b) => v < a ? a : v > b ? b : v;
@@ -490,12 +594,12 @@ const STAGES = [
     wide: 1.2, easyBars: 5, chart: '- S S F S F S F F - D F T S F O F H - R . . F T F S F E',
     sec: [[1, 'NEW GUEST', 'おきゃくさん とうじょう'], [9, 'TRICKY', 'まぜまぜ'], [18, 'FINALE', 'さいごの ひとおどり']],
     sky: ['#0a0312', '#260a33', '#4a0f3a'], neb: 'vortex', nc: ['#c02a90', '#6a3bd8'], line: ['#8a2fd0', '#ff4fa8', '#8a2fd0'], demo: 'F', prac: 'F S',
-    steps: [['feint', ''], ['nohand', ''], ['fling', '']], hint: '' },
+    steps: [['feint', 'わるいスライムは<br>タップしない'], ['nohand', '手は 出さない<br>そのまま まつ'], ['fling', 'さわると<br>ペナルティ！']], hint: '×の わっかは タップしないで みのがす' },
   { name: '銀河まつり', n: 5, sub: 'ぜんぶいり', icon: 'mash', col: '#ffc84a', song: SONGS.matsuri,
     wide: 1.2, easyBars: 4, chart: '- S T F S H T S - S T H S - S F S T D F S - T H F T S - M E',
-    sec: [[1, 'FESTIVAL', 'おまつり はじまるよ'], [8, 'SLOW DOWN', 'だんだん ゆっくり'], [13, 'SPEED UP', 'だんだん はやく！'], [21, 'FULL SPEED', 'ぜんそくりょく'], [27, 'GIANT!', 'がったい！ 5れんだ']],
+    sec: [[1, 'FESTIVAL', 'おまつり はじまるよ'], [8, 'SLOW DOWN', 'だんだん ゆっくり'], [13, 'SPEED UP', 'だんだん はやく！'], [21, 'FULL SPEED', 'ぜんそくりょく'], [27, 'GIANT!', 'がったい！ れんだ']],
     sky: ['#0b0524', '#3a1258', '#7a2c3e'], neb: 'festival', nc: ['#ffc84a', '#ff58d8'], line: ['#ffc84a', '#ff58d8', '#5ff2ff'], demo: 'T H F M', prac: 'H T F M',
-    steps: [['twin', 'いままでの<br>わざ ぜんぶ'], ['tempo', 'おそくなる<br>はやくなる'], ['mash', 'さいごは<br>5れんだ！']], hint: 'いままでの わざ ぜんぶ' }
+    steps: [['twin', 'いままでの<br>わざ ぜんぶ'], ['tempo', 'おそくなる<br>はやくなる'], ['mash', 'さいごは<br>れんだ！']], hint: 'いままでの わざ ぜんぶ' }
 ];
 
 /* =====================================================================
@@ -505,7 +609,7 @@ const STAGES = [
    row: chart (one letter per bar, R fills three, C and B two) | bpm, or bpm/ramp from bar/to bar/bpm there | slimes | theme |
         picks (chords, groove, bass, swing) | arpeggio: notes per beat + chord notes | riff: half beat (hex) + scale step
    ===================================================================== */
-const RULES_VER = 2;            // judging and scoring rules. Raise when windows or points change
+const RULES_VER = 3;            // judging and scoring rules. Raise when windows or points change (3: v5.7 free mash)
 /* drum levels at the output, for patterns where two deep drums fall on the same beat and the mix would pass full scale.
    Songs and charts stay as written: this only turns the drum fader. By pattern for stages 6-100, by number for single stages */
 const DRUM_LEVEL = { march: .56, creep: .66, matsuri: .78, disco: .88 }, DRUM_TRIM = { 4: .72, 80: .5, 85: .7, 20: .55, 60: .48, 90: .5 };
@@ -544,17 +648,17 @@ const PAST_CHARTS = {
   74: ['-OSFOS-DRTO-RFTOTE', '-SSFFS-RFOD-WLTFOTE'], 75: ['-DOTDF-HODOHFS-OFGLRE', '-HRH-FOSTGL-OFGLSFOE'],
   76: ['-SWLTHT-HTSHTWL-ODHTTHTE', '-GLSWLD-DTHTSHT-HTHTTWLE'], 77: ['-DWLGL-HWLTODS-RROE', '-OSSWL-TTOWLO-SHTTWLTE'],
   78: ['-OTRO-OTOTTDT-DTOTTOFE', '-TOTSH-TFOFOT-SSOFRE'], 79: ['-WLDFOO-GLHDGLHT-OSHDHWLE', '-SRS-HTDHTS-SHTHTHE'],
-  80: ['-THTDT-OFDFOT-WLFOFO-ME', '-DSHS-OTTOTO-HTOTHT-ME'], 81: ['-OSSDT-RTOH-STOHTOSE', '-SDSGL-TRTO-WLFSDTE'],
-  82: ['-WLFSTD-GLSTFDF-TTWLHOFE', '-STSFS-FSFFHS-HSTHTDTE'], 83: ['-SWLTTS-DDWLFOT-DTFOFOFE', '-WLHHT-FHGLWL-GLFHTSHE'],
-  84: ['-DSTFS-OTSSTOT-DOTOTODE', '-TSSWL-FOFOFO-WLRSFE'], 85: ['-TSTR-HTHTHTO-HTHTSHTE', '-HGLTS-WLHTHT-HTTHTHE'],
-  86: ['-HGLDD-THTHHTT-HTHTHTTE', '-HHDHS-RHTD-GLHHTHE'], 87: ['-TWLTGL-FTDTFDO-WLOHSSOE', '-TTSGLS-OSFWLSO-FFDWLTDE'],
-  88: ['-RSHO-FOFOOFOT-FOTGLDFE', '-OTTSSD-OGLHFOFO-FOTRHE'], 89: ['-OOFFSF-GLHHTHT-DHDGLHTE', '-SRO-FTOSTOO-SFOTWLFE'],
-  90: ['-HTDFH-OTOTOTO-OTFDOTO-ME', '-OR-FOFOTT-FOFOHT-ME'], 91: ['-THSDF-OOFHSTF-HSFOWLTE', '-SHDSS-HHTGLH-HOTTRE'],
-  92: ['-TTDWLF-DTWLHOTD-TTHOTSTE', '-DSFTST-FSSTSTDT-TSTTDFOE'], 93: ['-OOFDH-DHOTOH-FHOTOTFE', '-OHGLO-DHODFH-FHHDGLOE'],
-  94: ['-DDOHSO-HTDDTHT-HTHTDOHE', '-OSOTWL-FOOFWLOH-FDDSTODE'], 95: ['-RTOF-HTHDTOD-HFDHTHTE', '-SDTFDS-OTHTRF-HTHTFHSE'],
-  96: ['-STTODF-ODDHTHTF-FOHTFHHTE', '-TOSOH-THTDFF-TDDFWLHE'], 97: ['-HSWLOD-TWLSHTOT-DWLHTHTE', '-THWLS-TOWLDWL-HDFRHE'],
-  98: ['-DGLOF-OTDTOH-TOFOTOTE', '-DSGLSF-HTHTHTGL-HTGLHTOE'], 99: ['-TGLOST-TOFFOOFT-DTHFOTOTE', '-TSTOTD-TDHTOSTT-GLSHOSTE'],
-  100: ['-DOFHTO-THTOF-TOFHT-R-ME']
+  80: ['-THTDT-OFDFOT-WLFOFO-ME', '-DSHS-OTTOTO-HTOTHT-ME'], 81: ['-OSSDT-RTOH-STOHTOSE', '-SDSGL-TRTO-WLFSDTE', '-SDSGL-ORTO-WLCDTE'],
+  82: ['-WLFSTD-GLSTFDF-TTWLHOFE', '-STSFS-FSFFHS-HSTHTDTE', '-STSB-FSFFHS-HCHTOTE'], 83: ['-SWLTTS-DDWLFOT-DTFOFOFE', '-WLHHT-FHGLWL-GLFHTSHE', '-WLOHT-FHGLC-GLFHCHE'],
+  84: ['-DSTFS-OTSSTOT-DOTOTODE', '-TSSWL-FOFOFO-WLRSFE', '-SBWL-FOFOC-WLRSFE'], 85: ['-TSTR-HTHTHTO-HTHTSHTE', '-HGLTS-WLHTHT-HTTHTHE', '-HGLB-CHTHT-HTTHTHE'],
+  86: ['-HGLDD-THTHHTT-HTHTHTTE', '-HHDHS-RHTD-GLHHTHE', '-DHSB-RHTD-BSHTHE'], 87: ['-TWLTGL-FTDTFDO-WLOHSSOE', '-TTSGLS-OSFWLSO-FFDWLTDE', '-TTSGLS-CHWLSO-FFDWLTDE'],
+  88: ['-RSHO-FOFOOFOT-FOTGLDFE', '-OTTSSD-OGLHFOFO-FOTRHE', '-OCSB-OGLHFOFO-FHTRHE'], 89: ['-OOFFSF-GLHHTHT-DHDGLHTE', '-SRO-FTOSTOO-SFOTWLFE', '-SRO-FTOCC-BSTWLFE'],
+  90: ['-HTDFH-OTOTOTO-OTFDOTO-ME', '-OR-FOFOTT-FOFOHT-ME', '-DR-FOFOTO-FOFOC-ME'], 91: ['-THSDF-OOFHSTF-HSFOWLTE', '-SHDSS-HHTGLH-HOTTRE', '-SHDSS-HHTGLH-CDTRE'],
+  92: ['-TTDWLF-DTWLHOTD-TTHOTSTE', '-DSFTST-FSSTSTDT-TSTTDFOE', '-DSFTST-FSBSTDT-TSCDFOE'], 93: ['-OOFDH-DHOTOH-FHOTOTFE', '-OHGLO-DHODFH-FHHDGLOE', '-OHCH-DHODFD-CHDGLHE'],
+  94: ['-DDOHSO-HTDDTHT-HTHTDOHE', '-OSOTWL-FOOFWLOH-FDDSTODE', '-OCDWL-FHOFWLB-FDDSTODE'], 95: ['-RTOF-HTHDTOD-HFDHTHTE', '-SDTFDS-OTHTRF-HTHTFHSE', '-SDTSB-OTHTRF-HTHTDCE'],
+  96: ['-STTODF-ODDHTHTF-FOHTFHHTE', '-TOSOH-THTDFF-TDDFWLHE', '-TOSB-THTDFO-TSBWLHE'], 97: ['-HSWLOD-TWLSHTOT-DWLHTHTE', '-THWLS-TOWLDWL-HDFRHE', '-THWLS-TOWLDC-HDFROE'],
+  98: ['-DGLOF-OTDTOH-TOFOTOTE', '-DSGLSF-HTHTHTGL-HTGLHTOE', '-DSGLB-HTHTHTGL-HDCHTOE'], 99: ['-TGLOST-TOFFOOFT-DTHFOTOTE', '-TSTOTD-TDHTOSTT-GLSHOSTE', '-TSTOTD-TOHTOSB-GLCCDE'],
+  100: ['-DOFHTO-THTOF-TOFHT-R-ME', '-DCHTO-THTOF-TOFOT-R-ME']
 };
 const CHART_REV = Object.fromEntries(Object.entries(PAST_CHARTS).map(([no, l]) => [no, l.length + 1]));   // 1 = never changed
 const GAL = 50;                 // stages per galaxy
@@ -658,38 +762,38 @@ const ROWS = [   // stage 6, 7, 8 ...
   '-TOCH-TFOFHT-BSFRE|107|4|0|2210|3102.00|001020306080d2e0f0',
   '-SRS-CDHC-BSHTOE|108/6/13/117|4|1|0001|421111230|223051637597d8e8f6',
   '-DSC-OTTOTO-HTOTHT-ME|109|5|6|1100|41300301.|133253617391a0d2e0f1',
-  '-SDSGL-ORTO-WLCDTE|108|3|4|2211|40.002220|132453617385a4d6f5',
-  '-STSB-FSFFHS-HCHTOTE|108|3|2|0001|431.01122|16355667758394a6e7f8',
-  '-WLOHT-FHGLC-GLFHCHE|109|4|5|1110|42231.1.3|1020305170a0d1',
-  '-SBWL-FOFOC-WLRSFE|110/6/13/101|3|6|2000|4.3121131|06183658687697a8d8e8f8',
-  '-HGLB-CHTHT-HTTHTHE|110|4|0|0110|22003|005080d2e3f1',
-  '-DHSB-RHTD-BSHTHE|110/6/13/101|4|1|1200|403031212|0120305263d1e3f1',
-  '-TTSGLS-CHWLSO-FFDWLTDE|109|3|5|2010|3..2123|0514253755647583a5d7e6f8',
-  '-OCSB-OGLHFOFO-FHTRHE|109|4|4|0100|32.3331|051627385664d3e1f0',
-  '-SRO-FTOCC-BSTWLFE|110/6/14/119|4|2|1210|4.32..2.3|13243354667486d4e5f3',
-  '-DR-FOFOTO-FOFOC-ME|110|5|6|2011|4..21.331|021123325492d3',
-  '-SHDSS-HHTGLH-CDTRE|110|3|6|0200|21312|2251607294a3d1e2f4',
-  '-DSFTST-FSBSTDT-TSCDFOE|110|3|0|1011|43.2.1113|14526483a4d5e3',
-  '-OHCH-DHODFD-CHDGLHE|109|4|1|2101|4.2233003|023150617090a2d4e2f4',
-  '-OCDWL-FHOFWLB-FDDSTODE|110/7/16/101|3|3|0210|3...321|03253758667896a5d6e5f6',
-  '-SDTSB-OTHTRF-HTHTDCE|110|4|4|1000|2010.|1361728090a0d0e0f0',
-  '-TOSB-THTDFO-TSBWLHE|110/6/13/101|4|2|2111|42.300130|10507180e2',
-  '-THWLS-TOWLDC-HDFROE|110|3|5|0200|22203|5061a0e2f3',
-  '-DSGLB-HTHTHTGL-HDCHTOE|111|4|6|1111|300.233|0032516072a0e1f2',
-  '-TSTOTD-TOHTOSB-GLCCDE|111/7/16/120|4|0|2201|30..233|1564728495a6d4e2f3',
-  '-DCHTO-THTOF-TOFOT-R-ME|111|5|6|0000|3.13132|0312233557788695a3d2e1f0'
+  '-TOTGL-ORTO-WLCDTE|114|3|4|2211|40.002220|132453617385a4d6f5',
+  '-OTTB-FOFFTO-HCHTOTE|115|3|2|0001|431.01122|16355667758394a6e7f8',
+  '-WLOTT-FTGLC-GLFOCHE|116|4|5|1110|42231.1.3|1020305170a0d1',
+  '-TBWL-FOFOC-WLRTFE|116/6/13/107|3|6|2000|4.3121131|06183658687697a8d8e8f8',
+  '-OGLB-COTOT-OTTHTHE|118|4|0|0110|22003|005080d2e3f1',
+  '-OTOB-RTTD-BTOTHE|118/6/13/109|4|1|1200|403031212|0120305263d1e3f1',
+  '-TTTGLO-CHWLTO-FFOWLTDE|119|3|5|2010|3..2123|0514253755647583a5d7e6f8',
+  '-OCTB-OGLTFOFO-FTTRHE|120|4|4|0100|32.3331|051627385664d3e1f0',
+  '-TRO-FTOCC-BOTWLFE|114/6/12/130|4|2|1210|4.32..2.3|13243354667486d4e5f3',
+  '-DR-FOTOTO-FOFTC-ME|122/8/12/132|5|6|2011|4..21.331|021123325492d3',
+  '-TOTOO-TOTGLH-CDTRE|122|3|6|0200|21312|2251607294a3d1e2f4',
+  '-TOFTOT-FOBOTOT-TTCDFOE|123|3|0|1011|43.2.1113|14526483a4d5e3',
+  '-OTCT-TOOTFD-CTOGLHE|124|4|1|2101|4.2233003|023150617090a2d4e2f4',
+  '-OCTWL-FHOFWLB-FTTOTODE|122/7/16/113|3|3|0210|3...321|03253758667896a5d6e5f6',
+  '-TOTOB-OTOTRF-TTHTDCE|125|4|4|1000|2010.|1361728090a0d0e0f0',
+  '-TOOB-TOTDFO-TTBWLHE|124/6/13/115|4|2|2111|42.300130|10507180e2',
+  '-THWLT-TOWLDC-TOFROE|126|3|5|0200|22203|5061a0e2f3',
+  '-TOGLB-OTTTOTGL-TDCHTOE|128|4|6|1111|300.233|0032516072a0e1f2',
+  '-TOTOTO-TOHTOTB-GLCCDE|124/7/16/132|4|0|2201|30..233|1564728495a6d4e2f3',
+  '-DCTTO-THTOF-TOFOT-R-ME|126/9/15/132|5|6|0000|3.13132|0312233557788695a3d2e1f0'
 ];
 const THEMES = [['ふたごの ばん', 'TWIN TIME'], ['のび〜る ばん', 'STREEETCH'], ['おきゃくさんの ばん', 'NEW GUEST'], ['ウラで るん', 'OFF BEAT'], ['ぐるぐる まわる', 'ROUND & ROUND'], ['ゆっくり ゆらゆら', 'EASY NOW'], ['いろいろ まぜて', 'MIX UP']];
 const FEAT = {   // what a letter looks like on the intro screen: [demo bars, icon, words]
-  T: ['T', 'twinhit', '2本の指で<br>同時タップ'], H: ['H', 'hold', 'おしたまま<br>のび〜る'], F: ['F', 'feint', ''], O: ['O', 'tap', '半拍 おくれて<br>タップ'], R: ['R', 'tempo', '3つで<br>ぐるぐる'], W: ['W L', 'pu', 'よびかけが<br>ゆっくり'], G: ['G L', 'full', 'なが〜く<br>おしたまま'], D: ['D', 'hit', '2回 つづけて<br>タップ'], M: ['M', 'mash', 'さいごは<br>5れんだ！'], S: ['S', 'hit', 'ピッタリで<br>タップ！'],
-  C: ['C', 'pu', 'まねして<br>タンタカタン'], B: ['B', 'hit', 'みじかい<br>5れんだ']
+  T: ['T', 'twinhit', '2本の指で<br>同時タップ'], H: ['H', 'hold', 'おしたまま<br>のび〜る'], F: ['F', 'feint', 'タップしないで<br>みのがす'], O: ['O', 'tap', '半拍 おくれて<br>タップ'], R: ['R', 'tempo', '3つで<br>ぐるぐる'], W: ['W L', 'pu', 'よびかけが<br>ゆっくり'], G: ['G L', 'full', 'なが〜く<br>おしたまま'], D: ['D', 'hit', '2回 つづけて<br>タップ'], M: ['M', 'mash', 'さいごは<br>れんだ！'], S: ['S', 'hit', 'ピッタリで<br>タップ！'],
+  C: ['C', 'pu', 'まねして<br>タンタカタン'], B: ['B', 'hit', 'みじかい<br>れんだ']
 };
 const NEW_MIX = {   // stages where two known moves meet for the first time: demo, practice, song. The last entry 1 = a new move, not a mix
   12: ['タンタカタン', 'C', [['pu', 'なかまが<br>タンタカタン'], ['tempo', 'よくきいて<br>おぼえる'], ['hit', 'まねして<br>4回 タップ']], 1],
-  16: ['みじかい れんだ', 'B', [['pu', '「ぷ、ぷ」の<br>あとに'], ['hit', 'おなじ 間隔で<br>5回 タップ'], ['full', 'おわったら<br>ひとやすみ']], 1],
+  16: ['みじかい れんだ', 'B', [['pu', '「ぷ、ぷ」の<br>あとに'], ['hit', 'はやく<br>たくさん タップ'], ['full', 'おわったら<br>ひとやすみ']], 1],
   11: ['ふたご → ウラ', 'T O', [['twinhit', 'ふたごの<br>すぐ あとに'], ['pu', '半拍 おくれて<br>ぷ、ぷ'], ['hit', 'ウラで<br>タップ！']]],
   21: ['のび〜る → ふたご', 'H T', [['hold', 'のび〜るを<br>はなしたら'], ['split', 'すぐ<br>わかれる'], ['twinhit', '2本の指で<br>同時タップ']]],
-  31: ['おきゃくさん → ウラ', 'F O', [['feint', ''], ['nohand', ''], ['hit', 'つぎは ウラで<br>タップ！']]],
+  31: ['おきゃくさん → ウラ', 'F O', [['feint', 'わるいスライムは<br>タップしない'], ['nohand', '手は 出さずに<br>みのがす'], ['hit', 'つぎは ウラで<br>タップ！']]],
   41: ['ぐるぐる つづき', 'R R', [['tempo', '3つで<br>ひとまわり'], ['tempo', 'とまらずに<br>もう1回'], ['hit', 'ずっと<br>おなじ間隔']]],
   51: ['ゆれる テンポ', 'S S S S S S', [['tempo', 'とちゅうで<br>はやくなる'], ['pu', '「ぷ、ぷ」を<br>よくきく'], ['hit', '輪に<br>ついていく']]]
 };
@@ -708,12 +812,17 @@ ROWS.forEach((row, i) => {
   while (feats.length < 3) feats.push('S');
   const d2 = feats.slice(0, 2).map(c => FEAT[c][0]).join(' ');
   const S = { no, name: K.name, region: ri, n: +heads, sub: THEMES[th][0], icon: 'tap', col: K.col, song, wide: 1.2, easyBars: 4, chart: bars.join(' '), sky: K.sky, line: K.line, neon: K.neon, neb: grad ? 'festival' : K.neb, nc: K.neon[2], gen: true, grad, giant: has('M'), hint: '',
-    sec: [[1, THEMES[th][1], THEMES[th][0]]].concat(rests.map((b, k) => k === rests.length - 1 ? boss ? [b, 'GIANT!', 'がったい！ 5れんだ'] : [b, 'FINALE', 'さいごの ひとおどり'] : [b, ['KEEP GOING', 'DEEPER', 'ALMOST THERE'][k % 3], ['そのちょうし', 'もっと おくへ', 'もうすこし'][k % 3]])),
+    sec: [[1, THEMES[th][1], THEMES[th][0]]].concat(rests.map((b, k) => k === rests.length - 1 ? boss ? [b, 'GIANT!', 'がったい！ れんだ'] : [b, 'FINALE', 'さいごの ひとおどり'] : [b, ['KEEP GOING', 'DEEPER', 'ALMOST THERE'][k % 3], ['そのちょうし', 'もっと おくへ', 'もうすこし'][k % 3]])),
     demo: mix ? mix[1] : boss ? feats[0] === 'S' ? 'S M' : FEAT[feats[0]][0] + ' M' : d2, prac: mix ? no === 51 ? mix[1] : mix[1] + ' ' + mix[1] : boss ? d2 + ' M' : d2 + ' ' + d2, steps: mix ? mix[2] : feats.map(c => FEAT[c].slice(1)), mix: mix && mix[0], fresh: !!(mix && mix[3]) };
   if (no === 51) S.dt = [[0, v[0]], [8, v[0]], [16, v[3]]];   // its demo leans too
   STAGES.push(S);
 });
 STAGES.forEach((S, i) => { S.no = i + 1; S.rev = CHART_REV[i + 1] || 1; if (S.chart.includes('M')) S.giant = true; });
+/* CAPS (v5.6): the hardest stages may get busier, never wider or faster than this. The only touch for two fingers is the twin,
+   and the fastest moments (the end of stage 5, the peaks of 90, 99 and 100) stand at 132 BPM. A tempo over the line is held to it */
+const MAX_BPM = 132, MAX_TOGETHER = 2;
+STAGES.forEach(S => { if (S.song.tempo.some(p => p[1] > MAX_BPM)) { console.warn('tempo held to ' + MAX_BPM + ': stage ' + S.no); S.song = Object.assign({}, S.song, { tempo: S.song.tempo.map(([b, v]) => [b, Math.min(v, MAX_BPM)]) }); } });
+const fingersOf = t => t.type === 'twin' ? 2 : 1;
 
 /* ---------- unlocks: clearing stage n opens the entry with stage: n ---------- */
 const NEB = [
@@ -742,7 +851,14 @@ const rollName = () => NAME_WORDS.map(l => Math.floor(Math.random() * l.length))
    Best scores, ranks and stars do NOT come over: every record starts fresh.
    rec: stage number -> { best, stars, rank, perf, combo, rev, fails, skip, open }, only for stages that were played ---------- */
 const SAVE_KEY = 'slymeRhythmSave_v3', V2_KEY = 'slymeRhythmSave_v2', V1_KEY = 'slymeRhythmSave_v1';
-const SAVE = { v: 3, rules: RULES_VER, best: 0, offset: 0, sound: true, howto: false, skin: 0, neb: 0, last: 0, tuned: 0, eased: 0, name: null, rec: {} };   // eased: records cleared by a chart change, until the player has been told   // tuned: 1 = the timing offset was set by itself once
+/* REC_GEN (v5.6): the records' generation. A v3 save from before it keeps what was opened and the settings, and starts every best, rank and star again, once.
+   The generation is written into the save and under a key of its own, so opening v5.5 in between (which rewrites the save without it) does not start them again */
+const REC_GEN = 3, GEN_KEY = SAVE_KEY + '_gen';
+/* MASH_KEY (v5.7): a v5.6 save (generation 2) starts the records of every stage with a mash run (M or B in today's chart) again, once:
+   best, rank, stars, PERFECT rate and combo. Opened stages, the helping hand and the settings stay, and so do the records of every other stage.
+   Done is written under a key of its own as well, since v5.6 opened in between writes generation 2 back */
+const MASH_KEY = SAVE_KEY + '_mash57', hasMash = no => !!STAGES[no - 1] && /[MB]/.test(STAGES[no - 1].chart);
+const SAVE = { v: 3, rules: RULES_VER, gen: REC_GEN, best: 0, offset: 0, sound: true, howto: false, skin: 0, neb: 0, last: 0, tuned: 0, eased: 0, fresh: 0, name: null, rec: {} };   // fresh: 1 = records were started again for v5.6, until the player has been told   // eased: records cleared by a chart change, until the player has been told   // tuned: 1 = the timing offset was set by itself once
 const RESCUE = 3;               // this many runs without a star open the next stage
 const newRec = no => ({ best: 0, stars: 0, rank: '', perf: 0, combo: 0, rev: CHART_REV[no] || 1, fails: 0, skip: 0, open: 0 }), BLANK = Object.freeze(newRec(0));
 (() => {
@@ -757,17 +873,34 @@ const newRec = no => ({ best: 0, stars: 0, rank: '', perf: 0, combo: 0, rev: CHA
   };
   const v3 = read(SAVE_KEY);
   if (v3) {
-    settings(v3); SAVE.eased = int(v3.eased, 0, 9999); SAVE.best = int(v3.best, 0, 1e9); SAVE.last = int(v3.last, 0, STAGES.length - 1); SAVE.tuned = v3.tuned ? 1 : 0; if (validName(v3.name)) SAVE.name = v3.name.slice(0, 3);
+    let gen = int(v3.gen, 0, 99), mashDone = false; try { gen = Math.max(gen, int(+localStorage.getItem(GEN_KEY), 0, 99)); mashDone = localStorage.getItem(MASH_KEY) === '1'; } catch (e) {}
+    mashDone = mashDone || gen >= 3;
+    const anew = gen < 2 && !mashDone;      // a save from before v5.6: unlocks and settings stay, records start again
+    const mashNew = !anew && !mashDone;     // a v5.6 save seen for the first time: only the stages with a mash run start again
+    settings(v3); SAVE.eased = anew ? 0 : int(v3.eased, 0, 9999); SAVE.best = anew ? 0 : int(v3.best, 0, 1e9); SAVE.last = int(v3.last, 0, STAGES.length - 1); SAVE.tuned = v3.tuned ? 1 : 0; if (validName(v3.name)) SAVE.name = v3.name.slice(0, 3);
+    SAVE.fresh = anew ? 0 : int(v3.fresh, 0, 2);
     for (const k in v3.rec || {}) { const no = +k, s = v3.rec[k]; if (!Number.isInteger(no) || no < 1 || !s || typeof s !== 'object') continue;   // stages this version does not know yet are kept, not dropped
+      if (anew) {   // only what opens the way: a cleared stage (stars or open) becomes open, a stage passed by the helping hand keeps its skip
+        const was = int(s.stars, 0, 3) >= 1 || !!s.open || !!(s.old && s.old.stars >= 1), skip = s.skip ? 1 : 0;
+        if (was || skip || int(s.best, 0, 1e9) > 0) SAVE.fresh = 1;   // there was something to start again: say so once
+        if (was || skip) SAVE.rec[no] = Object.assign(newRec(no), { open: was ? 1 : 0, skip });
+        continue;
+      }
       const d = Object.assign(newRec(no), { best: int(s.best, 0, 1e9), stars: int(s.stars, 0, 3), rank: /^[SABCD]$/.test(s.rank) ? s.rank : '', perf: int(s.perf, 0, 100), combo: int(s.combo, 0, 9999), fails: int(s.fails, 0, 99), skip: s.skip ? 1 : 0, open: s.open ? 1 : 0 });
       d.rev = s.rev || 1; if (s.old) d.old = s.old;   // rev: the chart it was made on. settleRecords() decides whether it can stay
+      if (mashNew && hasMash(no)) {   // v5.7: the run is counted now, not timed, so this record can no longer be compared
+        if (d.best > 0 || d.stars > 0 || d.rank) SAVE.fresh = SAVE.fresh || 2;
+        if (d.stars >= 1 || (d.old && d.old.stars >= 1)) d.open = 1;   // the way on, once earned, stays open
+        Object.assign(d, { best: 0, stars: 0, rank: '', perf: 0, combo: 0, rev: STAGES[no - 1].rev }); delete d.old; }
       SAVE.rec[no] = d; }
+    if (anew && int(v3.best, 0, 1e9) > 0) SAVE.fresh = 1;
+    if (mashNew) SAVE.best = Object.values(SAVE.rec).reduce((m, d) => Math.max(m, d.best), 0);   // the best over all stages, from what stayed
     return;
   }
   const v2 = read(V2_KEY), v1 = read(V1_KEY); [v1, v2].forEach(s => { if (s) settings(s); });
   if (v2 && Array.isArray(v2.stages)) v2.stages.slice(0, 5).forEach((s, i) => { if (s && s.stars >= 1) SAVE.rec[i + 1] = Object.assign(newRec(i + 1), { open: 1 }); });
 })();
-function writeSave() { try { localStorage.setItem(SAVE_KEY, JSON.stringify(SAVE)); } catch (e) {} }
+function writeSave() { try { localStorage.setItem(SAVE_KEY, JSON.stringify(SAVE)); localStorage.setItem(GEN_KEY, String(REC_GEN)); localStorage.setItem(MASH_KEY, '1'); } catch (e) {} }
 writeSave();
 const recOf = i => SAVE.rec[i + 1] || BLANK, recFor = i => SAVE.rec[i + 1] || (SAVE.rec[i + 1] = newRec(i + 1));   // look / look and keep
 const cleared = i => i < 0 || recOf(i).stars >= 1 || recOf(i).open === 1;      // stage i (0-based) is cleared
@@ -870,6 +1003,7 @@ function buildSong(si, recipe) {
   const S0 = STAGES[si === undefined ? G.stage : si], S = recipe ? Object.assign({}, S0, { song: recipe }) : S0, M = S.song, bars = S.chart.split(' '), time = makeTime(S.song.tempo);
   const ev = [], targets = [];
   bars.forEach((tk, bar) => token(S, tk, bar * 4, ev, targets, bar <= S.easyBars ? S.wide : 1));
+  for (let k = 0; k < targets.length; k++) { let n = 0; for (const t of targets) if (Math.abs(t.b - targets[k].b) < 1e-6) n += fingersOf(t); if (n > MAX_TOGETHER) { console.warn('more than ' + MAX_TOGETHER + ' at once: stage ' + S.no + ' beat ' + targets[k].b); targets.splice(k--, 1); } }   // CAPS
   spaceBursts(ev, targets, time);
   const END = bars.length, fills = S.sec.slice(1).map(s => s[0]);
   const calls = ev.filter(e => e.k === 'pu'), back = [];
@@ -900,8 +1034,8 @@ function fillBar(S, B0, d) {   // the bar that leads into a new section
     default: return [[0, 'kick', 1], [1, 'hat', .35], [2, 0, .8], [2.5, 1, .7], [3, 2, .75], [3.25, 3, .6], [3.5, 4, .7], [3.75, 5, .65]].map(([b, x, v]) => typeof x === 'string' ? dr(b, x, v) : { b: B0 + b, k: 'tom', v, i: x }).concat([{ b: B0 + 1, k: 'riser', dur: 3 }]);
   }
 }
-function buildPractice(si, list, tail) {   // demo and practice: calls, answers and a soft backing. The backing runs `tail` beats past the end, so the next run can join without a gap.
-  const S = typeof si === 'object' ? si : STAGES[si], ev = [], targets = [], slow = Math.min(112, S.song.tempo[0][1]), LEN = { M: 8, R: 12, C: 8, B: 8 };
+function buildPractice(si, list, tail, lens) {   // demo and practice: calls, answers and a soft backing. The backing runs `tail` beats past the end, so the next run can join without a gap. lens: bars of other lengths (the title show)
+  const S = typeof si === 'object' ? si : STAGES[si], ev = [], targets = [], slow = Math.min(112, S.song.tempo[0][1]), LEN = Object.assign({ M: 8, R: 12, C: 8, B: 8 }, lens);
   let B = 0; list.forEach(tk => { token(S, tk, B, ev, targets, 1.25); B += LEN[tk] || 4; });
   spaceBursts(ev, targets, makeTime(S.dt || [[0, slow]]));
   if (list.includes('M')) ev.push({ b: B - 3, k: 'all' });
@@ -943,16 +1077,22 @@ function settleRecords() {
   if (touched) { SAVE.eased += told; writeSave(); }
 }
 settleRecords();
-let easedNote = SAVE.eased;
+let easedNote = SAVE.eased, freshNote = SAVE.fresh;
+const FRESH_TXTS = ['', 'VER.5.6 から ベスト・ランク・★は あたらしく はじまります（ひらいた ステージと せっていは そのまま）',
+  'VER.5.7 から れんだの ある ステージの ベスト・ランク・★は あたらしく はじまります（ひらいた ステージ・ほかの きろく・せっていは そのまま）'];
+const freshTxt = () => FRESH_TXTS[freshNote] || '';
 /* ---------- play record: the common form for ranking checks, ghosts and matches later. One entry per target:
    [touch in ms from the target, second touch (twin) or release from the end (hold)]; null = none. Written in 1/20 ms steps, away from zero, so a value never slips into a better window.
    order: the targets in the order their verdicts fell; believed only while it fits the touch times.
    scoreOfRecord() reaches the same score from the record alone ---------- */
 const ms20 = s => s === undefined || s === null ? null : Math.sign(s) * Math.ceil(Math.abs(s) * 20000 - 1e-6) / 20;
-const makeRecord = (si, targets) => ({ stage: si + 1, rev: STAGES[si].rev, rules: RULES_VER, hits: targets.map(t => [ms20(t.d), ms20(t.d2)]), order: targets.map((t, i) => [t.o || 0, i]).sort((a, b) => a[0] - b[0]).map(x => x[1]) });
+const makeRecord = (si, targets, runs) => ({ stage: si + 1, rev: STAGES[si].rev, rules: RULES_VER, mash: (runs || []).map(r => r.count), hits: targets.map(t => [ms20(t.d), ms20(t.d2)]), order: targets.map((t, i) => [t.o || 0, i]).sort((a, b) => a[0] - b[0]).map(x => x[1]) });
 function scoreOfRecord(rec) {
   const T = buildSong(rec.stage - 1).targets, cnt = { great: 0, good: 0, bad: 0, miss: 0 }, T0 = buildSong(rec.stage - 1).time; let combo = 0, score = 0;
+  const runs = makeMashRuns(T, t => T0(t.b)), counts = Array.isArray(rec.mash) ? rec.mash : [];   // v5.7: a run is its count, written once per run
+  runs.forEach((r, k) => { r.count = Number.isFinite(counts[k]) ? Math.max(0, Math.floor(counts[k])) : 0; r.tier = mashTier(r.count, r.goal); });
   const done = T.map((t, i) => {
+    if (t.mr) return [t.mr.close, i, MASH_TIERS[t.mr.tier].q];
     const [d, e] = rec.hits[i] || [null, null], cls = v => { const a = Math.abs(v) / 1000 - 1e-9; return a <= W_GREAT * t.w ? 'great' : a <= W_GOOD * t.w ? 'good' : a <= W_BAD * t.w ? 'bad' : 'miss'; };
     let q = d === null ? 'miss' : cls(d);
     if (t.type === 'feint') q = d === null ? 'great' : 'miss';
@@ -1136,6 +1276,11 @@ function sBadPu(G, t, m, who, pan) {
   const f = mtof(m), dest = panTo(G, pan, G.voice), g = env(G, t, 0.006, 0.3, 0.24, null);
   g.connect(filt(G, 'lowpass', 1500, 6, dest));
   [0, 35].forEach(c => { const o = osc(G, 'sawtooth', f * 0.5, t, t + 0.3); o.detune.value = c; o.frequency.exponentialRampToValueAtTime(f * 0.42, t + 0.22); o.connect(g); });
+}
+/* T1: the trap's own sound, a sour buzz that slides down, so the ear learns it apart from a plain BAD */
+function sTrap(G, t, m) {
+  const f = mtof(m) * 0.5, g = env(G, t, 0.005, 0.32, 0.2, G.voice);
+  [0, 7].forEach(c => { const o = osc(G, 'square', f, t, t + 0.3); o.detune.value = c; o.frequency.exponentialRampToValueAtTime(f * 0.58, t + 0.28); o.connect(filt(G, 'lowpass', 1300, 2, g)); });
 }
 /* the stretching voice of a hold; returns stop(when) */
 function sHold(G, t, m, len) {
@@ -1340,10 +1485,12 @@ function drawSlime(K, face, f) {
             if (!inBody(u + (3.6 + by * 2.4) * d, v - 1.6 * d) && u > 0) c = K.shade;                      // shaded right flank
       if (!inBody(u + 1.2 * d, v) && u > 0 && v < 1.6) c = K.deep;
       if (v < 0.27 + by * 0.12) c = K.shade; if (v < 0.13) c = K.deep;                               // heavy, shaded foot of the drop
+      if (v > 0.27 && v < 0.4 + by * 0.06 && Math.abs(u) < 0.62) c = by > 0.1 ? K.lite : K.body;      // light gathering in the belly
+      if (u > 0.3 && v > 0.32 && v < 1.35 && inBody(u + 2.4 * d, v) && !inBody(u + (4 + by * 1.2) * d, v)) c = v < 0.95 ? K.rim : K.lite;   // and along the far side, just inside the skin
       if (!inBody(u - (2.6 + by * 2) * d, v + 1.8 * d) && u < 0.12 && v > 0.3) c = K.lite;           // light catching the left and the top
       if (!inBody(u - 1.1 * d, v + 1.1 * d) && u < 0.1 && v > 0.3) c = K.rim;
       const hs = hash(x, h); if (hs % 83 === 0 && v > 0.3 && ((hs >>> 9) + f) % 3) c = K.speck;       // stardust inside
-      at(x, h, c + (v > 0.3 && Math.abs(u) < 0.8 ? 'ee' : 'fc'));                                    // a breath of sky through the jelly
+      at(x, h, c + (v > 0.3 && Math.abs(u) < 0.86 ? 'e2' : 'f4'));                                    // a breath of sky through the jelly
     } else if (inBody(u - d, v) || inBody(u - d, v + d) || (h < 0 && inBody(u, v + d))) at(x, h, u > 0 || h < 0 ? K.line : K.deep);
     else if (h >= 0 && inBody(u + d, v)) at(x, h, K.deep);
   }
@@ -1386,7 +1533,7 @@ const newCnt = () => ({ great: 0, good: 0, bad: 0, miss: 0, stray: 0 });
 const G = {
   mode: 'title', stage: 0, paused: false, T0: 0, events: [], ei: 0, targets: [], vis: [], endT: 0,
   score: 0, combo: 0, maxCombo: 0, nori: 50, cnt: newCnt(),
-  firstRun: true, resultShown: false, banner: null, practiceHits: 0, practiceTotal: 0, diffs: [], hold: null, nextAt: 0, run: 0
+  firstRun: true, resultShown: false, banner: null, practiceHits: 0, practiceTotal: 0, diffs: [], hold: null, nextAt: 0, run: 0, mruns: []
 };
 const slimes = [0, 1, 2, 3, 4].map(i => ({ i, anim: null, face: 'grin', faceUntil: 0, breathe: i * 2.1 + Math.random() }));
 const PARTS_MAX = 44, GLINTS_MAX = 26, DROPS_MAX = 16, LESS = 0.65;   // at most this many at once, and about a third fewer per burst
@@ -1415,11 +1562,12 @@ function startRun(kind, at) {   // at: audio time to join on (the previous run's
   G.hot = 0; G.warm = 0;
   G.ei = 0; G.vis = []; G.hold = null; G.resultShown = false; G.banner = null;
   G.giant = G.targets.filter(t => t.type === 'mash');
+  G.mruns = makeMashRuns(G.targets, t => t.t);   // FREE MASH: each run's window, goal and count
   $('hud').classList.toggle('hide', kind === 'demo'); $('score').style.visibility = $('gauge').style.visibility = kind === 'song' ? '' : 'hidden';
   if (kind === 'song') { G.seq = 0; G.score = 0; G.combo = 0; G.maxCombo = 0; G.nori = 50; G.cnt = newCnt(); G.diffs = []; }
   else if (kind === 'practice') { G.practiceHits = 0; G.practiceTotal = G.targets.length; G.banner = { en: 'PRACTICE', jp: 'れんしゅう', t0: heardNow(), dur: 2.4 }; }
   else {   // the demo plays itself, with sound, for as long as it is on screen
-    G.targets.forEach(t => { if (t.type !== 'feint') G.events.push({ t: t.t, b: t.b, k: 'demoRun', tg: t }); }); G.events.sort((a, b) => a.t - b.t);
+    G.targets.forEach(t => { if (t.type !== 'feint' && !t.mr) G.events.push({ t: t.t, b: t.b, k: 'demoRun', tg: t }); }); G.events.sort((a, b) => a.t - b.t);   // a run's touches come from demoMash
   }
   G.mode = kind; updateHud();
 }
@@ -1440,6 +1588,7 @@ function tick() {
   if (G.mode === 'between') return;   // only the lead-in backing is running
   const j = heardNow();
   for (const tg of G.targets) {
+    if (tg.mr) continue;   // FREE MASH: a run's five targets are decided together, by settleMash
     if (tg.state === 0) {
       if (tg.type === 'feint') { if (j > tg.t + F_SAFE) { tg.state = 1; tg.hitAt = j; sFull(A, now + 0.002, tg.m); judge('great', 0, tg, true); } }   // you kept still: a full PERFECT
       else if (G.mode === 'demo') { if (j >= tg.t) demoHit(tg, j); }
@@ -1447,6 +1596,8 @@ function tick() {
     } else if (tg.state === 5 && j >= tg.t + tg.len) endHold(tg, true);
     else if (tg.state === 6 && j > Math.max(tg.hitAt + TWIN_WAIT, tg.t + 0.1)) settleTwin(tg, null, 0);
   }
+  if (G.mode === 'demo') demoMash(j);
+  for (const r of G.mruns) if (!r.done && j > r.close) settleMash(r);
   const heard = outNow();
   if (G.mode === 'song' && heard > G.endT + 0.9 && !G.resultShown) showResult();
   else if (G.mode === 'practice' && heard > G.endT + 0.5) endPractice();
@@ -1454,21 +1605,25 @@ function tick() {
 }
 /* The show starts by itself. A browser gives no sound before the first touch, so it runs on the picture clock until then;
    when the audio wakes up, everything still to come is moved over to the audio clock and the music joins in where the picture is. */
-const SHOW = { on: false, live: false, seen: 0, next: 0, ch: null };
-const SHOW_BARS = ['D', 'T', 'C', 'B', 'M'], SHOW_VOL = 0.55;      // two taps, two of you, tan-taka-tan, a burst, the giant: 32 beats, then again
-const showStage = () => Object.assign({}, STAGES[0], { n: 3, song: Object.assign({}, SONGS.disco, { tempo: [[0, 112]], swing: 0 }) });
+const SHOW = { on: false, live: false, seen: 0, next: 0, ch: null, rd: 0 };
+/* v5.6: four scenes of one bar each at 100 BPM, 2.4 s apiece, 9.6 s, then again: TAP, HOLD, TWIN (two of you), MASH (a five-tap burst with its cue and ring).
+   The burst's last tap falls on the first beat of the next round, so it is carried over into it */
+const SHOW_BPM = 100, SHOW_BARS = ['S', 'H', 'T', 'B'], SHOW_VOL = 0.55, SHOW_LOOP = SHOW_BARS.length * 4 * 60 / SHOW_BPM;
+const showStage = () => Object.assign({}, STAGES[0], { n: 3, song: Object.assign({}, SONGS.disco, { tempo: [[0, SHOW_BPM]], swing: 0 }) });
 const showLevel = k => { if (A) { A.music.gain.value = 0.6 * k; A.drum.gain.value = 0.75 * k; A.voice.gain.value = 0.95 * k; A.punch.gain.value = PUNCH * k; } };
 function showRound(now, at) {
-  const ch = SHOW.ch || (SHOW.ch = buildPractice(showStage(), SHOW_BARS, 2)), rest = at ? G.events.slice(G.ei).filter(e => e.t < at - 0.02) : [];
-  G.T0 = at ? Math.max(at, now + 0.05) : now + 0.2;
-  G.targets = ch.targets.map(e => Object.assign({}, e, { t: G.T0 + ch.time(e.b), state: 0, hitAt: 0 }));
-  G.events = rest.concat(ch.events.map(e => Object.assign({ t: G.T0 + ch.time(e.b) }, e)), G.targets.map(t => ({ t: t.t, b: t.b, k: 'demoRun', tg: t }))).sort((a, b) => a.t - b.t);
-  G.ei = 0; G.hold = null; G.hot = 0; G.giant = G.targets.filter(t => t.type === 'mash');
+  const ch = SHOW.ch || (SHOW.ch = buildPractice(showStage(), SHOW_BARS, 0, { B: 4 })), keep = at ? G.targets.filter(t => t.state === 0 && t.t >= at - 0.02) : [];
+  const rest = at ? G.events.slice(G.ei).filter(e => e.t < at - 0.02 || e.k === 'demoRun' && keep.includes(e.tg)) : [];
+  G.T0 = at ? Math.max(at, now + 0.05) : now + 0.2; SHOW.rd++;
+  const fresh = ch.targets.map(e => Object.assign({}, e, { t: G.T0 + ch.time(e.b), state: 0, hitAt: 0, rd: SHOW.rd }));
+  G.targets = keep.concat(fresh);
+  G.events = rest.concat(ch.events.map(e => Object.assign({ t: G.T0 + ch.time(e.b) }, e)), fresh.map(t => ({ t: t.t, b: t.b, k: 'demoRun', tg: t }))).sort((a, b) => a.t - b.t);
+  G.ei = 0; G.hold = null; G.hot = 0; G.giant = G.targets.filter(t => t.type === 'mash'); G.mruns = [];   // the show keeps v5.6's five-tap demonstration
   G.endT = G.T0 + ch.time(ch.endBeat); SHOW.next = G.T0 + ch.time(ch.endBeat + ch.tail);
 }
 function titleTick() {
   if (G.mode !== 'title' || document.hidden) {
-    if (SHOW.on) { SHOW.on = false; showLevel(1); if (!running() && G.mode !== 'between') { G.targets = []; G.events = []; G.ei = 0; G.vis = []; G.giant = []; } }
+    if (SHOW.on) { SHOW.on = false; showLevel(1); if (!running() && G.mode !== 'between') { G.targets = []; G.events = []; G.ei = 0; G.vis = []; G.giant = []; G.mruns = []; } }
     return;
   }
   const live = audioOK(), now = live ? heardNow() : perf();
@@ -1486,18 +1641,19 @@ function titleTick() {
     if (e.k === 'pu') G.vis.push({ t, i: e.who, kind: 'pu' }); else if (e.k === 'all') G.vis.push({ t, kind: 'all' });
   }
   for (const tg of G.targets) if (tg.state === 0 && now >= tg.t) demoHit(tg, now);
-  if (now > G.endT + 0.2) showRound(now, SHOW.next);
+  if (now > SHOW.next - 0.25) showRound(now, SHOW.next);   // the next round is laid a moment ahead, so it starts exactly on its beat
 }
 /* everybody rides the beat between the taps: a small hop, a soft landing. START and the catch phrase ride with them */
 let beatEls = null;
 function titleBeat(now) {
-  const p = frac((now - G.T0) / (60 / 112)), k = Math.exp(-6 * p), up = Math.sin(Math.PI * p);
+  const p = frac((now - G.T0) / (60 / SHOW_BPM)), k = Math.exp(-6 * p), up = Math.sin(Math.PI * p);
   if (SHOW.on && !reduced) { beatEls = beatEls || [$('btnStart'), $('tagPop')]; beatEls[0].style.transform = `scale(${(1 + 0.055 * k).toFixed(3)})`; beatEls[1].style.transform = `translateY(${(-up * 5).toFixed(1)}px) scale(${(1 + 0.12 * k).toFixed(3)},${(1 - 0.16 * k).toFixed(3)})`; }
   return reduced ? { dy: 0, sy: 1 - 0.05 * k } : { dy: -0.2 * up, sy: 1 - 0.15 * k + 0.05 * up };
 }
-function titleTap() {   // touch the scene and your slime answers, at any time
+function titleTap() {   // touch the scene and your slime answers, at any time; the crowd hops and one more joins it (24 at most)
   react('great'); const L = L0; addSpark(L.me, L.gy - L.S * 16, 14, ['#ffe27a', '#ff58d8', '#ffffff'], L.S * 45);
   if (audioOK()) sRun(A, A.ctx.currentTime + 0.002, 72 + SONGS.disco.root + 12, 'great', .6);
+  mobTouch(lastPtr ? lastPtr.x : W / 2);
 }
 function chordBurst(t) { tonesOf(STAGES[G.stage], 0).forEach((m, k) => sArp(A, t + k * 0.03, m + 36, 0.06)); }
 function demoHit(tg, j) {
@@ -1516,12 +1672,13 @@ function onTap(tsMs, side, pid) {
   const tap = tsMs / 1000 + audioOff, j = tap - SAVE.offset / 1000;
   lastTap = { tap, j, ctx: A.ctx.currentTime, audioOff };
   if (G.hold) return;                                             // already stretching: extra fingers don't matter
+  const mr = mashOpen(j); if (mr) { mashTap(mr, j); return; }     // FREE MASH: inside a run's window every touch is one more, and nothing is timed
   let best = null, bd = 1e9;
-  for (const tg of G.targets) { if (tg.state !== 0 && tg.state !== 6) continue; const d = j - tg.t; if (Math.abs(d) < Math.abs(bd)) { bd = d; best = tg; } }
+  for (const tg of G.targets) { if (tg.mr || (tg.state !== 0 && tg.state !== 6)) continue; const d = j - tg.t; if (Math.abs(d) < Math.abs(bd)) { bd = d; best = tg; } }
   const now = A.ctx.currentTime, st = now + 0.002;   // the answer sounds the instant you touch
   if (best && Math.abs(bd) <= (best.type === 'feint' ? F_TRAP : W_BAD) * best.w) {
     const k = best.w, ad = Math.abs(bd), q = ad <= W_GREAT * k ? 'great' : ad <= W_GOOD * k ? 'good' : 'bad';
-    if (best.type === 'feint') { best.d = bd; best.state = 4; best.hitAt = j; sRun(A, st, best.m, 'bad'); onMiss(best); return; }
+    if (best.type === 'feint') { best.d = bd; best.state = 4; best.hitAt = j; sTrap(A, st, best.m); onMiss(best); return; }
     if (best.state === 6) { best.d2 = bd; sRun(A, st, best.m + 4, q, .3); settleTwin(best, q, bd); return; }
     best.d = bd; best.hitAt = j; G.diffs.push(bd); sRun(A, st, best.m, q, weightOf(best));
     if (best.type === 'twin') { best.state = 6; best.q = q; best.bd = bd; best.side = side; G.vis.push({ t: -1, i: side ? ME : 0, kind: 'poke' }); return; }
@@ -1554,10 +1711,10 @@ function settleTwin(tg, q2, bd2) {
   judge(q, tg.bd, tg);
 }
 
-function judge(q, bd, tg, kept) {
+function judge(q, bd, tg, kept, quiet) {   // quiet: a mash run's targets, whose one picture comes from settleMash
   // feedback shows at once (your touch), not after the audio delay
-  G.vis.push({ t: -1, i: ME, kind: q === 'stray' ? 'bad' : q, stray: q === 'stray', tg, kept, side: !kept && Math.abs(bd) > W_GREAT * 0.5 ? (bd < 0 ? 'early' : 'late') : '' });
-  if (q === 'bad') G.vis.push({ t: -1, shockOthers: true });
+  if (!quiet) { G.vis.push({ t: -1, i: ME, kind: q === 'stray' ? 'bad' : q, stray: q === 'stray', tg, kept, side: !kept && Math.abs(bd) > W_GREAT * 0.5 ? (bd < 0 ? 'early' : 'late') : '' });
+    if (q === 'bad') G.vis.push({ t: -1, shockOthers: true }); }
   const ok = q === 'great' || q === 'good';
   if (G.mode === 'practice' && ok) G.practiceHits++;
   if (G.mode !== 'song') return;
@@ -1578,7 +1735,7 @@ function onMiss(tg, early) {
   G.vis.push({ t: -1, i: ME, kind: tg.type === 'feint' ? 'trap' : 'miss', tg, early });
   if (tg.type === 'feint') G.vis.push({ t: -1, shockOthers: true });
   if (G.mode !== 'song') return;
-  tg.o = ++G.seq; G.combo = 0; G.hot = 0; G.nori = clamp(G.nori - (tg.type === 'feint' ? 8 : 4), 0, 100); G.cnt.miss++; updateHud();
+  tg.o = ++G.seq; G.combo = 0; G.hot = 0; G.nori = clamp(G.nori - (tg.type === 'feint' ? (G.stage === 3 ? 4 : 8) : 4), 0, 100); G.cnt.miss++; updateHud();   // T2: the first feint stage costs no more than a plain miss
 }
 function updateHud() {
   $('scoreV').textContent = num(G.score);
@@ -1603,6 +1760,14 @@ function grade(cnt, score, total, mx) {
   const need = s => perf >= s.perf && score >= mx * s.score;
   return { acc, perf, rank: RANKS.find(x => acc >= x[0]), stars: acc < 35 ? 0 : need(STAR3) ? 3 : need(STAR2) ? 2 : 1 };
 }
+/* v5.7: one line from your slime under the score, by rank. Only words: rank, score and records are worked out as before */
+const SLIME_LINES = {
+  S: ['ぷるっぷる！ ぼく いま ぎんがいち', 'きもちよすぎて とけちゃいそう', 'ほしより ぼくが キラキラしてた'],
+  A: ['いい ノリ！ もちもち ごきげん', 'あと ひと ぷるで ぎんがいち', 'ぷるぷる ちょうし いいね'],
+  B: ['ぷるぷる、わるくないね', 'ちょっと ゆれたけど たのしい！', 'まあまあ ぷるん。つぎは もっと'],
+  C: ['ぐらぐら…でも まだ とけてないよ', 'ゆれすぎて めが まわった〜', 'もういっかい ぷるっと いこう'],
+  D: ['しょぼん…ぼく ただの ゼリーかも', 'ノリが まいご。さがしに いこう', 'だいじょうぶ、ぼく まだ ぷるぷる'] };
+const slimeLine = (rank, allPerfect) => allPerfect ? 'ぜんぶ ぴったり！ ぼく、とけそう' : (l => l[Math.floor(Math.random() * l.length)])(SLIME_LINES[rank] || SLIME_LINES.B);
 const starHtml = n => [0, 1, 2].map(i => i < n ? `<span style="animation-delay:${0.15 + i * 0.18}s">★</span>` : '<s>★</s>').join('');
 function showResult() {
   G.resultShown = true; G.mode = 'result'; G.run++; $('hud').classList.add('hide');
@@ -1610,13 +1775,15 @@ function showResult() {
   const perfB = Math.round(PERF_BONUS * c.great / total / 10) * 10, noMiss = c.bad + c.miss === 0 ? NOMISS_BONUS : 0;
   G.score += perfB + noMiss;
   const r = grade(c, G.score, total, mx), was = cleared(si);
-  G.record = makeRecord(si, G.targets);
+  G.record = makeRecord(si, G.targets, G.mruns);
   $('rStage').textContent = 'ステージ' + (si + 1) + '　' + STAGES[si].name;
   $('rStars').innerHTML = starHtml(r.stars); $('rStars').setAttribute('aria-label', '星' + r.stars + 'つ');
   $('rank').textContent = r.rank[1];
-  $('rankName').innerHTML = `${r.rank[3]}　ぴったり度 <b>${Math.round(r.acc)}%</b>`;
+  $('rankName').innerHTML = `ぴったり度 <b>${Math.round(r.acc)}%</b>`;
+  $('rLine').textContent = slimeLine(r.rank[1], c.great === total);
   $('rScore').textContent = num(G.score);
-  $('rBonus').textContent = 'PERFECT率ボーナス +' + num(perfB) + (noMiss ? '　ノーミスボーナス +' + num(noMiss) : '');
+  const runs = G.mruns || [];
+  $('rBonus').textContent = 'PERFECT率ボーナス +' + num(perfB) + (noMiss ? '　ノーミスボーナス +' + num(noMiss) : '') + (runs.length ? '　れんだ MAX ' + runs.filter(r => r.tier === 0).length + '/' + runs.length : '');
   const nb = G.score > S.best && G.score > 0;
   const before = S.best;
   if (nb) { S.best = G.score; S.rank = r.rank[1]; S.rev = STAGES[si].rev; }
@@ -1627,8 +1794,8 @@ function showResult() {
   SAVE.last = si; writeSave();
   $('rescue').textContent = help;
   $('gradu').textContent = STAGES[si].grad && r.stars >= 1 ? GALAXIES[Math.floor(si / GAL)] + ' そつぎょう！\n' + (last ? 'つづきの銀河は じゅんび中' : 'つぎは ' + GALAXIES[Math.floor(si / GAL) + 1]) : '';
-  $('newBest').innerHTML = nb ? 'NEW BEST!<small>' + (before ? 'ベスト更新　まえより +' + num(G.score - before) : 'はじめての きろく') + '</small>' : '';
-  $('rPrev').innerHTML = nb ? '' : 'ベスト <b>' + num(S.best) + '</b>' + (G.score === S.best && S.best ? '　ならんだ！' : '　あと ' + num(S.best - G.score));
+  $('newBest').textContent = nb ? 'NEW BEST!' : '';   // the one word; how much better waits behind くわしく
+  $('rPrev').innerHTML = nb ? (before ? 'まえの ベストより +<b>' + num(G.score - before) + '</b>' : 'はじめての きろく') : 'ベスト <b>' + num(S.best) + '</b>' + (G.score === S.best && S.best ? '　ならんだ！' : '　あと ' + num(S.best - G.score));
   [['q1', c.great], ['q2', c.good], ['q3', c.bad], ['q4', c.miss]].forEach(([k, v]) => { $('rBar').querySelector('.' + k).style.flexGrow = v; $('rBar').querySelector('.' + k).style.display = v ? '' : 'none'; $('result').querySelector('.cnt .' + k).classList.toggle('zero', !v); });
   const fresh = !was && r.stars >= 1 ? [...SKINS.filter(x => x.stage === si + 1).map(x => x.name + 'のスライム'), ...NEB.filter(x => x.stage === si + 1).map(x => '背景「' + x.name + '」')] : [];
   $('unlock').textContent = fresh.length ? 'きせかえ ゲット！ ' + fresh.join('・') : '';
@@ -1647,10 +1814,12 @@ function showResult() {
     $('timing').textContent = 'タップのずれ（まんなか）: ' + fmtOff(med) + (Math.abs(med) < NUDGE ? '　ぴったり' : med > 0 ? '　おそめ' : '　はやめ');
     if (big && !SAVE.tuned) {   // the first song that can be measured: set it right away, and leave a way back
       const was = SAVE.offset; SAVE.offset = next; showOffset(); G.suggest = was;
-      $('timing').textContent += '\n→ ずれ補正を ' + fmtOff(next) + ' に じどうで あわせました'; $('applyEn').textContent = 'OFFSET → ' + fmtOff(was); $('applyJp').textContent = 'もとに もどす'; ap.style.display = '';
-    } else if (big) { G.suggest = next; $('applyEn').textContent = 'OFFSET → ' + fmtOff(next); $('applyJp').textContent = 'このずれ補正をつかう'; ap.style.display = ''; }
+      $('timing').textContent += '\n→ ずれ補正を ' + fmtOff(next) + ' に じどうで あわせました'; $('applyEn').textContent = 'OFFSET → ' + fmtOff(was); $('applyJp').textContent = 'ずれ補正を ' + fmtOff(was) + ' に もどす'; ap.style.display = '';
+    } else if (big) { G.suggest = next; $('applyEn').textContent = 'OFFSET → ' + fmtOff(next); $('applyJp').textContent = 'ずれ補正を ' + fmtOff(next) + ' にする'; ap.style.display = ''; }
     if (!SAVE.tuned) { SAVE.tuned = 1; writeSave(); }
   } else $('timing').textContent = '';
+  $('rMore').hidden = true; $('btnMore').setAttribute('aria-expanded', 'false');   // くわしく starts closed; a dot on it when something new is inside
+  $('btnMore').classList.toggle('news', !!($('unlock').textContent || $('gradu').textContent || $('rescue').textContent || ap.style.display !== 'none'));
   show('result'); $('result').scrollTop = 0;
 }
 
@@ -1761,7 +1930,10 @@ const NEBF = {   // x: 0..asp, y: 0..1
   aurora: (x, y, a) => { const w = x * 3.2 + 0.5 * Math.sin(y * 5 + x * 2) + fbm(x * 3, y * 1.5) * 1.6, c = Math.pow(Math.abs(Math.sin(w * 2.2)), 2.5), top = 0.08 + 0.1 * Math.sin(x * 5); return [y < top ? c * Math.max(0, 1 - (top - y) * 12) : c * Math.exp(-(y - top) * 3.4), clamp(y * 2.4, 0, 1)]; },
   milky: (x, y, a) => { const d = (y - 0.62) + (x / a) * 0.62, n = fbm(x * 7, y * 7); return [Math.exp(-((d / 0.13) ** 2)) * (0.25 + n * 1.1) + Math.exp(-((d / 0.035) ** 2)) * 0.35 * n, n]; },
   vortex: (x, y, a) => { const dx = x - a * 0.5, dy = (y - 0.3) * 1.5, r = Math.hypot(dx, dy) + 0.004, t = Math.atan2(dy, dx), v = 0.5 + 0.5 * Math.cos(2 * t - Math.log(r) * 5); return [v * v * Math.exp(-r * 3.4) * (0.7 + 0.5 * fbm(x * 9, y * 9)) + blob(dx, dy, 0, 0, 0.035), clamp(r * 3, 0, 1)]; },
-  festival: (x, y, a) => { let s = Math.max(0, fbm(x * 4, y * 4) - 0.5) * 1.1, c = 0.8; [[a * 0.2, 0.2, 0.14, 14], [a * 0.8, 0.15, 0.11, 12], [a * 0.62, 0.38, 0.08, 10], [a * 0.1, 0.44, 0.07, 10]].forEach(([cx, cy, R, n], i) => { const dx = x - cx, dy = y - cy, r = Math.hypot(dx, dy) / R, t = Math.atan2(dy, dx) / TAU * n; if (r < 1 && r > 0.2 && Math.abs(frac(t) - 0.5) < 0.17 / (r + 0.15) * 0.6) { s = Math.max(s, 0.35 + 0.6 * r); c = (i % 2) * 0.9; } }); return [s, c]; }
+  festival: (x, y, a) => { let s = Math.max(0, fbm(x * 4, y * 4) - 0.5) * 0.9, c = 0.8;   // fireworks as strings of sparks that swell toward the tip
+    [[a * 0.2, 0.2, 0.13, 16], [a * 0.8, 0.17, 0.105, 14], [a * 0.62, 0.36, 0.075, 12], [a * 0.12, 0.42, 0.06, 10]].forEach(([cx, cy, R, n], i) => { const dx = x - cx, dy = y - cy, D = Math.hypot(dx, dy), r = D / R; if (r > 1.12) return; const t = Math.atan2(dy, dx) / TAU * n + i * 0.3, off = Math.abs(frac(t) - 0.5) * TAU / n * D, long = Math.floor(t) & 1 ? 0.78 : 1;
+      if (r < 0.05) { s = 1; c = (i % 2) * 0.9; return; }
+      s = Math.max(s, 0.16 * (1 - r)); if (r < long && off < 0.0016 + 0.0024 * r && frac(r * 7.5) < 0.62) { s = Math.max(s, 0.3 + 0.55 * r); c = (i % 2) * 0.9; } }); return [s, c]; }
 };
 function nebCanvas(id, cols, w, h, gain = 1, alpha = 150) {
   const c = document.createElement('canvas'); c.width = w; c.height = h;
@@ -1792,7 +1964,7 @@ function paintBg(L) {
   bg = document.createElement('canvas'); backs.set(key, bg); bg.width = cv.width; bg.height = cv.height;
   const c = bg.getContext('2d'); c.setTransform(DPR, 0, 0, DPR, 0, 0);
   // sky and ground are painted in coarse dots with an ordered dither: a little more pixel grain, still painted only once
-  const px = Math.max(4, Math.round(H / 158)), gw = Math.ceil(W / px), gh = Math.ceil(H / px); c.imageSmoothingEnabled = false;
+  const px = Math.max(3, Math.round(H / 205)), gw = Math.ceil(W / px), gh = Math.ceil(H / px); c.imageSmoothingEnabled = false;
   const dots = (fn) => { const o = document.createElement('canvas'); o.width = gw; o.height = gh; const q = o.getContext('2d'), im = q.createImageData(gw, gh); for (let y = 0; y < gh; y++) for (let x = 0; x < gw; x++) { const v = fn(x, y); if (!v) continue; const k = (y * gw + x) * 4; im.data[k] = v[0]; im.data[k + 1] = v[1]; im.data[k + 2] = v[2]; im.data[k + 3] = v[3] === undefined ? 255 : v[3]; } q.putImageData(im, 0, 0); c.drawImage(o, 0, 0, gw * px, gh * px); };
   const ramp = (cols, N) => { const q = cols.map(rgb), T = []; for (let i = 0; i <= N; i++) { const t = i / N * (q.length - 1), a = Math.min(q.length - 2, Math.floor(t)); T.push([0, 1, 2].map(k => lerp(q[a][k], q[a + 1][k], t - a))); } return (t, by) => T[clamp(Math.floor(t * N + by + 0.5), 0, N)]; };
   const hz = L.gy / px, si = S.no - 1, neon = S.neon || NEON[si], sky = ramp(neon[0], 11), gasA = rgb(neon[1][0]), gasB = rgb(neon[1][1]), front = G.mode === 'title';
@@ -2014,6 +2186,7 @@ function processVis(now, L) {
     if (v.shockOthers) { [0, 1, 2, 3].forEach(i => { slimes[i].face = 'shock'; slimes[i].faceUntil = now + 0.55; }); continue; }
     if (v.kind === 'fire') { addSpark(W * v.x, H * v.y, 22, v.c, L.S * 70); twinkle(W * v.x, H * v.y + 20, 46, 46, 8); continue; }
     if (v.kind === 'all') { if (STAGES[G.stage].grad && G.mode === 'song') for (let q = 0; q < 7; q++) G.vis.push({ t: v.t + 0.15 + q * 0.24, kind: 'fire', x: 0.2 + 0.6 * frac(q * 0.618), y: 0.17 + 0.16 * frac(q * 0.37), c: [['#ffe27a', '#ffffff'], ['#ff58d8', '#ffc0f0'], ['#5ff2ff', '#ffffff']][q % 3] }); react('all'); slimes.forEach(s => { if (s.i !== ME) s.anim = { kind: 'all', t0: v.t, dir: s.i % 2 ? 1 : -1 }; }); addSpark(L.cx, L.gy - L.S * 30, 44, ['#5ff2ff', '#ff58d8', '#ffffff', '#ffe27a'], L.S * 60); addSpark(L.cx, L.gy - L.S * 20, 16, [PALS[me()].body, PALS[me()].hi], L.S * 50, 'goo'); continue; }
+    if (v.kind === 'mtap' || v.kind === 'mdone') { mashFx(v, L, gi); continue; }
     const tg = v.tg, type = tg ? tg.type : '', sl = slimes[gi ? ME : v.i], twin = type === 'twin', x = gi || twin ? L.cx : v.i === ME ? L.me : L.xs[v.i], y = L.gy - (gi ? L.B * 66 : L.S * 40), K = PALS[me()];
     let kind = v.kind;
     if (kind === 'great' && type === 'hold') kind = 'snap'; else if ((type === 'mash' || tg && tg.ph) && (kind === 'great' || kind === 'good')) kind = 'mash';
@@ -2025,7 +2198,7 @@ function processVis(now, L) {
     else if (v.kind === 'great') { pop(x, y - L.S * 28, 'PERFECT', v.kept ? 'ナイス！' : twin ? 'ふたり いっしょ！' : type === 'mash' || tg.ph === 'B' ? 'れんだ ' + (tg.n + 1) + '/5' : tg.ph ? ['タン', 'タ', 'カ', 'タン！'][tg.n] : 'ぴったり', '#5ff2ff', gi ? 1.2 : 1); addSpark(x, y + L.S * 6, 16, ['#5ff2ff', '#ff58d8', '#ffffff'], L.S * 45); goos(8); for (const q of twin ? [L.xs[0], L.me] : [x]) twinkle(q, L.gy - L.S * 8, L.S * (gi ? 60 : 30), L.S * (gi ? 70 : 40), twin ? 4 : 6); }
     else if (v.kind === 'good') { pop(x, y - L.S * 24, 'GOOD', twin && !tg.both ? 'かたほう だけ' : 'まあまあ' + when, '#d3c4ff', 0.9); goos(3); }
     else if (v.kind === 'bad') { pop(x, y - L.S * 26, v.stray ? 'OOPS' : 'BAD', v.stray ? 'からぶり' : 'はずれる' + when, '#ff8fb8', 0.9); addSpark(x, L.gy - L.S * 4, 6, ['#6c7aa6', '#9aa6c8'], L.S * 25); }
-    else { pop(x, y - L.S * (v.kind === 'trap' ? 40 : 18), 'MISS', v.early ? 'はなすのが はやい' : 'しょぼん…', v.kind === 'trap' ? '#ff6ac0' : '#a9bde3', 0.9); setPart(x + L.S * 14, y + L.S * 12, 0, L.S * 12, 0.9, '#8fd8ff', 'drop'); }
+    else { pop(x, y - L.S * (v.kind === 'trap' ? 40 : 18), v.kind === 'trap' ? 'ひっかけ！' : 'MISS', v.kind === 'trap' ? 'タップしちゃ ダメだった' : v.early ? 'はなすのが はやい' : 'しょぼん…', v.kind === 'trap' ? '#ff6ac0' : '#a9bde3', 0.9); setPart(x + L.S * 14, y + L.S * 12, 0, L.S * 12, 0.9, '#8fd8ff', 'drop'); }
   }
 }
 
@@ -2125,11 +2298,13 @@ function drawRings(L, now) {
   const warm = G.warm += (Math.min(1, G.hot / 12) - G.warm) * 0.07;   // 0 .. 1 over twelve PERFECTs in a row; one slip cools it down
   let first = null, busy = false, phrase = null;
   for (const tg of G.targets) { const d = tg.t - now;
-    if (tg.ph && !phrase && d < tg.spb * (tg.ph === 'C' ? 4.2 : 2.2) && now < tg.t + (tg.of - 1 - tg.n) * tg.spb + 0.5) phrase = tg.list || (tg.list = G.targets.filter(t => t.pb === tg.pb && t.ph));
+    if (tg.mr) { if (now > tg.mr.first - CUE_LEAD && now < tg.mr.close + 0.3) busy = true; continue; }   // a run has no rings: its ring of steps is drawn by drawMashCue
+    if (tg.ph && !phrase && d < tg.spb * (tg.ph === 'C' ? 4.2 : 2.2) && now < tg.t + (tg.of - 1 - tg.n) * tg.spb + 0.5) phrase = tg.list || (tg.list = G.targets.filter(t => t.pb === tg.pb && t.ph && t.rd === tg.rd));
     if (d <= tg.appr && d > -0.3) { if (tg.type === 'feint' || tg.type === 'mash') busy = true; if (!first && tg.state === 0 && d > -0.12 && tg.type !== 'feint') first = tg; } }
   ctx.save(); ctx.imageSmoothingEnabled = true;
   if (giantK(now) < 1 && (first ? first.type !== 'mash' : playing() && !busy)) { ctx.globalAlpha = first ? 1 : 0.35; put(frameStamp(L.S, L.S * 24, 0), L.me, L.gy - L.S * 16); ctx.globalAlpha = 1; }   // the frame never leaves your place: the eye can rest on it
   for (const tg of G.targets) {
+    if (tg.mr) continue;
     const span = tg.appr, dtt = tg.t - now, type = tg.type, S = type === 'mash' ? L.B : L.S, cy = L.gy - S * (type === 'mash' ? 31 : type === 'feint' ? 24 : 16), R0 = S * (type === 'mash' ? 45 : type === 'feint' ? 28 : 24), grow = growOf(type);
     const xs = type === 'twin' ? [L.xs[0], L.me] : [type === 'mash' ? L.cx : L.me];
     if (type !== 'feint' && dtt < 0.16 && dtt > -JUST_HOLD) moments.push([tg, xs, cy, R0, S, dtt]);
@@ -2156,7 +2331,7 @@ function drawRings(L, now) {
       const cx = L.me, R = R0 + S * 5, k = tg.state === 5 ? clamp((now - tg.t) / tg.len, 0, 1) : 0;
       put(gaugeStamp(S, R, ''), cx, cy);
       if (k > 0) { ctx.save(); ctx.beginPath(); ctx.moveTo(cx, cy); ctx.arc(cx, cy, R + S * 12, -Math.PI / 2, -Math.PI / 2 + TAU * k); ctx.closePath(); ctx.clip(); put(gaugeStamp(S, R, k > 0.85 ? '#ffe27a' : '#5affb4'), cx, cy); ctx.restore(); }   // fills block by block
-      label(tg.state === 5 ? 'おしたまま！' : 'ながおし', cx, L.gy + S * (G.mode === 'demo' ? 38 : 21), '#8dffcf', 5.4);
+      label(tg.state === 5 ? 'おしたまま！' : 'ながおし', cx, L.gy + S * (G.mode === 'demo' || G.mode === 'title' && H > 520 ? 38 : 22.5), '#8dffcf', 5.4);
     }
     if (type === 'feint' && tg.state === 0 && dtt <= span && dtt > -0.17) { cross(L.me, cy - S * 34, S * 6, S * 2, '#ff3d9a', dtt / span < NEAR ? 16 : 6); }
   }
@@ -2168,10 +2343,11 @@ function drawRings(L, now) {
   });
   moments.forEach(q => drawMoment(...q));
   if (phrase && phrase.length) drawPhrase(phrase, L, now);
+  drawMashCue(L, now);
   ctx.restore();
   if (G.mode === 'practice') {   // short reminder under the stage
     const next = G.targets.find(t => t.state === 0 || t.state >= 5), si = !next || next.type === 'tap' && !next.ph ? 0 : { twin: 1, hold: 2, feint: 3 }[next.type];
-    label(si === undefined ? next.ph === 'C' ? 'まねして タンタカタン' : '輪に合わせて 5れんだ！' : STAGES[si].hint, L.cx, L.gy + L.S * 34, '#e8f6ff', 6);
+    label(si === undefined ? next.ph === 'C' ? 'まねして タンタカタン' : 'はやく たくさん タップ！' : STAGES[si].hint, L.cx, L.gy + L.S * 34, '#e8f6ff', 6);
   }
 }
 function label(txt, x, y, col, size) {
@@ -2183,10 +2359,11 @@ function label(txt, x, y, col, size) {
 /* the demo's finger */
 const HAND = (() => { const art = ['....11.......', '...1221......', '...1221......', '...1221......', '...1221111...', '...12212211..', '.1112212212 1', '12212222222 1', '1222222222221', '.122222222221', '..12222222221', '..1222222221.', '...122222221.', '...111111111.'], g = new Grid(13, 14); art.forEach((r, y) => [...r].forEach((c, x) => { if (c === '1' || (c === ' ')) g.set(x, y, '#1a1240'); else if (c === '2') g.set(x, y, '#ffffff'); })); return g.canvas(); })();
 function drawHands(L, now) {
-  let press = 0, xs = [L.me], n = G.targets.find(t => now < t.t + t.len + 0.35); if (!n) return;
+  let press = 0, xs = [L.me], n = G.targets.find(t => now < (t.mr ? t.mr.close : t.t + t.len) + 0.35); if (!n) return;
   if (n.type === 'feint') return;
-  const d = now - n.t; press = d < -0.12 ? 0 : d < 0 ? 1 + d / 0.12 : d < n.len + 0.06 ? 1 : Math.max(0, 1 - (d - n.len - 0.06) / 0.15);
-  if (d < -2 * n.spb) return; if (n.type === 'twin') xs = [L.xs[0], L.me]; else if (n.type === 'mash') xs = [L.cx];
+  if (n.mr) { const r = n.mr, e = now - r.lastAt; if (now < r.first - 2 * n.spb) return; press = e < 0 ? 0 : e < 0.05 ? 1 : Math.max(0, 1 - (e - 0.05) / 0.07); xs = [r.giant ? L.cx : L.me]; }   // the demo's quick finger
+  else { const d = now - n.t; press = d < -0.12 ? 0 : d < 0 ? 1 + d / 0.12 : d < n.len + 0.06 ? 1 : Math.max(0, 1 - (d - n.len - 0.06) / 0.15);
+    if (d < -2 * n.spb) return; if (n.type === 'twin') xs = [L.xs[0], L.me]; else if (n.type === 'mash') xs = [L.cx]; }
   const s = L.S * 1.35; xs.forEach(x => { if (press > 0.9) { ctx.fillStyle = 'rgba(255,255,255,.35)'; ctx.beginPath(); ctx.arc(x + s * 1, L.gy + L.S * 7, L.S * 8, 0, TAU); ctx.fill(); } ctx.drawImage(HAND, Math.round(x - s * 4), Math.round(L.gy + L.S * (13 - 7 * press)), 13 * s, 14 * s * (1 - press * 0.1)); });
 }
 
@@ -2248,12 +2425,13 @@ function react(kind, o) {   // o.left: true / false = only that half; otherwise 
 function reactOne(b, kind, o) {
   const w = perf(), mood = (face, d) => { b.mood = { face, until: w + d }; }, self = G.mode === 'demo' || G.mode === 'dress' || G.mode === 'title';   // here nobody presses, so the body presses itself
   const hop = (H0, air) => { b.hop = { H0, air, t0: 0, from: w + (b.down ? 0 : 0.07), till: w + 1 }; };
-  if (self && !(o && o.kept) && ['great', 'good', 'mash', 'poke', 'hold'].includes(kind)) { bodyDown(b, 0); if (kind !== 'hold') b.upAt = w + 0.085; }
+  if (self && !(o && o.kept) && ['great', 'good', 'mash', 'poke', 'hold', 'mtap'].includes(kind)) { bodyDown(b, 0); if (kind !== 'hold') b.upAt = w + 0.085; }
   switch (kind) {
     case 'great': if (!b.down) b.vy += 9; hop(0.85, 0.36); mood('happy', 1.1); break;
     case 'good': hop(0.34, 0.22); mood('sing', 0.55); break;
     case 'all': b.vy += 13; hop(1, 0.42); mood('happy', 2.2); break;
     case 'mash': mood('happy', 1.1); break;
+    case 'mtap': b.rip = Math.min(1.5, b.rip + 0.3); b.vl += (o && o.n % 2 ? 1 : -1) * 2.4; b.vt -= 3; mood('happy', 0.6); break;   // a mash touch: the press squashes it, this sets it trembling side to side and the top lagging behind
     case 'poke': mood('happy', 0.6); break;
     case 'hold': b.slow = o.len || 1; break;
     case 'snap': if (b.down) b.upAt = w; b.slow = 0; b.vy -= 5; b.rip = 1.5; hop(0.9, 0.4); mood('happy', 1.8); break;   // full gauge: it springs loose by itself
@@ -2384,6 +2562,183 @@ document.addEventListener('pointerdown', e => { if (e.button > 0 || G.paused || 
 document.addEventListener('keyup', e => btnRelease(e.code));
 addEventListener('blur', () => [...BTN.pids.keys(), ...TWIN.pids.keys()].forEach(btnRelease));
 
+/* =====================================================================
+   THE TITLE CROWD (v5.6). One slime on the sign (you, in the show) and 12 small ones round it; every touch of the title brings one more, 24 at most.
+   They drop in during the entrance, then hop with the show's beat, half of them on the off-beat. The same sprites as the stage: the jelly and the black dot eyes.
+   Drawn from the sprite cache only: no work canvas, no bending, a plain shadow
+   ===================================================================== */
+const MOB_START = 12, MOB_MAX = 24, MOB_PALS = ['lav', 'min', 'pea', 'lim', 's1', 's2', 's3', 's4'];
+const MOB_SPOTS = [[.06, 0], [.34, 0], [.66, 0], [.94, 0], [.04, 1], [.2, 1], [.38, 1], [.62, 1], [.8, 1], [.96, 1], [.12, 2], [.88, 2]];   // [across, row]: row 0 stands behind the show, rows 1 and 2 in front of it
+const mob = [];
+let TITLE_IN = 0, lastPtr = null;
+function mobAdd(u, row, born) {
+  if (mob.length >= MOB_MAX) return null; const i = mob.length;
+  const m = { i, u, row, born, pal: MOB_PALS[(i * 5 + 3) % MOB_PALS.length], k: row === 0 ? 0.36 : row === 1 ? 0.44 : 0.5, ph: i % 2 ? 0.5 : 0, amp: 0.7 + (i * 7 % 5) / 10, dir: i % 3 ? 1 : -1, poke: -9, jit: ((i * 37) % 11 - 5) / 5 };
+  mob.push(m); return m;
+}
+function mobInit(t0) { mob.length = 0; MOB_SPOTS.forEach(([u, r], i) => mobAdd(u, r, t0 + 0.12 + i * 0.11)); }   // all 12 have landed by 1.8 s
+const mobX = (m, L) => { const side = G.mode === 'title' && H <= 520, x = side ? W * lerp(0.03, 0.47, m.u) : W * m.u, away = L.S * 27; return m.row && Math.abs(x - L.me) < away ? L.me + Math.sign(x - L.me || 1) * away : x; };   // never under your feet: the finger, the stones and the labels go there
+const mobY = (m, L) => L.gy + L.S * (m.row === 0 ? -1 : m.row === 1 ? 15 + m.jit : 29 + m.jit);
+function mobTouch(x) {
+  const L = L0, w = perf(); let near = null, d = 1e9;
+  for (const m of mob) { const q = Math.abs(mobX(m, L) - x); if (q < d && w - m.born > 0.4) { d = q; near = m; } }
+  if (near && d < L.S * 30) near.poke = w;
+  if (mob.length < MOB_MAX) { const u = clamp(x / W + (Math.random() - 0.5) * 0.1, 0.03, 0.97), m = mobAdd(H <= 520 ? clamp(u * 2, 0.03, 0.97) : u, 1 + (mob.length % 2), w); if (m) m.k *= 0.92; }
+}
+function drawMob(L, now, wall, back) {
+  if (G.mode !== 'title' || !mob.length) return;
+  const bp = SHOW.on ? frac((now - G.T0) / (60 / SHOW_BPM)) : frac(wall * SHOW_BPM / 60), f = Math.floor(wall * 3) % NF, FALL = 0.36;
+  for (const m of mob) {
+    if ((m.row === 0) !== back) continue;
+    const e = wall - m.born; if (e < 0) continue;
+    const k = L.S * m.k, x = mobX(m, L), y0 = mobY(m, L), sc = dotK(k * PXS);
+    let dy = 0, sx = 1, sy = 1, face = frac(wall * 0.27 + m.i * 0.13) < 0.035 ? 'blink' : 'grin';
+    if (e < FALL && !reduced) { const q = e / FALL; dy = -(1 - q * q) * (y0 + k * 60); sy = 1.16; sx = 0.88; }   // falls in from the top
+    else {
+      const land = e - FALL, sq = reduced ? 0 : Math.exp(-land * 8) * Math.cos(land * 22) * 0.34; sy = 1 - sq; sx = 1 + sq * 0.8;
+      if (!reduced) { const q = frac(bp + m.ph); if (q < 0.42) dy -= Math.sin(Math.PI * q / 0.42) * k * 7 * m.amp; const kk = Math.exp(-6 * q); sy *= 1 - 0.13 * kk; sx *= 1 + 0.09 * kk; }
+      const p = wall - m.poke; if (p >= 0 && p < 0.7) { face = 'sing'; if (p < 0.45) dy -= Math.sin(Math.PI * p / 0.45) * k * 20; else { const r = Math.exp(-(p - 0.45) * 9) * 0.3; sy *= 1 - r; sx *= 1 + r * 0.8; } }
+    }
+    ctx.fillStyle = `rgba(0,0,12,${(0.34 * clamp(1 + dy / (k * 30), 0.3, 1)).toFixed(3)})`; pxDisc(x, y0 + k, k * 16 * sx, k * 2.4, k);
+    ctx.save(); ctx.translate(Math.round(x), Math.round(y0 + dy)); ctx.scale(sx * sc * m.dir, sy * sc);
+    ctx.drawImage(sprite(m.pal, face, (f + m.i) % NF), -CX, -BASE); ctx.drawImage(gloss(m.pal), -CX, -BASE); ctx.restore();
+  }
+}
+
+/* =====================================================================
+   MASH CUE (v5.6). A five-tap run (the giant's M, the burst B) is told 1.2 s before its first tap: MASH! above, and a ring of 12 steps round the body.
+   Every tap of the run moves the ring on (5 taps: 2, 5, 7, 10, 12 steps), so it never stands still under a finger; when all 12 are lit it flashes gold.
+   It only shows what is judged: windows, points and the 0.28 s floor of a burst are v5.5's
+   ===================================================================== */
+const CUE_LEAD = 1.2, MASH_STEPS = 12;
+function mashRuns() {   // the runs among the targets now in play; a target keeps the run it was first seen in
+  if (G.mrRef === G.targets) return G.mr; G.mrRef = G.targets; const runs = []; let cur = null;
+  for (const t of G.targets) { if (t.type !== 'mash' && t.ph !== 'B') continue;
+    if (!t.grp) { if (t.n === 0 || !cur || cur[0].rd !== t.rd || (cur[0].type === 'mash') !== (t.type === 'mash')) cur = []; cur.push(t); t.grp = cur; }
+    if (!runs.includes(t.grp)) runs.push(t.grp); }
+  return G.mr = runs;
+}
+const mashSteps = run => { const n = run.filter(t => t.state >= 1 && t.state <= 3).length; return Math.round(MASH_STEPS * n / run.length); };
+function stepStamp(S, R, kind) {   // one step of the ring: '' empty, 'on' lit, 'hot' just lit
+  const q = Math.ceil(S * 4 + 8);
+  return stamp('step|' + S + '|' + R + kind, q, q, q * 2, q * 2, x => { const w = S * 4.2, h = S * 2.6;
+    if (!kind) { x.fillStyle = 'rgba(5,7,25,.8)'; x.fillRect(-w / 2 - 1, -h / 2 - 1, w + 2, h + 2); x.strokeStyle = 'rgba(255,226,122,.55)'; x.lineWidth = Math.max(1, S * 0.5); x.strokeRect(-w / 2, -h / 2, w, h); return; }
+    x.shadowColor = '#ffc84a'; x.shadowBlur = 10 * BLUR; x.fillStyle = kind === 'hot' ? '#fffbe8' : JUST_GOLD; x.fillRect(-w / 2, -h / 2, w, h); x.shadowBlur = 0; x.fillStyle = 'rgba(120,60,0,.55)'; x.fillRect(-w / 2, h / 2 - Math.max(1, S * 0.6), w, Math.max(1, S * 0.6)); });
+}
+function drawMashCue(L, now) {
+  if (G.mode !== 'title') { for (const r of G.mruns) drawFreeMash(r, L, now); return; }   // v5.7: a counted run. The title show below keeps v5.6's
+  for (const run of mashRuns()) {
+    const a = run[0], z = run[run.length - 1], giant = a.type === 'mash', t0 = a.t - CUE_LEAD; if (now < t0) continue;
+    const decided = run.every(t => t.state >= 1 && t.state <= 4), end = decided ? Math.max(...run.map(t => t.hitAt || t.t)) : Math.max(now, z.t + W_BAD * z.w);
+    const fade = 1 - clamp((now - end - 0.25) / 0.4, 0, 1); if (fade <= 0) continue;
+    const S = giant ? L.B : L.S, cx = giant ? L.cx : L.me, cy = L.gy - S * (giant ? 31 : 16), R = S * (giant ? 45 : 24) + S * 8, steps = mashSteps(run), full = steps >= MASH_STEPS;
+    const alpha = clamp((now - t0) / 0.15, 0, 1) * fade, before = now < a.t - 0.12, beat = frac((now - a.t) / (2 * a.spb));
+    if (steps !== run.shown) { run.lit = now; run.shown = steps; } if (run.seen === undefined) run.seen = now - a.t;   // seen: for the self-check, how far ahead of the first tap the cue first came up
+    ctx.globalAlpha = alpha; ctx.imageSmoothingEnabled = true;
+    for (let i = 0; i < MASH_STEPS; i++) {   // from the top, clockwise
+      const ang = -Math.PI / 2 + (i + 0.5) / MASH_STEPS * TAU, x = cx + Math.cos(ang) * R, y = cy + Math.sin(ang) * R, lit = i < steps, hot = lit && now - run.lit < 0.12 && i >= Math.round(MASH_STEPS * (run.filter(t => t.state >= 1 && t.state <= 3).length - 1) / run.length);
+      const sweep = before && !reduced && Math.abs(frac(i / MASH_STEPS - (now - t0) / 0.6) - 0.5) > 0.42;   // while it waits, a light runs round the empty ring
+      const q = stepStamp(S, R, hot ? 'hot' : lit ? 'on' : sweep ? 'hot' : '');
+      ctx.save(); ctx.translate(Math.round(x), Math.round(y)); ctx.rotate(ang + Math.PI / 2); ctx.globalAlpha = alpha * (sweep && !lit ? 0.5 : 1); ctx.drawImage(q.c, -q.ox, -q.oy, q.w, q.h); ctx.restore();
+    }
+    if (full && decided) { const e = now - run.lit; if (e < 0.5) { ctx.globalAlpha = alpha * (1 - e / 0.5); put(flashStamp(S, R - S * 2), cx, cy, 1 + 0.12 * e); } }
+    const say = alpha * (1 - clamp((now - a.t) / 0.15, 0, 1));   // the words are the cue: they go once the run starts, and the PERFECT pops take their place
+    if (say > 0) { const k = 1 + 0.12 * Math.exp(-8 * frac((now - t0) / (a.spb || 0.5))), fs = Math.max(20, S * (giant ? 9 : 9.5)); ctx.globalAlpha = say;
+      putText(textStamp('MASHCUE' + S + run.length, [['MASH!', fs, `700 $px ${F_EN}`, JUST_GOLD, 0, 'rgba(40,16,0,.92)'], ['れんだ ×' + run.length, Math.max(12, fs * 0.52), `800 $px ${F_JP}`, '#fff3c0', fs * 0.78, 'rgba(5,7,25,.85)']]), cx, cy - R - S * 12, k); }
+    ctx.imageSmoothingEnabled = true; ctx.globalAlpha = 1;
+  }
+}
+/* =====================================================================
+   FREE MASH (v5.7). The five targets of a run (the giant's M, the burst B) only keep its place in the chart and its share of the score.
+   The run is a window, from MASH_EARLY before its first beat to one step (its own tap distance) after its last one. Inside it every touch
+   counts one: early or late does not exist, and no single touch is judged. When the window closes, the count is measured against the goal,
+   MASH_RATE touches a second over the window, rounded down, MASH_MIN at least (in today's charts: 6 for the giants of 5, 90 and 100, 7 elsewhere):
+     count >= goal            MAX!    the five targets count as five PERFECT   (300 each with the combo, as before)
+     count >= 60% of goal     GOOD    five GOOD                                (120 each, the combo goes on)
+     1 .. under 60%           MORE!   five BAD                                 (no points, the combo starts again)
+     0                        MORE!   five BAD                                 a run never gives MISS
+   The best score of a stage (maxOf, topOf), ranks and stars are counted exactly as before. The cue (1.2 s ahead) and the ring of 12 steps stay:
+   the ring fills with the count toward the goal, a thin track inside it shows the time left, and the number says how many so far
+   ===================================================================== */
+const MASH_EARLY = 0.15, MASH_RATE = 4.8, MASH_MIN = 6, MASH_OK = 0.6;
+const MASH_TIERS = [
+  { q: 'great', en: 'MAX!', jp: 'れんだ ', col: '#ffd660' },
+  { q: 'good', en: 'GOOD', jp: 'れんだ ', col: '#d3c4ff' },
+  { q: 'bad', en: 'MORE!', jp: 'もうすこし ', col: '#ff9ccc' },
+  { q: 'bad', en: 'MORE!', jp: 'たたいてね ', col: '#ff9ccc' }];
+const mashTier = (c, goal) => c >= goal ? 0 : c >= Math.ceil(goal * MASH_OK) ? 1 : c >= 1 ? 2 : 3;
+function makeMashRuns(list, tf) {   // tf: a target's time in seconds. Marks each target of a run with it (t.mr)
+  const runs = []; let cur = null;
+  for (const t of list) { if (t.type !== 'mash' && t.ph !== 'B') continue;
+    if (t.n === 0 || !cur) { cur = { slots: [], giant: t.type === 'mash', count: 0, done: false, tier: -1, lastAt: -9, lit: -9, fullAt: -9, doneAt: 0, shown: 0 }; runs.push(cur); }
+    cur.slots.push(t); t.mr = cur; }
+  for (const r of runs) { const a = tf(r.slots[0]), z = tf(r.slots[r.slots.length - 1]), step = r.slots.length > 1 ? (z - a) / (r.slots.length - 1) : 0.3;
+    r.first = a; r.open = a - MASH_EARLY; r.close = z + step; r.goal = Math.max(MASH_MIN, Math.floor((r.close - r.open) * MASH_RATE + 1e-9)); }
+  return runs;
+}
+const mashOpen = j => G.mruns.find(r => !r.done && j >= r.open && j <= r.close);
+function mashTap(r, j) {   // one more: a note, a squash, a lit step. Nothing is judged here
+  r.count++; r.lastAt = j; if (r.count === r.goal) r.fullAt = j;
+  if (audioOK()) { const s = r.slots[(r.count - 1) % r.slots.length], at = A.ctx.currentTime + 0.002, top = r.count === r.goal;
+    sRun(A, at, s.m + (top ? 12 : 0), 'great', top ? .8 : r.giant ? .45 : .3); if (top) sFull(A, at + 0.03, s.m); }
+  G.vis.push({ t: -1, i: ME, kind: 'mtap', mr: r, n: r.count });
+}
+function settleMash(r) {   // the window has closed: the count decides the five targets at once
+  if (r.done) return; r.done = true; r.tier = mashTier(r.count, r.goal); r.doneAt = heardNow();
+  const q = MASH_TIERS[r.tier].q;
+  for (const t of r.slots) { t.state = q === 'great' ? 1 : q === 'good' ? 2 : 3; t.hitAt = r.doneAt; judge(q, 0, t, false, true); }
+  G.vis.push({ t: -1, i: ME, kind: 'mdone', mr: r });
+}
+function demoMash(j) {   // the demo mashes by itself: a little over the goal, evenly through the window
+  for (const r of G.mruns) { if (r.done) continue; if (r.demoAt === undefined) r.demoAt = r.first + 0.02;
+    const step = (r.close - r.first - 0.06) / (r.goal + 1); while (r.demoAt <= j && r.demoAt < r.close - 0.02) { mashTap(r, r.demoAt); r.demoAt += step; } }
+}
+function mashFx(v, L, gi) {   // what a touch of a run, and its end, look like
+  const r = v.mr, big = r.giant && gi, S = big ? L.B : L.S, x = big ? L.cx : L.me, K = PALS[me()];
+  if (v.kind === 'mtap') {
+    react('mtap', { n: v.n });
+    addSpark(x, L.gy - S * (big ? 14 : 10), big ? 5 : 3, [K.body, K.lite, K.hi], S * (big ? 30 : 38), 'goo');
+    if (v.n === r.goal) { addSpark(x, L.gy - S * (big ? 40 : 24), 14, ['#ffd660', '#fff3c0', '#ffffff'], L.S * 45); twinkle(x, L.gy - S * 10, S * 36, S * 40, 6); }
+    return;
+  }
+  const T = MASH_TIERS[r.tier], y = L.gy - (big ? L.B * 66 : L.S * 40);
+  pop(x, y - L.S * 28, T.en, T.jp + r.count + '回', T.col, big ? 1.2 : 1);
+  if (r.tier === 0) { react('great'); addSpark(x, y + L.S * 6, 18, ['#ffd660', '#ff58d8', '#ffffff'], L.S * 50); twinkle(x, L.gy - S * 8, S * 40, S * 46, 8); }
+  else if (r.tier === 1) { react('good'); addSpark(x, L.gy - S * 10, 4, [K.body, K.lite, K.hi], S * 38, 'goo'); }
+  else setPart(x + L.S * 14, y + L.S * 12, 0, L.S * 12, 0.9, '#8fd8ff', 'drop');
+}
+function drawFreeMash(r, L, now) {
+  const t0 = r.first - CUE_LEAD; if (now < t0) return;
+  const end = r.done ? r.doneAt : Math.max(now, r.close), fade = 1 - clamp((now - end - 0.25) / 0.4, 0, 1); if (fade <= 0) return;
+  const giant = r.giant, S = giant ? L.B : L.S, cx = giant ? L.cx : L.me, cy = L.gy - S * (giant ? 31 : 16), R = S * (giant ? 45 : 24) + S * 8;
+  const steps = Math.round(MASH_STEPS * Math.min(r.count, r.goal) / r.goal), full = r.count >= r.goal, before = now < r.open, live = !before && !r.done;
+  const alpha = clamp((now - t0) / 0.15, 0, 1) * fade, from = full ? (r.count - r.goal - 1) % MASH_STEPS : Math.round(MASH_STEPS * Math.min(r.count - 1, r.goal) / r.goal), fresh = now - r.lastAt < 0.12;
+  if (steps !== r.shown) { r.lit = now; r.shown = steps; } if (r.seen === undefined) r.seen = now - r.first;   // seen: for the self-check, how far ahead of the first beat the cue first came up
+  ctx.globalAlpha = alpha; ctx.imageSmoothingEnabled = true;
+  for (let i = 0; i < MASH_STEPS; i++) {   // from the top, clockwise. Past the goal every touch still lights one step, running round
+    const ang = -Math.PI / 2 + (i + 0.5) / MASH_STEPS * TAU, x = cx + Math.cos(ang) * R, y = cy + Math.sin(ang) * R, lit = i < steps;
+    const hot = lit && fresh && (full && r.count > r.goal ? i === from : !full || r.count === r.goal ? i >= from : false);
+    const sweep = before && !reduced && Math.abs(frac(i / MASH_STEPS - (now - t0) / 0.6) - 0.5) > 0.42;   // while it waits, a light runs round the empty ring
+    const q = stepStamp(S, R, hot ? 'hot' : lit ? 'on' : sweep ? 'hot' : '');
+    ctx.save(); ctx.translate(Math.round(x), Math.round(y)); ctx.rotate(ang + Math.PI / 2); ctx.globalAlpha = alpha * (sweep && !lit ? 0.5 : 1); ctx.drawImage(q.c, -q.ox, -q.oy, q.w, q.h); ctx.restore();
+  }
+  if (!r.done) {   // the time left: a thin track inside the steps that runs out clockwise
+    const k = before ? 1 : clamp(1 - (now - r.open) / (r.close - r.open), 0, 1), rr = R - S * 4.4;
+    ctx.globalAlpha = alpha * 0.9; ctx.lineWidth = Math.max(3, S * 1.6); ctx.strokeStyle = 'rgba(5,7,25,.72)'; ctx.beginPath(); ctx.arc(cx, cy, rr, 0, TAU); ctx.stroke();
+    if (k > 0) { ctx.lineWidth = Math.max(2, S * 0.9); ctx.strokeStyle = k < 0.3 && live ? '#ff9ccc' : '#bff6ff'; ctx.beginPath(); ctx.arc(cx, cy, rr, -Math.PI / 2, -Math.PI / 2 + TAU * k); ctx.stroke(); }
+  }
+  const e = Math.min(now - r.fullAt, r.tier === 0 ? now - r.doneAt : 9);   // the gold flash: when the goal is reached, and again at a MAX
+  if (e >= 0 && e < 0.5) { ctx.globalAlpha = alpha * (1 - e / 0.5); put(flashStamp(S, R - S * 2), cx, cy, 1 + 0.12 * e); }
+  const fs = Math.max(20, S * (giant ? 9 : 9.5)), ty = cy - R - S * 12;
+  const say = alpha * (1 - clamp((now - r.open) / 0.15, 0, 1));   // the words are the cue: MASH! and the goal, until the window opens
+  if (say > 0) { const k = 1 + 0.12 * Math.exp(-8 * frac((now - t0) / (r.slots[0].spb || 0.5))); ctx.globalAlpha = say;
+    putText(textStamp('MASHGO' + S + '|' + r.goal, [['MASH!', fs, `700 $px ${F_EN}`, JUST_GOLD, 0, 'rgba(40,16,0,.92)'], ['めざせ ' + r.goal + '回！', Math.max(12, fs * 0.52), `800 $px ${F_JP}`, '#fff3c0', fs * 0.78, 'rgba(5,7,25,.85)']]), cx, ty, k); }
+  if (live && now >= r.open) {   // the count, and how many more to the goal
+    const k = 1 + 0.22 * Math.exp(-16 * Math.max(0, now - r.lastAt)); ctx.globalAlpha = alpha * clamp((now - r.open) / 0.1, 0, 1);
+    putText(textStamp('MASHN' + S + '|' + r.count + '|' + r.goal, [[String(r.count), fs * 1.15, `700 $px ${F_EN}`, full ? JUST_GOLD : '#ffffff', 0, 'rgba(40,16,0,.92)'], [full ? 'MAX！ もっと！' : 'あと ' + (r.goal - r.count) + '回', Math.max(12, fs * 0.52), `800 $px ${F_JP}`, full ? '#fff3c0' : '#e8f6ff', fs * 0.86, 'rgba(5,7,25,.85)']]), cx, ty, k);
+  }
+  ctx.imageSmoothingEnabled = true; ctx.globalAlpha = 1;
+}
 let lastT = perf(), lastNow = 0, L0 = { S: 2 };
 /* what is drawn now is seen about one frame later. Rings (and only rings) are drawn for that moment; judging keeps using heardNow().
    frameAt: the time requestAnimationFrame hands over; frameLen: the usual distance between two of them */
@@ -2412,6 +2767,7 @@ function draw() {
   // slimes
   ctx.imageSmoothingEnabled = false;
   const f = Math.floor(wall * 6) % NF;
+  drawMob(L, now, wall, true);   // the back row of the title crowd stands behind the show
   drawn = []; BTN.evil = drawEvil(L, now, f);
   if (gk > 0 && gk < 1) { for (let i = 0; i < last; i++) goo(xs[i], L.gy - S * 12, xs[i + 1], L.gy - S * 12, 1 - gk, who[i + (i === last - 1 ? 1 : 0)], S); }
   if (gk >= 1) {
@@ -2428,7 +2784,7 @@ function draw() {
       const P = pose(sl, now), p = who[i], s = S; let face = P.face;
       if (sl.faceUntil > now && !sl.anim) face = sl.face;
       if (gk > 0) { P.sx *= 1 + 0.25 * gk; P.sy *= 1 - 0.12 * gk; }
-      if (beat) { P.sy *= beat.sy; P.sx *= 2 - beat.sy; if (P.dy > beat.dy) P.dy = beat.dy; if (face === 'grin') face = 'happy'; }
+      if (beat) { P.sy *= beat.sy; P.sx *= 2 - beat.sy; if (P.dy > beat.dy) P.dy = beat.dy; }   // v5.6: they keep their black dot eyes while they ride the beat
       drawJelly(p, face, f, x, L.gy, P, s, now, i, !sl.anim && gk === 0); idleGlint(x, L.gy + P.dy * S * 40, S * PXS, i * .23, 1 - P.sy);
     });
     if (tw > 0 && tw < 1) {   // the half that splits off, still tied by a strand at first
@@ -2438,12 +2794,13 @@ function draw() {
     }
     if (tw >= 1 && !slimes[0].two) { slimes[0].two = 1; slimes[0].anim = null; TWIN.vy += 6; addSpark(xs[0], L.gy - S * 14, 10, [PALS[pal].body, PALS[pal].hi], S * 40, 'goo'); } else if (tw < 1) slimes[0].two = 0;
   }
+  drawMob(L, now, wall, false);   // the front rows of the title crowd
   drawn.forEach(fn => fn()); drawGlints(dt);
   // approach ring: shrinks onto the dotted circle exactly when the answer is due (same clock as the sound)
   if (running() && audioOK() || SHOW.on && G.mode === 'title') drawRings(L, G.paused ? now : now + ringLead());
   if (G.mode === 'demo' && audioOK() || SHOW.on && G.mode === 'title') drawHands(L, now);
   // "YOU" tag
-  if (playing() || G.mode === 'between') for (const x of gk > 0 ? [L.cx] : tw >= 1 ? [xs[0], xs[last]] : [xs[last]]) putText(textStamp('YOU' + S, [['YOU', Math.max(12, S * 4.4), `700 $px ${F_EN}`, 'rgba(160,248,255,.95)', 0]]), x, L.gy + S * 11);
+  if (playing() || G.mode === 'between') for (const x of gk > 0 ? [L.cx] : tw >= 1 ? [xs[0], xs[last]] : [xs[last]]) putText(textStamp('YOU' + S, [['YOU', Math.max(12, S * 4.4), `700 $px ${F_EN}`, 'rgba(190,250,255,1)', 0, 'rgba(5,7,25,.9)']]), x, L.gy + S * 14.4);
   // particles
   for (let k = parts.n - 1; k >= 0; k--) {
     const p = parts.items[k]; p.life += dt; if (p.life > p.max) { parts.drop(k); continue; }
@@ -2518,14 +2875,14 @@ const ICON = (() => {
 })();
 
 function whenAudio(fn) { ensureAudio(); if (!audioOK()) { later(60, () => whenAudio(fn)); return; } fn(); }   // waits until the audio is up, or until the player moves on
-function leave() { G.run++; G.hold = null; if (G.paused) { G.paused = false; audioOffInit = false; } if (A) { A.fresh(); if (A.ctx.state !== 'running') { const p = A.ctx.resume(); if (p && p.catch) p.catch(() => {}); } } $('hud').classList.add('hide'); G.events = []; G.ei = 0; G.targets = []; G.vis = []; G.giant = []; G.banner = null; }
+function leave() { G.run++; G.hold = null; if (G.paused) { G.paused = false; audioOffInit = false; } if (A) { A.fresh(); if (A.ctx.state !== 'running') { const p = A.ctx.resume(); if (p && p.catch) p.catch(() => {}); } } $('hud').classList.add('hide'); G.events = []; G.ei = 0; G.targets = []; G.vis = []; G.giant = []; G.mruns = []; G.banner = null; }
 function goTitle() { leave(); G.mode = 'title'; showTotals(); show('title'); }
 let mapGal = 0, mapFil = false;
 function goSelect() {
   leave(); G.mode = 'select';
   const at = G.seen ? G.stage : SAVE.last || frontier(), f = frontier();
   $('selContT').textContent = 'ステージ' + (f + 1) + '　' + STAGES[f].name; $('selCont').dataset.i = f; $('selMsg').textContent = '';
-  $('selNote').textContent = easedNote ? '譜面の見直しで ' + easedNote + '面の記録をリセットしました' : ''; if (SAVE.eased) { SAVE.eased = 0; writeSave(); }   // told once; stays up until the game is closed
+  $('selNote').textContent = freshNote ? freshTxt() : easedNote ? '譜面の見直しで ' + easedNote + '面の記録をリセットしました' : ''; if (SAVE.eased || SAVE.fresh) { SAVE.eased = 0; SAVE.fresh = 0; writeSave(); }   // told once; stays up until the game is closed
   mapGal = Math.floor(at / GAL); drawMap(); show('select');
   const t = $('cards').querySelector('[data-i="' + at + '"]'); $('select').scrollTop = 0; if (t && at % GAL > 9) t.scrollIntoView({ block: 'center' });
 }
@@ -2561,7 +2918,7 @@ function openStage(i) {      // the demo plays on the canvas behind this screen 
   show('intro'); whenAudio(() => { if (G.mode === 'intro') startRun('demo'); });
 }
 function play(kind) { whenAudio(() => { leave(); show(null); G.mode = 'between'; later(kind === 'practice' ? 450 : 250, () => startRun(kind)); }); }
-function showTotals() { const f = frontier(); $('startSub').textContent = f ? 'つづき：ステージ' + (f + 1) : 'はじめる'; $('bestV').textContent = num(SAVE.best); $('starSum').textContent = STAGES.reduce((a, S, i) => a + recOf(i).stars, 0) + '/' + STAGES.length * 3; }
+function showTotals() { $('freshNote').textContent = freshNote ? freshTxt() : ''; const f = frontier(); $('startSub').textContent = f ? 'つづき：ステージ' + (f + 1) : 'はじめる'; $('bestV').textContent = num(SAVE.best); $('starSum').textContent = STAGES.reduce((a, S, i) => a + recOf(i).stars, 0) + '/' + STAGES.length * 3; }
 
 function openDress() {
   G.mode = 'dress'; show('dress');
@@ -2569,7 +2926,7 @@ function openDress() {
   $('skinSw').innerHTML = SKINS.map((x, i) => item(x, i, i === SAVE.skin, `<canvas width="${CW}" height="${CH - 12}"></canvas>`)).join('');
   $('bgSw').innerHTML = NEB.map((x, i) => item(x, i, i === SAVE.neb, `<canvas class="bgsw" width="110" height="34"></canvas>`)).join('');
   [...$('skinSw').querySelectorAll('canvas')].forEach((c, i) => { const x = c.getContext('2d'); x.drawImage(sprite('s' + i, 'happy', 0), 0, -9); x.drawImage(gloss('s' + i), 0, -9); });
-  [...$('bgSw').querySelectorAll('canvas')].forEach((c, i) => { const x = c.getContext('2d'), n = NEB[i]; x.fillStyle = '#0a0f30'; x.fillRect(0, 0, 110, 34); if (i) x.drawImage(nebCanvas(n.id, n.nc, 110, 68), 0, 0); else STAGES.slice(0, 5).forEach((S, k) => { x.fillStyle = S.col; x.fillRect(k * 22, 0, 22, 34); }); });
+  [...$('bgSw').querySelectorAll('canvas')].forEach((c, i) => { const x = c.getContext('2d'), n = NEB[i]; x.fillStyle = '#0a0f30'; x.fillRect(0, 0, 110, 34); if (i) x.drawImage(nebCanvas(n.id, n.nc, 110, 68), 0, 0); else STAGES.slice(0, 5).forEach((S, k) => { x.fillStyle = mix(S.col, '#0a0f30', 0.72); x.fillRect(k * 22, 0, 22, 34); x.drawImage(nebCanvas(S.neb, S.nc, 22, 34, 1.5, 235), k * 22, 0); x.fillStyle = S.col; x.fillRect(k * 22, 31, 22, 3); }); });
 }
 $('skinSw').addEventListener('click', e => { const b = e.target.closest('button'); if (!b || b.disabled) return; SAVE.skin = +b.dataset.i; writeSave(); react('great'); openDress(); });
 $('bgSw').addEventListener('click', e => { const b = e.target.closest('button'); if (!b || b.disabled) return; SAVE.neb = +b.dataset.i; writeSave(); openDress(); });
@@ -2581,6 +2938,7 @@ function evTime(e) { const p = performance.now(); return (e && e.timeStamp > 0 &
 document.addEventListener('pointerdown', e => {
   if (e.target.closest && e.target.closest('button')) return;
   if (e.button !== undefined && e.button > 0) return;
+  lastPtr = { x: e.clientX, y: e.clientY };
   onTap(evTime(e), e.clientX > W / 2 ? 1 : 0, 'p' + e.pointerId);
 }, { passive: true });
 ['pointerup', 'pointercancel'].forEach(k => document.addEventListener(k, e => onRelease(evTime(e), 'p' + e.pointerId), { passive: true }));
@@ -2616,6 +2974,7 @@ on('btnDress', openDress); on('dressBack', goTitle); on('selBack', goTitle);
 on('inPrac', () => play('practice')); on('inGo', () => play('song')); on('inBack', goSelect);
 $('btnApply').addEventListener('click', () => { if (!G.suggest && G.suggest !== 0) return; SAVE.offset = G.suggest; writeSave(); showOffset(); $('btnApply').style.display = 'none'; $('timing').textContent = 'OFFSET を ' + fmtOff(SAVE.offset) + ' にしました。'; });
 on('btnNext', () => openStage(Math.min(STAGES.length - 1, G.stage + 1)));
+on('btnMore', () => { const m = $('rMore'), open = m.hidden; m.hidden = !open; $('btnMore').setAttribute('aria-expanded', String(open)); $('btnMore').classList.remove('news'); if (open) m.scrollIntoView({ block: 'nearest', behavior: reduced ? 'auto' : 'smooth' }); });
 on('btnAgain', () => play('song')); on('btnStages', goSelect); on('btnTitle', goTitle);
 on('btnSnd', e => { setSound(!soundOn); $('btnSnd').blur(); }); on('btnSnd2', () => setSound(!soundOn));
 on('btnPause', () => { $('btnPause').blur(); doPause(); });
@@ -2642,6 +3001,11 @@ window.__slymeTapDebug = {
   chart: (i, seed) => buildSong(i || 0, seed === undefined ? undefined : recipeFromSeed(seed)),
   recipe: recipeFromSeed, songs: SONGS, stages: STAGES, save: SAVE, regions: REGIONS, maxOf, chartChange, pastCharts: PAST_CHARTS, scoreOfRecord, record: () => G.record, frontier, stageOpen, nameText, rollName, practice: i => ['demo', 'prac'].map(k => buildPractice(i, STAGES[i][k].split(' '), 2)),
   get maxScore() { return STAGES.map((S, i) => maxOf(i)); },
+  title: () => ({ titleIn: TITLE_IN, entering: $('title').classList.contains('enter'), show: { on: SHOW.on, loop: SHOW_LOOP, bpm: SHOW_BPM, bars: SHOW_BARS.slice(), rd: SHOW.rd, next: SHOW.next }, mob: mob.map(m => ({ row: m.row, u: m.u, born: m.born, pal: m.pal })) }),
+  mash: () => mashRuns().map(r => ({ n: r.length, giant: r[0].type === 'mash', first: r[0].t, last: r[r.length - 1].t, steps: mashSteps(r), states: r.map(t => t.state), cueFrom: r.seen })),
+  mruns: () => G.mruns.map(r => ({ giant: r.giant, first: r.first, open: r.open, close: r.close, goal: r.goal, count: r.count, done: r.done, tier: r.tier, states: r.slots.map(t => t.state), seen: r.seen })),
+  mashRules: { MASH_EARLY, MASH_RATE, MASH_MIN, MASH_OK, tiers: MASH_TIERS.map(x => [x.q, x.en]) },
+  caps: { MAX_BPM, MAX_TOGETHER }, windows: { W_GREAT, W_GOOD, W_BAD, F_TRAP, F_SAFE, RULES_VER }, gen: { REC_GEN, GEN_KEY, MASH_KEY },
   render: async (withRun, nori, i, seed, full) => {   // full: both channels, before the guard
     const sr = 22050, ch = buildSong(i || 0, seed === undefined ? undefined : recipeFromSeed(seed)), T0 = 0.1, end = ch.time(ch.endBeat), len = Math.ceil((end + 3) * sr);
     const oc = new OfflineAudioContext(full ? 2 : 1, len, sr), OG = makeGraph(oc, true, !!full);
@@ -2661,9 +3025,12 @@ window.__slymeTapDebug = {
 
 function start() {
   resize(); setSound(soundOn); showOffset(); showTotals();
+  TITLE_IN = perf(); mobInit(reduced ? TITLE_IN - 2 : TITLE_IN);
+  if (!reduced) { const t = $('title'); t.classList.add('enter'); setTimeout(() => t.classList.remove('enter'), 2100); }   // the 2.0 s entrance (CSS); START can be pressed from 1.06 s
   requestAnimationFrame(frame);
-  // draw the common faces ahead of time so the first hop never stutters
-  const jobs = []; for (const f of ['grin', 'sing', 'happy', 'squeeze', 'blink', 'sad', 'dizzy', 'shock']) for (const p of ['lav', 'min', me(), 'pea', 'lim']) for (let k = 0; k < NF; k++) jobs.push([p, f, k]);
+  // draw the common faces ahead of time so the first hop never stutters. The crowd's come first: it arrives at once
+  const jobs = []; for (let k = 0; k < NF; k++) for (const p of MOB_PALS) jobs.push([p, 'grin', k]);
+  for (const f of ['grin', 'sing', 'happy', 'squeeze', 'blink', 'sad', 'dizzy', 'shock']) for (const p of ['lav', 'min', me(), 'pea', 'lim']) for (let k = 0; k < NF; k++) jobs.push([p, f, k]);
   for (let k = 0; k < NF; k++) jobs.push(['evil', 'evil', k]);
   (function warm() { const t = performance.now(); while (jobs.length && performance.now() - t < 5) sprite(...jobs.shift()); if (jobs.length) setTimeout(warm, 25); })();
 }
