@@ -1782,7 +1782,7 @@ let shareBusy = false;
 function shareText() {
   const { rank, stage } = G.result;
   return 'RANK ' + rank + ' on STAGE ' + (stage + 1) + ' \u300C' + STAGES[stage].name + '\u300D \u2014 '
-    + num(G.score) + ' pts, MAX COMBO ' + num(G.maxCombo)
+    + num(G.score) + 'pts・最大コンボ' + num(G.maxCombo)
     + '. Think your slime can beat that?\n' + SHARE_URL;
 }
 async function doShare() {
