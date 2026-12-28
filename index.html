@@ -1781,9 +1781,9 @@ const SHARE_URL = 'https://1day1life-jp.github.io/slyme-rhythm-galaxy/';
 let shareBusy = false;
 function shareText() {
   const { rank, stage } = G.result;
-  return 'RANK ' + rank + ' on STAGE ' + (stage + 1) + ' \u300C' + STAGES[stage].name + '\u300D \u2014 '
+  return 'ステージ' + (stage + 1) + '「' + STAGES[stage].name + '」でランク' + rank + '獲得！'
     + num(G.score) + 'pts・最大コンボ' + num(G.maxCombo)
-    + '. Think your slime can beat that?\n' + SHARE_URL;
+    + '、あなたのスライムはこの記録を超えられる？\n' + SHARE_URL;
 }
 async function doShare() {
   if (shareBusy) return;
